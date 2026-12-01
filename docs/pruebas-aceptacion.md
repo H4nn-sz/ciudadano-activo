@@ -1,8 +1,8 @@
 # Pruebas de aceptación — 30 Historias de Usuario core
 
-- **Versión probada:** sitio publicado en https://h4nn-sz.github.io/ciudadano-activo/ (commit `66c2c7c`).
+- **Versión probada:** sitio publicado en https://h4nn-sz.github.io/ciudadano-activo/ (commit `9c5f3eb`).
 - **Fecha:** 1 de diciembre de 2026.
-- **Método:** ejecución automatizada de `tests/aceptacion.js` en un navegador Chromium, en escritorio sobre el sitio publicado y en vista móvil antes de publicar. Antes de publicar, los mismos casos pasaron en local.
+- **Método:** ejecución automatizada de `tests/aceptacion.js` en un navegador Chromium, en escritorio (1366 px) y vista móvil (390 px) sobre el sitio publicado.
 - **Alcance:** comprueba los escenarios Gherkin con datos de demostración. No reemplaza las pruebas con usuarios ni el SUS.
 
 | ID prueba | HU | Escenarios evaluados | Resultado | Estado |
