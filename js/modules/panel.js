@@ -9,7 +9,7 @@ CA.panel = (function () {
   var metrica = "";
 
   var CIUDADANO = [["resumen", "Resumen"], ["preferencias", "Preferencias"], ["alertas", "Alertas"], ["notificaciones", "Notificaciones"], ["privacidad", "Privacidad"], ["liderazgo", "Líder vecinal"]];
-  var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"]];
+  var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"], ["mensajes", "Mensajes"]];
 
   function mias() {
     var u = CA.sesion.usuario();
@@ -163,6 +163,8 @@ CA.panel = (function () {
       "<div class='campo'><label for='res-documento'>Documento de respaldo (opcional, PDF)</label><input type='file' id='res-documento' accept='.pdf'><p class='error' id='res-documento-error'></p></div>" +
       "<button type='submit' class='btn btn--principal'>Publicar respuesta oficial</button></form>";
   };
+
+  oficiales.mensajes = function (a) { return CA.mensajes.bandeja(a); };
 
   function pintar(nueva) {
     var u = CA.sesion.usuario(), a = CA.sesion.autoridad();

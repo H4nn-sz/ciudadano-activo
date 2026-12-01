@@ -14,6 +14,13 @@ $(function () {
     var hash = window.location.hash;
     if (hash === "#contenido") { return; }
     var partes = hash.replace(/^#\/?/, "").split("/");
+
+    /* #/mensajes/id abre la mensajería sobre la sección actual */
+    if (partes[0] === "mensajes") {
+      window.location.replace("#/" + (vistaActual || "inicio"));
+      window.setTimeout(function () { CA.mensajes.abrir(partes[1]); }, 60);
+      return;
+    }
     var vista = VISTAS.indexOf(partes[0]) !== -1 ? partes[0] : "inicio";
     var parametro = partes[1] || "";
 
@@ -115,6 +122,7 @@ $(function () {
     CA.muro.iniciarModulo();
     CA.panel.iniciarModulo();
     CA.contenido.iniciarModulo();
+    CA.mensajes.iniciarModulo();
     iniciarAccesibilidad();
 
     $("#btn-menu").on("click", function () {

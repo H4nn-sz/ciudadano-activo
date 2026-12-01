@@ -4,9 +4,33 @@
    ========================================================= */
 CA.contenido = (function () {
   var U = CA.util, V = CA.validar;
-  var cargo = "Todos";
+  var camara = "Senado", bancadaActiva = "todas", expandidas = {};
+  var VISIBLES = 6;
 
-  var GRUPOS = [["Todos", "Todos"], ["senado", "Senado 2026–2031"], ["congreso", "Congreso 2021–2026"], ["alcaldia", "Alcaldías"]];
+  function bancada(id) { return CA.bancadas.filter(function (b) { return b.id === id; })[0]; }
+
+  function iniciales(nombre) {
+    var p = nombre.split(" ");
+    return (p[0].charAt(0) + (p[1] ? p[1].charAt(0) : "")).toUpperCase();
+  }
+
+  function retrato(x, clase) {
+    return x.foto ? "<img class='" + clase + "' src='" + x.foto + "' alt='' loading='lazy'>" : "<span class='" + clase + " sin-foto' aria-hidden='true'>" + U.esc(iniciales(x.nombre)) + "</span>";
+  }
+
+  /* Los cargos de gobierno que además son legisladores se referencian por id */
+  function gobierno() {
+    return CA.gobierno.map(function (g) { return g.ref ? CA.legisladores.filter(function (l) { return l.id === g.ref; })[0] : g; });
+  }
+
+  function persona(id) {
+    return CA.legisladores.concat(CA.gobierno).filter(function (x) { return x.id === id; })[0];
+  }
+
+  function botones(x, estilo) {
+    return "<div class='persona__acciones'><button type='button' class='btn " + estilo + "' data-referente='" + x.id + "'>Perfil<span class='solo-lector'> de " + U.esc(x.nombre) + "</span></button>" +
+      "<button type='button' class='btn btn--principal' data-mensaje='" + x.id + "'>" + CA.icono("message") + "Mensaje<span class='solo-lector'> a " + U.esc(x.nombre) + "</span></button></div>";
+  }
 
   function inicio() {
     var d = CA.bd.datos;
@@ -24,35 +48,75 @@ CA.contenido = (function () {
         "<span>" + p[0] + " % respalda · " + U.numero(r.participantes) + " posturas</span>");
     }
     $("#tendencias-inicio").html(abiertas.slice(1, 4).map(CA.iniciativas.tarjeta).join(""));
-    $("#rostros-inicio").html(CA.referentes.slice(0, 6).map(function (x) {
-      return "<li><button type='button' data-referente='" + x.id + "'><img src='" + x.foto + "' alt='' loading='lazy'><strong>" + U.esc(x.nombre) + "</strong><span>" + U.esc(x.cargo.split(" (")[0].split(" · ")[0]) + "</span></button></li>";
+
+    var jefa = CA.gobierno[0];
+    $("#presidencia-inicio").html("<article class='presidencia'><img src='" + jefa.foto + "' alt='Fotografía de " + U.esc(jefa.nombre) + "' loading='lazy'><div><p class='presidencia__cargo'>" + U.esc(jefa.cargo) + "</p><h3>" + U.esc(jefa.nombre) + "</h3><p>" + U.esc(jefa.resena) + "</p>" + botones(jefa, "btn--secundario") + "</div></article>");
+    var voceros = CA.legisladores.filter(function (l) { return l.camara === "Senado" && l.portavoz; })
+      .sort(function (a, b) { return CA.bancadas.indexOf(bancada(a.bancada)) - CA.bancadas.indexOf(bancada(b.bancada)); });
+    $("#rostros-inicio").html(voceros.map(function (x) {
+      return "<li><button type='button' data-referente='" + x.id + "' style='--color:" + bancada(x.bancada).color + "'>" + retrato(x, "rostro") + "<strong>" + U.esc(x.nombre) + "</strong><span>" + U.esc(bancada(x.bancada).nombre) + "</span></button></li>";
     }).join(""));
   }
 
-  function autoridades() {
-    $("#chips-cargo").html(GRUPOS.map(function (g) {
-      var n = g[0] === "Todos" ? CA.referentes.length : CA.referentes.filter(function (a) { return a.grupo === g[0]; }).length;
-      return "<button type='button' class='chip' data-cargo='" + g[0] + "' aria-pressed='" + (g[0] === cargo) + "'>" + g[1] + " <span class='chip__numero'>" + n + "</span></button>";
+  function pintarGobierno() {
+    $("#lista-gobierno").html(gobierno().map(function (a) {
+      return "<article class='persona'>" + retrato(a, "persona__foto") + "<div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + "</p>" + botones(a, "btn--secundario") + "</div></article>";
     }).join(""));
-    var texto = U.normalizar($("#buscar-autoridad").val());
-    var lista = CA.referentes.filter(function (a) {
-      return (cargo === "Todos" || a.grupo === cargo) && U.normalizar(a.nombre + " " + a.cargo + " " + a.resena).indexOf(texto) !== -1;
-    });
-    $("#conteo-autoridades").text(lista.length + " perfiles");
-    $("#lista-autoridades").html(lista.length ? lista.map(function (a) {
-      return "<article class='persona'><img src='" + a.foto + "' alt='Fotografía de " + U.esc(a.nombre) + "' loading='lazy'><div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + "</p>" +
-        "<button type='button' class='btn btn--secundario' data-referente='" + a.id + "'>Ver perfil<span class='solo-lector'> de " + U.esc(a.nombre) + "</span></button></div></article>";
-    }).join("") : "<p class='vacio'>No hay perfiles con ese criterio.</p>");
+  }
+
+  function escano(x) {
+    var detalle = x.distrito + (x.portavoz ? " · Vocería" : "") + (x.cargo ? " · Preside la cámara" : "");
+    return "<li class='escano'>" + retrato(x, "escano__foto") + "<p><strong>" + U.esc(x.nombre) + "</strong><span>" + U.esc(detalle) + "</span></p>" +
+      "<button type='button' class='btn-icono' data-referente='" + x.id + "'>" + CA.icono("user") + "<span class='solo-lector'>Perfil de " + U.esc(x.nombre) + "</span></button>" +
+      "<button type='button' class='btn-icono' data-mensaje='" + x.id + "'>" + CA.icono("message") + "<span class='solo-lector'>Mensaje a " + U.esc(x.nombre) + "</span></button></li>";
+  }
+
+  function autoridades() {
+    pintarGobierno();
+    $("#fuente-listas").attr("href", CA.fuenteListas);
+    var deCamara = CA.legisladores.filter(function (l) { return l.camara === camara; });
+    $("#pestanas-camara").html([["Senado", "Senado"], ["Diputados", "Cámara de Diputados"]].map(function (c) {
+      var n = CA.legisladores.filter(function (l) { return l.camara === c[0]; }).length;
+      return "<button type='button' role='tab' data-camara='" + c[0] + "' aria-selected='" + (c[0] === camara) + "'>" + c[1] + " (" + n + ")</button>";
+    }).join(""));
+    var presentes = CA.bancadas.filter(function (b) { return deCamara.some(function (l) { return l.bancada === b.id; }); });
+    if (bancadaActiva !== "todas" && !presentes.some(function (b) { return b.id === bancadaActiva; })) { bancadaActiva = "todas"; }
+    $("#chips-cargo").html("<button type='button' class='chip' data-cargo='todas' aria-pressed='" + (bancadaActiva === "todas") + "'>Todas las bancadas</button>" + presentes.map(function (b) {
+      return "<button type='button' class='chip' data-cargo='" + b.id + "' aria-pressed='" + (bancadaActiva === b.id) + "'><span class='punto-bancada' style='--color:" + b.color + "' aria-hidden='true'></span>" + b.nombre + "</button>";
+    }).join(""));
+
+    var texto = U.normalizar($("#buscar-autoridad").val()), total = 0;
+    var html = presentes.filter(function (b) { return bancadaActiva === "todas" || b.id === bancadaActiva; }).map(function (b) {
+      var miembros = deCamara.filter(function (l) { return l.bancada === b.id && U.normalizar(l.nombre + " " + l.distrito).indexOf(texto) !== -1; })
+        .sort(function (x, y) { return (!!y.cargo - !!x.cargo) || (!!y.portavoz - !!x.portavoz) || (!!y.foto - !!x.foto) || x.nombre.localeCompare(y.nombre, "es"); });
+      if (!miembros.length) { return ""; }
+      total += miembros.length;
+      var clave = camara + b.id, todo = expandidas[clave] || !!texto || bancadaActiva === b.id;
+      return "<section class='bancada' style='--color:" + b.color + "'><header><h3>" + b.nombre + "</h3><span>" + miembros.length + (miembros.length === 1 ? " escaño" : " escaños") + "</span></header>" +
+        "<ul class='escanos'>" + (todo ? miembros : miembros.slice(0, VISIBLES)).map(escano).join("") + "</ul>" +
+        (miembros.length > VISIBLES && !texto && bancadaActiva !== b.id ? "<button type='button' class='btn btn--texto' data-expandir='" + b.id + "' aria-expanded='" + !!todo + "'>" + (todo ? "Ver menos" : "Ver los " + miembros.length) + "<span class='solo-lector'> de " + b.nombre + "</span></button>" : "") + "</section>";
+    }).join("");
+    $("#conteo-autoridades").text(total + (total === 1 ? " legislador" : " legisladores"));
+    $("#lista-autoridades").html(html || "<p class='vacio'>No hay legisladores con ese criterio.</p>");
+
     $("#lista-despachos").html(CA.autoridades.map(function (a) {
-      return "<article class='persona'><div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + "</p>" +
-        "<button type='button' class='btn btn--secundario' data-ficha='" + a.id + "'>Ver consultas<span class='solo-lector'> de " + U.esc(a.nombre) + "</span></button></div></article>";
+      return "<article class='persona persona--despacho'><div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + "</p><div class='persona__acciones'>" +
+        "<button type='button' class='btn btn--secundario' data-ficha='" + a.id + "'>Consultas<span class='solo-lector'> de " + U.esc(a.nombre) + "</span></button>" +
+        "<button type='button' class='btn btn--principal' data-mensaje='" + a.id + "'>" + CA.icono("message") + "Mensaje<span class='solo-lector'> a " + U.esc(a.nombre) + "</span></button></div></div></article>";
     }).join(""));
   }
 
   function referente(id) {
-    var a = CA.referentes.filter(function (x) { return x.id === id; })[0];
-    U.mensaje(a.nombre, "<div class='ficha-persona'><img src='" + a.foto + "' alt='Fotografía de " + U.esc(a.nombre) + "'><div><p><strong>" + U.esc(a.cargo) + "</strong></p><p>" + U.esc(a.resena) + "</p>" +
-      "<p><a href='" + a.fuente + "' target='_blank' rel='noopener'>Fuente: Wikipedia (se abre en otra pestaña)</a></p></div></div><p class='meta'>Perfil informativo. Esta persona no participa en el prototipo ni se le atribuyen iniciativas u opiniones.</p>");
+    var a = persona(id);
+    var b = a.bancada ? bancada(a.bancada) : a.partido ? bancada(a.partido) : null;
+    var cargo = a.cargo || (a.camara === "Senado" ? "Integrante del Senado (2026–2031)" : "Integrante de la Cámara de Diputados (2026–2031)");
+    var datos = (b ? "<dt>Bancada</dt><dd><span class='punto-bancada' style='--color:" + b.color + "' aria-hidden='true'></span> " + b.nombre + (a.portavoz ? " · ejerce la vocería" : "") + "</dd>" : "") +
+      (a.distrito ? "<dt>Representa a</dt><dd>" + U.esc(a.distrito) + "</dd>" : "");
+    U.mensaje(a.nombre, "<div class='ficha-persona'>" + retrato(a, "ficha-persona__foto") + "<div><p><strong>" + U.esc(cargo) + "</strong></p>" + (a.resena ? "<p>" + U.esc(a.resena) + "</p>" : "") + "</div></div>" +
+      (datos ? "<dl class='datos'>" + datos + "</dl>" : "") +
+      "<p><a href='" + (a.fuente || CA.fuenteListas) + "' target='_blank' rel='noopener'>Fuente: Wikipedia (se abre en otra pestaña)</a></p>" +
+      "<button type='button' class='btn btn--principal btn--bloque' data-mensaje='" + a.id + "'>" + CA.icono("message") + "Escribir un mensaje</button>" +
+      "<p class='meta'>Perfil informativo. Esta persona no participa en el prototipo ni se le atribuyen iniciativas u opiniones.</p>");
   }
 
   function ficha(id) {
@@ -85,10 +149,12 @@ CA.contenido = (function () {
 
   function iniciarModulo() {
     aprendiendo();
-    $("#chips-cargo").on("click", "[data-cargo]", function () { cargo = $(this).data("cargo"); autoridades(); $("#chips-cargo [data-cargo='" + cargo + "']").trigger("focus"); });
+    $("#chips-cargo").on("click", "[data-cargo]", function () { bancadaActiva = $(this).data("cargo"); autoridades(); $("#chips-cargo [data-cargo='" + bancadaActiva + "']").trigger("focus"); });
+    $("#pestanas-camara").on("click", "[data-camara]", function () { camara = $(this).data("camara"); autoridades(); $("#pestanas-camara [data-camara='" + camara + "']").trigger("focus"); });
+    $("#lista-autoridades").on("click", "[data-expandir]", function () { var id = $(this).data("expandir"); expandidas[camara + id] = !expandidas[camara + id]; autoridades(); $("#lista-autoridades [data-expandir='" + id + "']").trigger("focus"); });
     $("#buscar-autoridad").on("input", autoridades);
     $("#lista-despachos").on("click", "[data-ficha]", function () { ficha($(this).data("ficha")); });
-    $("#lista-autoridades, #rostros-inicio").on("click", "[data-referente]", function () { referente($(this).data("referente")); });
+    $("#lista-autoridades, #lista-gobierno, #rostros-inicio, #presidencia-inicio").on("click", "[data-referente]", function () { referente($(this).data("referente")); });
     $("[data-informacion]").on("click", function () { informacion($(this).data("informacion")); });
     $("#form-quiz").on("submit", function (e) {
       e.preventDefault();
@@ -113,5 +179,5 @@ CA.contenido = (function () {
     });
   }
 
-  return { iniciarModulo: iniciarModulo, inicio: inicio, autoridades: autoridades };
+  return { iniciarModulo: iniciarModulo, inicio: inicio, autoridades: autoridades, bancada: bancada, iniciales: iniciales };
 })();

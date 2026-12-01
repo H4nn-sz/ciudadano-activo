@@ -127,9 +127,10 @@
       <div class="seccion">
         <div class="contenedor">
           <div class="seccion__cabecera">
-            <div><h2>Conoce a tus representantes</h2><p>Perfiles públicos de referencia.</p></div>
-            <a class="enlace-flecha" href="#/parlamentarios">Ver directorio <span data-icono="arrow-right"></span></a>
+            <div><h2>Conoce a tus representantes</h2><p>La Presidencia y los voceros de cada bancada del Senado (2026–2031).</p></div>
+            <a class="enlace-flecha" href="#/parlamentarios">Ver directorio completo <span data-icono="arrow-right"></span></a>
           </div>
+          <div id="presidencia-inicio"></div>
           <ul class="rostros" id="rostros-inicio"></ul>
         </div>
       </div>
@@ -146,18 +147,26 @@
     <!-- ===================== PARLAMENTARIOS ===================== -->
     <section class="vista contenedor bloque" id="vista-parlamentarios" aria-labelledby="titulo-parlamentarios" hidden>
       <h1 id="titulo-parlamentarios">Parlamentarios y autoridades</h1>
-      <p class="subtitulo">Perfiles públicos de referencia, con información de Wikipedia. Este prototipo no les atribuye iniciativas, opiniones ni respuestas.</p>
+      <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; este prototipo no les atribuye iniciativas, opiniones ni respuestas.</p>
+
+      <h2>Gobierno y presidencias</h2>
+      <div class="directorio" id="lista-gobierno"></div>
+
+      <h2>Congreso de la República</h2>
+      <div class="pestanas" id="pestanas-camara" role="tablist" aria-label="Cámara"></div>
       <div class="buscador">
         <div class="campo">
-          <label class="solo-lector" for="buscar-autoridad">Buscar por nombre o cargo</label>
+          <label class="solo-lector" for="buscar-autoridad">Buscar por nombre o región</label>
           <span data-icono="search"></span>
-          <input type="search" id="buscar-autoridad" autocomplete="off" placeholder="Buscar por nombre o cargo">
+          <input type="search" id="buscar-autoridad" autocomplete="off" placeholder="Buscar por nombre o región">
         </div>
       </div>
-      <div class="chips" id="chips-cargo" role="group" aria-label="Filtrar por grupo"></div>
+      <div class="chips" id="chips-cargo" role="group" aria-label="Filtrar por bancada"></div>
       <p class="conteo" id="conteo-autoridades" role="status"></p>
-      <div class="directorio" id="lista-autoridades"></div>
-      <div class="seccion__cabecera"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de este prototipo.</p></div></div>
+      <div id="lista-autoridades"></div>
+      <p class="meta">Grupos ordenados por número de escaños. <a id="fuente-listas" target="_blank" rel="noopener">Fuente de las listas (se abre en otra pestaña)</a></p>
+
+      <div class="seccion__cabecera seccion__cabecera--aparte"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de este prototipo y responden mensajes.</p></div></div>
       <div class="directorio" id="lista-despachos"></div>
     </section>
 
@@ -421,6 +430,16 @@
     </div>
   </div>
 
+  <!-- ===================== MENSAJES ===================== -->
+  <button type="button" class="boton-chat" id="btn-chat" data-icono="message"><span class="boton-chat__texto">Mensajes</span><span class="solo-lector"></span><span class="contador" id="contador-chat" aria-hidden="true" hidden>0</span></button>
+  <div class="modal modal--lateral" id="modal-chat" role="dialog" aria-modal="true" aria-labelledby="titulo-chat" hidden>
+    <div class="modal__caja modal__caja--chat">
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
+      <h2 id="titulo-chat">Mensajes</h2>
+      <div id="contenido-chat"></div>
+    </div>
+  </div>
+
   <div class="avisos-flotantes" id="avisos" role="status" aria-live="polite"></div>
 
   <noscript><p class="contenedor">Esta página necesita JavaScript para funcionar.</p></noscript>
@@ -437,6 +456,7 @@
   <script src="./js/modules/muro.js"></script>
   <script src="./js/modules/panel.js"></script>
   <script src="./js/modules/contenido.js"></script>
+  <script src="./js/modules/mensajes.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

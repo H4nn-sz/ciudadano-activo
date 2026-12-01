@@ -22,6 +22,7 @@
   .destacada { left: 1rem; }
   .pasos { grid-template-columns: repeat(2, 1fr); }
   .rostros { grid-template-columns: repeat(3, 1fr); }
+  .presidencia { grid-template-columns: 180px 1fr; }
   .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rejilla--tres { grid-template-columns: 1fr; }
   .pie__rejilla { grid-template-columns: 1fr 1fr; }
@@ -78,6 +79,19 @@
   .rejilla, .rejilla--tres, .comparativo, .campos-dos, .campos-tres, .pie__rejilla { grid-template-columns: minmax(0, 1fr); }
   .directorio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .persona > div { padding: .75rem; }
+  .persona__acciones { flex-direction: column; }
+  .presidencia { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+  .presidencia img { max-width: 220px; }
+  .boton-chat { right: .75rem; bottom: calc(74px + env(safe-area-inset-bottom)); width: 52px; padding: 0; justify-content: center; }
+  .boton-chat__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .modal.modal--lateral { padding-top: 2rem; }
+  .modal__caja.modal__caja--chat { height: 100%; border-radius: 22px 22px 0 0; padding: 1.25rem 1rem 1rem; }
+  .chat { grid-template-columns: minmax(0, 1fr); }
+  .chat__lista { border-right: 0; padding-right: 0; }
+  .chat--abierto .chat__lista { display: none; }
+  .chat:not(.chat--abierto) .conversacion { display: none; }
+  .conversacion__volver { display: inline-grid; flex: none; }
+  .pie__final { padding-bottom: 1.25rem; }
 
   .chips { flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -105,7 +119,7 @@
   .detalle__cabecera h2 { font-size: 1.375rem; }
   .detalle .pestanas { flex-wrap: nowrap; scrollbar-width: none; }
 
-  .avisos-flotantes { bottom: 76px; }
+  .avisos-flotantes { bottom: 136px; }
 
   .barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
   .barra-inferior a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 62px; color: var(--texto-suave); text-decoration: none; font-size: .6875rem; font-weight: 500; }

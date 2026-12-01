@@ -24,7 +24,7 @@ ciudadano-activo/
 │   ├── app.js              Navegación y arranque
 │   ├── core/               Utilidades, almacenamiento, validaciones e iconos
 │   ├── data/               Datos de demostración y directorio
-│   └── modules/            Autenticación, iniciativas, muro, paneles y contenidos
+│   └── modules/            Autenticación, iniciativas, muro, paneles, contenidos y mensajes
 ├── assets/
 │   ├── images/             brand (logotipo), autoridades y lugares
 │   └── docs/               Documentos PDF de demostración
@@ -39,7 +39,11 @@ Sigue la guía de estilo del informe: Azul Cívico `#0B3B60`, Dorado Participati
 
 ## Fotografías y personas reales
 
-El directorio muestra perfiles públicos con datos de Wikipedia y fotografías de Wikimedia Commons ([créditos](CREDITOS.md)). El prototipo **no les atribuye** iniciativas, opiniones ni respuestas: las consultas pertenecen a despachos ficticios.
+El directorio muestra el Poder Ejecutivo y los 190 legisladores del periodo 2026–2031, agrupados por bancada, según Wikipedia (consulta del 1 de diciembre de 2026), con fotografías de Wikimedia Commons ([créditos](CREDITOS.md)). El prototipo **no les atribuye** iniciativas, opiniones ni respuestas: las consultas pertenecen a despachos ficticios.
+
+## Mensajería
+
+El botón **Mensajes** abre las conversaciones dentro de la misma web. Los despachos de demostración responden desde su Panel de autoridad. Un mensaje dirigido a una persona real **no se envía**: solo queda guardado en el navegador, y la interfaz lo advierte.
 
 ## Ejecutar en local
 
