@@ -1,0 +1,111 @@
+/* =========================================================
+   almacen.js — Persistencia local. El sitio es estático
+   (GitHub Pages), por eso la "base de datos" vive en el
+   navegador de cada persona (localStorage).
+   ========================================================= */
+class Almacen {
+  constructor(clave) {
+    this.clave = clave;
+    this.datos = null;
+  }
+
+  cargar() {
+    var guardado = null;
+    try {
+      guardado = JSON.parse(window.localStorage.getItem(this.clave));
+    } catch (e) {
+      guardado = null;   // almacenamiento bloqueado o dañado: se usa memoria
+    }
+    if (guardado && guardado.version === 1) {
+      this.datos = guardado;
+      return Promise.resolve();
+    }
+    return this.sembrar();
+  }
+
+  sembrar() {
+    var yo = this;
+    return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
+      yo.datos = {
+        version: 1,
+        usuarios: [{
+          id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
+          alias: "Vecino 2048", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
+          distrito: "Santiago de Surco", temas: ["Seguridad Ciudadana"], consentimiento: null, intentos: 0,
+          bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
+        }],
+        iniciativas: CA.crearIniciativas(),
+        comentarios: CA.crearComentarios(),
+        propuestas: CA.crearPropuestas(),
+        posturas: [],
+        notificaciones: [],
+        correos: [],
+        auditoria: [],
+        reportes: [],
+        borradores: []
+      };
+      yo.guardar();
+    });
+  }
+
+  guardar() {
+    try {
+      window.localStorage.setItem(this.clave, JSON.stringify(this.datos));
+    } catch (e) {
+      CA.util.aviso("El navegador no permite guardar datos; los cambios se perderán al recargar.", "info");
+    }
+  }
+
+  restablecer() {
+    try { window.localStorage.removeItem(this.clave); } catch (e) { /* sin almacenamiento */ }
+    return this.sembrar();
+  }
+
+  iniciativa(id) {
+    return this.datos.iniciativas.filter(function (i) { return i.id === id; })[0];
+  }
+
+  propuesta(id) {
+    return this.datos.propuestas.filter(function (p) { return p.id === id; })[0];
+  }
+
+  autoridad(id) {
+    return CA.autoridades.filter(function (a) { return a.id === id; })[0];
+  }
+
+  /* Totales agregados de una iniciativa: base de demostración + posturas registradas */
+  resultados(iniciativaId) {
+    var ini = this.iniciativa(iniciativaId);
+    var distritos = {};
+    $.each(ini.base || {}, function (d, v) { distritos[d] = [v[0], v[1], v[2]]; });
+    $.each(this.datos.posturas, function (i, p) {
+      if (p.iniciativaId !== iniciativaId) { return; }
+      distritos[p.distrito] = distritos[p.distrito] || [0, 0, 0];
+      distritos[p.distrito][["Respaldo", "Observo", "Rechazo"].indexOf(p.postura)]++;
+    });
+    var total = [0, 0, 0];
+    $.each(distritos, function (d, v) {
+      for (var k = 0; k < 3; k++) { total[k] += v[k]; }
+    });
+    return { distritos: distritos, total: total, participantes: total[0] + total[1] + total[2] };
+  }
+
+  /* Aplica k-anonimato: solo se detallan distritos con 30 o más participantes (HU-032) */
+  desglose(iniciativaId) {
+    var r = this.resultados(iniciativaId);
+    var visibles = [], reservada = { distritos: 0, total: 0 };
+    $.each(r.distritos, function (d, v) {
+      var n = v[0] + v[1] + v[2];
+      if (n >= CA.config.minimoAnonimato) {
+        visibles.push({ distrito: d, valores: v, n: n });
+      } else if (n > 0) {
+        reservada.distritos++;
+        reservada.total += n;
+      }
+    });
+    visibles.sort(function (a, b) { return b.n - a.n; });
+    return { visibles: visibles, reservada: reservada, general: r };
+  }
+}
+
+CA.bd = new Almacen("ciudadanoActivo.v1");

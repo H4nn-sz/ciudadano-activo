@@ -1,0 +1,161 @@
+/* =========================================================
+   app.js — Punto de entrada: navegación por secciones
+   (una sola Landing Page), cabecera y utilidades de
+   accesibilidad.
+   ========================================================= */
+$(function () {
+  var U = CA.util;
+  var VISTAS = ["inicio", "parlamentarios", "iniciativas", "muro", "aprendiendo", "nosotros", "panel"];
+  var TITULOS = { inicio: "Opina antes, no después", parlamentarios: "Parlamentarios", iniciativas: "Iniciativas", muro: "Muro ciudadano", aprendiendo: "Aprendiendo", nosotros: "Nosotros", panel: "Mi panel" };
+  var vistaActual = "";
+
+  /* ---------- Navegación: #/vista/parametro ---------- */
+  function navegar() {
+    var hash = window.location.hash;
+    if (hash === "#contenido") { return; }
+    var partes = hash.replace(/^#\/?/, "").split("/");
+    var vista = VISTAS.indexOf(partes[0]) !== -1 ? partes[0] : "inicio";
+    var parametro = partes[1] || "";
+
+    /* HU-008: sin sesión no se muestra información privada, ni al volver atrás */
+    if (vista === "panel" && !CA.sesion.usuario() && !CA.sesion.autoridad()) {
+      window.location.replace("#/inicio");
+      U.aviso("Inicia sesión para ver tu panel.", "info");
+      CA.sesion.abrir("ingreso");
+      return;
+    }
+
+    var cambia = vista !== vistaActual;
+    vistaActual = vista;
+    $(".vista").prop("hidden", true);
+    $("#vista-" + vista).prop("hidden", false);
+    $("[data-ruta]").each(function () {
+      if ($(this).data("ruta") === vista) { $(this).attr("aria-current", "page"); }
+      else { $(this).removeAttr("aria-current"); }
+    });
+    document.title = "Ciudadano Activo | " + TITULOS[vista];
+    cerrarMenus();
+    $("#modal-mensaje").prop("hidden") || U.cerrarModal("modal-mensaje");
+
+    if (vista === "inicio") { CA.contenido.inicio(); }
+    if (vista === "parlamentarios") { CA.contenido.autoridades(); }
+    if (vista === "iniciativas") { CA.iniciativas.pintar(); }
+    if (vista === "muro") { CA.muro.pintar(); if (parametro) { CA.muro.mostrar(parametro); } }
+    if (vista === "panel") { CA.panel.pintar(parametro || "resumen"); }
+
+    if (vista === "iniciativas" && parametro) {
+      if (!CA.iniciativas.detalle(parametro, partes[2] === "respuesta" ? "resumen" : null)) {
+        U.aviso("No encontramos esa iniciativa.", "error");
+      } else if (partes[2] === "respuesta") {
+        window.setTimeout(function () {
+          var bloque = document.getElementById("respuesta-oficial");
+          if (bloque) { bloque.scrollIntoView(); bloque.focus(); }
+        }, 80);
+      }
+    } else if (!$("#modal-detalle").prop("hidden")) {
+      U.cerrarModal("modal-detalle");
+    }
+    if (cambia && !parametro) { window.scrollTo(0, 0); }
+    if (!$("body").hasClass("con-modal") && cambia && navegar.inicializada) { $("#contenido").trigger("focus"); }
+    navegar.inicializada = true;
+  }
+
+  /* ---------- Cabecera según la sesión ---------- */
+  function cabecera() {
+    var u = CA.sesion.usuario(), a = CA.sesion.autoridad();
+    $(".solo-sesion").prop("hidden", !(u || a));
+    $(".solo-ciudadano").prop("hidden", !u);
+    $("#btn-ingresar").prop("hidden", !!(u || a));
+    if (u || a) {
+      var nombre = u ? u.alias : a.cargo;
+      $("#nombre-usuario").text(nombre);
+      $("#avatar-usuario").text(u ? "CD" : "AU");
+    } else {
+      $("#nombre-usuario").text("Mi cuenta");
+    }
+    CA.panel.campana();
+  }
+
+  function cerrarMenus() {
+    $(".desplegable__panel").prop("hidden", true);
+    $("#btn-usuario, #btn-campana").attr("aria-expanded", "false");
+    $("#menu-principal").removeClass("abierto");
+    $("#btn-menu").attr("aria-expanded", "false");
+  }
+
+  /* ---------- Alto contraste y texto grande ---------- */
+  function preferencia(clave, valor) {
+    try {
+      if (valor === undefined) { return window.localStorage.getItem("ca." + clave) === "si"; }
+      window.localStorage.setItem("ca." + clave, valor ? "si" : "no");
+    } catch (e) { return false; }
+  }
+
+  function alternar(boton, clase, clave) {
+    var activa = !$("html").hasClass(clase);
+    $("html").toggleClass(clase, activa);
+    $(boton).attr("aria-pressed", String(activa));
+    preferencia(clave, activa);
+    U.aviso((clave === "contraste" ? "Alto contraste " : "Texto grande ") + (activa ? "activado." : "desactivado."), "info");
+  }
+
+  function iniciarAccesibilidad() {
+    [["#btn-contraste", "alto-contraste", "contraste"], ["#btn-texto", "texto-grande", "texto"]].forEach(function (x) {
+      if (preferencia(x[2])) { $("html").addClass(x[1]); $(x[0]).attr("aria-pressed", "true"); }
+      $(x[0]).on("click", function () { alternar(this, x[1], x[2]); });
+    });
+    $(".saltar").on("click", function (e) { e.preventDefault(); $("#contenido").trigger("focus")[0].scrollIntoView(); });
+  }
+
+  CA.bd.cargar().then(function () {
+    CA.sesion.iniciarModulo();
+    CA.iniciativas.iniciarModulo();
+    CA.muro.iniciarModulo();
+    CA.panel.iniciarModulo();
+    CA.contenido.iniciarModulo();
+    iniciarAccesibilidad();
+
+    $("#btn-menu").on("click", function () {
+      var abrir = !$("#menu-principal").hasClass("abierto");
+      cerrarMenus();
+      $("#menu-principal").toggleClass("abierto", abrir);
+      $(this).attr("aria-expanded", String(abrir));
+    });
+    $("#btn-usuario, #btn-campana").on("click", function () {
+      var $panel = $("#" + $(this).attr("aria-controls")), abrir = $panel.prop("hidden");
+      cerrarMenus();
+      $panel.prop("hidden", !abrir);
+      $(this).attr("aria-expanded", String(abrir));
+    });
+    $(document).on("click", function (e) { if (!$(e.target).closest(".herramientas").length) { cerrarMenus(); } });
+    $(document).on("keydown", function (e) { if (e.key === "Escape") { cerrarMenus(); } });
+    $("#menu-principal, .desplegable__panel").on("click", "a", cerrarMenus);
+
+    /* Al cerrar el detalle se vuelve al listado sin perder los filtros */
+    $(document).on("modal:cerrado", function (e, id) {
+      if (id === "modal-detalle") {
+        CA.iniciativas.cerrarDetalle();
+        if (/^#\/iniciativas\//.test(window.location.hash)) { window.location.hash = "#/iniciativas"; }
+      }
+    });
+
+    $(document).on("sesion:cambio", function () {
+      cabecera();
+      if (!CA.sesion.usuario() && !CA.sesion.autoridad()) { CA.muro.limpiarFormulario(); $("#form-propuesta").prop("hidden", true); }
+      if (vistaActual === "muro") { CA.muro.pintar(); }
+      if (vistaActual === "panel") { CA.panel.pintar(); }
+      if (vistaActual === "iniciativas") { CA.iniciativas.pintar(); }
+    });
+
+    $("#btn-restablecer").on("click", function () {
+      if (!window.confirm("¿Restablecer los datos de prueba? Se borrará lo que registraste en este navegador.")) { return; }
+      try { window.sessionStorage.clear(); } catch (e) { /* sin almacenamiento */ }
+      CA.bd.restablecer().then(function () { window.location.href = window.location.pathname; });
+    });
+
+    $(window).on("hashchange", navegar);
+    cabecera();
+    navegar();
+    $("body").addClass("listo");
+  });
+});

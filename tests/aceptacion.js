@@ -1,0 +1,403 @@
+/* =========================================================
+   aceptacion.js — Pruebas de aceptación de las 30 Historias
+   de Usuario core (escenarios Gherkin 1 y 2).
+   Uso: abrir el sitio, abrir la consola del navegador y pegar:
+     $.getScript("./tests/aceptacion.js", () => CA_PRUEBAS.ejecutar());
+   Atención: restablece los datos de prueba del navegador.
+   ========================================================= */
+window.CA_PRUEBAS = (function () {
+  var casos = [];
+  function caso(hu, nombre, fn) { casos.push({ hu: hu, nombre: nombre, fn: fn }); }
+
+  var espera = function (ms) { return new Promise(function (r) { window.setTimeout(r, ms || 60); }); };
+  function exigir(condicion, detalle) { if (!condicion) { throw new Error(detalle); } }
+  var texto = function (sel) { return $(sel).text(); };
+  async function ir(hash) { window.location.hash = hash; await espera(120); }
+  function llenar(valores) { $.each(valores, function (id, v) { $("#" + id).val(v).trigger("input").trigger("change"); }); }
+  async function enviar(sel) { $(sel).trigger("submit"); await espera(160); }
+  function archivo(sel, nombre, bytes, tipo) {
+    var dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array(bytes)], nombre, { type: tipo }));
+    $(sel)[0].files = dt.files;
+    $(sel).trigger("change");
+  }
+  function salir() { if (CA.sesion.usuario() || CA.sesion.autoridad()) { CA.sesion.cerrar(); } $(".modal").each(function () { CA.util.cerrarModal(this.id); }); }
+  async function ciudadano() {
+    if (CA.sesion.usuario()) { return; }
+    salir(); await espera();
+    CA.sesion.abrir("ingreso");
+    llenar({ "ingreso-dni": "11111111", "ingreso-clave": "Demo1234" });
+    await enviar("#form-ingreso");
+    exigir(CA.sesion.usuario(), "no se pudo iniciar la sesión de prueba");
+  }
+  async function conConsentimiento() {
+    await ciudadano();
+    CA.sesion.usuario().consentimiento = CA.sesion.usuario().consentimiento || { fecha: new Date().toISOString() };
+  }
+  async function autoridad(correo) {
+    salir(); await espera();
+    CA.sesion.abrir("autoridad");
+    llenar({ "aut-correo": correo, "aut-clave": "Demo1234" });
+    $("#btn-2fa").trigger("click"); await espera();
+    llenar({ "aut-codigo": texto("#aut-valor") });
+    await enviar("#form-autoridad");
+    exigir(CA.sesion.autoridad(), "no ingresó la autoridad " + correo);
+  }
+  /* Intercepta descargas para comprobarlas sin guardar archivos */
+  async function sinDescargar(accion) {
+    var original = HTMLAnchorElement.prototype.click, nombres = [];
+    HTMLAnchorElement.prototype.click = function () { if (this.download) { nombres.push(this.download); } else { original.call(this); } };
+    try { await accion(); await espera(400); } finally { HTMLAnchorElement.prototype.click = original; }
+    return nombres;
+  }
+  async function detalle(id, pestana) {
+    await ir("#/iniciativas");
+    await ir("#/iniciativas/" + id);
+    if (pestana) { $("#modal-detalle [data-pestana='" + pestana + "']").first().trigger("click"); await espera(); }
+  }
+  function visibles() { return $("#lista-iniciativas .codigo").map(function () { return this.textContent.split(" ")[0]; }).get(); }
+
+  /* ---------- Casos ---------- */
+  caso("HU-001", "Registro válido con OTP y bloqueo de DNI duplicado", async function () {
+    salir(); await espera();
+    CA.sesion.abrir("registro");
+    var datos = { "reg-dni": "22222222", "reg-digito": "2", "reg-emision": "2021-05-10", "reg-correo": "nueva@example.com", "reg-clave": "Clave1234" };
+    llenar(datos); await enviar("#form-registro");
+    exigir(!$("#form-otp").prop("hidden"), "no pidió el código OTP");
+    llenar({ "otp-codigo": texto("#otp-valor") }); await enviar("#form-otp");
+    exigir(CA.sesion.usuario(), "no activó la cuenta");
+    var total = CA.bd.datos.usuarios.length;
+    salir(); await espera(); CA.sesion.abrir("registro");
+    llenar($.extend({}, datos, { "reg-correo": "otra@example.com" })); await enviar("#form-registro");
+    exigir(/ya tiene una cuenta/.test(texto("#reg-mensaje")) && CA.bd.datos.usuarios.length === total, "permitió duplicar el DNI");
+    llenar($.extend({}, datos, { "reg-dni": "33333333", "reg-digito": "9" })); await enviar("#form-registro");
+    exigir(/no coinciden/.test(texto("#reg-mensaje")), "aceptó datos que no coinciden");
+  });
+
+  caso("HU-002", "Inicio de sesión y bloqueo tras 5 intentos", async function () {
+    salir(); await espera(); await ciudadano();
+    exigir(window.location.hash.indexOf("#/panel") === 0, "no fue al panel");
+    salir(); await espera(); CA.sesion.abrir("ingreso");
+    for (var i = 0; i < 5; i++) { llenar({ "ingreso-dni": "11111111", "ingreso-clave": "Mala1234" }); await enviar("#form-ingreso"); }
+    llenar({ "ingreso-clave": "Demo1234" }); await enviar("#form-ingreso");
+    exigir(/bloqueado/i.test(texto("#ingreso-mensaje")) && !CA.sesion.usuario(), "no bloqueó el acceso");
+    CA.bd.datos.usuarios[0].bloqueadoHasta = 0; CA.bd.guardar();
+  });
+
+  caso("HU-003", "Acreditación de líder y rechazo de formato", async function () {
+    await ciudadano(); await ir("#/panel/liderazgo");
+    archivo("#lider-archivo", "virus.exe", 100, "application/octet-stream");
+    exigir(/Solo se permiten archivos en formato PDF, PNG o JPG/.test(texto("#lider-archivo-error")), "no rechazó el .exe");
+    llenar({ "lider-organizacion": "Junta de prueba" });
+    archivo("#lider-archivo", "acta.pdf", 2000, "application/pdf");
+    await enviar("#form-lider");
+    exigir(/En revisión/.test(texto("#contenido-panel")) && /48 horas/.test(texto("#contenido-panel")), "no quedó en revisión");
+  });
+
+  caso("HU-004", "Acceso institucional 2FA y rechazo de correo comercial", async function () {
+    salir(); await espera(); CA.sesion.abrir("autoridad");
+    llenar({ "aut-correo": "alguien@gmail.com" }); $("#btn-2fa").trigger("click"); await espera();
+    exigir(/gob\.pe/.test(texto("#aut-correo-error")), "no rechazó gmail");
+    await autoridad("alcaldia@surco.gob.pe");
+    exigir(/Panel de autoridad/.test(texto("#titulo-panel")), "no abrió el panel");
+  });
+
+  caso("HU-005", "Preferencias en cascada y distrito obligatorio", async function () {
+    await ciudadano(); await ir("#/panel/preferencias");
+    llenar({ "pref-dep": "" }); await enviar("#form-preferencias");
+    exigir(/Selecciona tu distrito/.test(texto("#pref-dist-error")), "no exigió el distrito");
+    llenar({ "pref-dep": "Lima" }); llenar({ "pref-prov": "Lima" }); llenar({ "pref-dist": "Miraflores" });
+    $("input[name='tema']").prop("checked", false); $("input[name='tema'][value='Salud']").prop("checked", true);
+    await enviar("#form-preferencias");
+    await ir("#/iniciativas");
+    exigir(visibles()[0] === "ORD-0087", "no priorizó el distrito: " + visibles()[0]);
+    CA.sesion.usuario().distrito = "Santiago de Surco"; CA.sesion.usuario().departamento = "Lima"; CA.sesion.usuario().provincia = "Lima"; CA.bd.guardar();
+  });
+
+  caso("HU-007", "Consentimiento obligatorio antes de participar", async function () {
+    await ciudadano(); CA.sesion.usuario().consentimiento = null;
+    await detalle("ORD-0087");
+    $("#modal-detalle input[value='Respaldo']").prop("checked", true); await enviar("#form-postura");
+    exigir(!$("#modal-consentimiento").prop("hidden"), "no pidió consentimiento");
+    await enviar("#form-consentimiento");
+    exigir(/Marca la casilla/.test(texto("#acepto-ley-error")), "aceptó sin marcar");
+    $("#acepto-ley").prop("checked", true); await enviar("#form-consentimiento");
+    var u = CA.sesion.usuario();
+    exigir(u.consentimiento && u.consentimiento.fecha, "no registró fecha");
+    var p = CA.bd.datos.posturas.filter(function (x) { return x.seudonimo === u.seudonimo; })[0];
+    exigir(p && !("dni" in p), "la postura no quedó seudonimizada");
+    await ir("#/panel/privacidad");
+    var n = await sinDescargar(async function () { $("#btn-constancia").trigger("click"); });
+    exigir(n.length === 1, "no descargó la constancia");
+  });
+
+  caso("HU-008", "Cierre manual y expiración por inactividad", async function () {
+    await ciudadano(); await ir("#/panel");
+    $("#btn-salir").trigger("click"); await espera(150);
+    exigir(!CA.sesion.usuario() && window.location.hash === "#/inicio", "no cerró la sesión");
+    await ir("#/panel");
+    exigir($("#vista-panel").prop("hidden") && !$.trim(texto("#contenido-panel")), "mostró datos privados sin sesión");
+    salir(); await ciudadano();
+    var antes = CA.config.minutosInactividad; CA.config.minutosInactividad = 0.002;
+    await espera(300); $("#btn-contraste")[0].click(); await espera(150);
+    CA.config.minutosInactividad = antes;
+    exigir(!CA.sesion.usuario() && /expiró por seguridad/.test(texto("#cuerpo-mensaje")), "no expiró la sesión");
+    salir();
+  });
+
+  caso("HU-009", "Búsqueda por palabra, código y sin resultados", async function () {
+    salir(); await ir("#/iniciativas"); $("#btn-limpiar-filtros").trigger("click");
+    llenar({ "buscar-texto": "tra" });
+    exigir($("#sugerencias li").length > 0, "no sugirió desde el tercer carácter");
+    llenar({ "buscar-texto": "transporte" }); await enviar("#form-buscar");
+    exigir(visibles().indexOf("PL-04521") === 0, "relevancia incorrecta: " + visibles());
+    llenar({ "buscar-texto": "PL-99999" }); await enviar("#form-buscar");
+    exigir(!$("#sin-iniciativas").prop("hidden") && /No se encontraron iniciativas/.test(texto("#sin-iniciativas")), "sin mensaje de vacío");
+    $("#btn-limpiar-filtros").trigger("click");
+  });
+
+  caso("HU-010", "Filtro geográfico en cascada", async function () {
+    await ir("#/iniciativas");
+    llenar({ "filtro-departamento": "Lima" }); llenar({ "filtro-provincia": "Lima" }); llenar({ "filtro-distrito": "San Miguel" });
+    var v = visibles();
+    exigir(v.indexOf("ORD-0201") !== -1 && v.indexOf("ORD-0142") === -1, "filtro incorrecto: " + v);
+    llenar({ "filtro-departamento": "Cusco" });
+    exigir($("#filtro-distrito").val() === "" && $("#filtro-provincia option").length === 3, "no reinició los niveles");
+    $("#btn-limpiar-filtros").trigger("click");
+  });
+
+  caso("HU-011", "Chips de tema y retiro con un clic", async function () {
+    await ir("#/iniciativas");
+    $("#chips-tema [data-tema='Seguridad Ciudadana']").trigger("click");
+    exigir(visibles().join() === "ORD-0142", "no filtró por tema");
+    $("#filtros-activos [data-quitar='tema']").trigger("click");
+    exigir(visibles().length >= 7, "no restableció el catálogo");
+  });
+
+  caso("HU-012", "Activar y desactivar alertas", async function () {
+    await ciudadano(); await ir("#/panel/alertas");
+    $("#alerta-correo").prop("checked", true); $("#alerta-distrito").prop("checked", true); llenar({ "alerta-frecuencia": "semanal" });
+    await enviar("#form-alertas");
+    exigir(CA.sesion.usuario().alertas.frecuencia === "semanal" && /Resumen semanal/.test(texto("#contenido-panel")) && /#\/iniciativas\//.test(texto("#contenido-panel")), "no activó la alerta con enlace");
+    $("#alerta-correo").prop("checked", false); await enviar("#form-alertas");
+    exigir(CA.sesion.usuario().alertas.correo === false && CA.sesion.usuario().alertas.distrito, "no desactivó solo los correos");
+  });
+
+  caso("HU-013", "Orden por participación y cierre próximo", async function () {
+    await ir("#/iniciativas"); llenar({ "orden-iniciativas": "participacion" });
+    var n = visibles().map(function (id) { return CA.bd.resultados(id).participantes; });
+    exigir(n.every(function (x, i) { return !i || n[i - 1] >= x; }), "orden incorrecto " + n);
+    llenar({ "orden-iniciativas": "cierre" });
+    exigir(visibles()[0] === "PL-04521" && /Cierra en 2 días|Cierra en 3 días/.test($("#lista-iniciativas .etiqueta--urgente").text()), "sin indicador de urgencia");
+    llenar({ "orden-iniciativas": "recientes" });
+  });
+
+  caso("HU-017", "Ficha en tres bloques y salto al texto", async function () {
+    await detalle("ORD-0142", "resumen");
+    var t = texto("#panel-detalle");
+    exigir(/¿Qué propone\?/.test(t) && /¿A quién afecta\?/.test(t) && /impacto o costo/.test(t), "faltan bloques");
+    $("#panel-detalle [data-pestana='texto']").trigger("click"); await espera();
+    exigir($("#panel-detalle .acordeon").length === 1, "no llevó al texto normativo");
+    exigir(CA.bd.datos.iniciativas.every(function (i) { return [i.ficha.propone, i.ficha.afecta, i.ficha.costo].every(function (b) { return b.split(/\s+/).length <= 120; }); }), "bloque de más de 120 palabras");
+  });
+
+  caso("HU-018", "Comparativo simétrico e independiente", async function () {
+    await detalle("ORD-0142", "comparativo");
+    exigir($(".columna--respaldo li").length === $(".columna--observacion li").length, "sin simetría");
+    exigir(/equipo editorial cívico independiente/.test(texto("#panel-detalle")) && $("#btn-sesgo").length === 1, "falta sello o reporte");
+    await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/resumen");
+    $("[data-editar-comparativo]").first().trigger("click"); await espera();
+    exigir(/Edición bloqueada/.test(texto("#titulo-mensaje")), "permitió editar");
+    salir();
+  });
+
+  caso("HU-019", "Artículos colapsables", async function () {
+    await detalle("ORD-0142", "texto");
+    var b = $("[data-articulo='3']");
+    b.trigger("click"); exigir(!$("#art-3").prop("hidden") && b.attr("aria-expanded") === "true", "no expandió");
+    b.trigger("click"); exigir($("#art-3").prop("hidden"), "no contrajo");
+    exigir(/comentarios/.test(b.text()), "sin conteo");
+  });
+
+  caso("HU-021", "Descarga del PDF y archivo no disponible", async function () {
+    await detalle("ORD-0142"); await espera(300);
+    exigir(/MB/.test(texto("#peso-pdf")), "no indicó el peso");
+    var n = await sinDescargar(async function () { $("#btn-pdf").trigger("click"); });
+    exigir(n.indexOf("ORD-0142.pdf") !== -1, "no descargó");
+    await detalle("ORD-0055"); $("#btn-pdf").trigger("click"); await espera(500);
+    exigir(/no está disponible/.test(texto("#pdf-mensaje")), "sin aviso de error");
+  });
+
+  caso("HU-024", "Línea de tiempo por etapa", async function () {
+    await detalle("ORD-0142");
+    exigir(/En consulta/.test(texto(".linea-tiempo .es-actual")) && /Del .* al /.test(texto(".linea-tiempo .es-actual")), "etapa o fechas");
+    await detalle("PL-02876");
+    exigir(/Con respuesta oficial/.test(texto(".linea-tiempo .es-actual")), "no marcó la respuesta");
+  });
+
+  caso("HU-025", "Postura única y modificable", async function () {
+    await conConsentimiento(); await detalle("ORD-0142");
+    var base = CA.bd.resultados("ORD-0142").participantes;
+    $("#modal-detalle input[value='Observo']").prop("checked", true); await enviar("#form-postura");
+    exigir(CA.bd.resultados("ORD-0142").participantes === base + 1, "no sumó");
+    $("#modal-detalle input[value='Respaldo']").prop("checked", true); await enviar("#form-postura");
+    exigir(CA.bd.resultados("ORD-0142").participantes === base + 1 && /Respaldo/.test(texto("#postura-estado")), "duplicó el conteo");
+    exigir($("#modal-detalle input[name='postura']").length === 3 && /no vinculante/.test(texto("#form-postura")), "opciones o aviso");
+  });
+
+  async function comentar(t) {
+    llenar({ "com-articulo": "2", "com-postura": "Observo", "com-texto": t }); await enviar("#form-comentario");
+  }
+  caso("HU-026", "Comentario por artículo y mínimo de 20 caracteres", async function () {
+    await conConsentimiento(); CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await detalle("ORD-0142", "debate");
+    await comentar("No me gusta");
+    exigir(/al menos 20/.test(texto("#com-texto-error")), "aceptó un texto breve");
+    await comentar("Propongo que el padrón de parques se publique y se actualice cada trimestre.");
+    var c = CA.bd.datos.comentarios.slice(-1)[0];
+    exigir(c.articulo === 2 && c.alias === CA.sesion.usuario().alias, "no quedó bajo el artículo 2 con alias");
+  });
+
+  caso("HU-029", "Bloqueo de ofensas y crítica respetuosa", async function () {
+    await conConsentimiento(); CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await detalle("ORD-0142", "debate");
+    var n = CA.bd.datos.comentarios.length;
+    await comentar("Quien redactó esto es un idiota y no sirve para nada.");
+    exigir(CA.bd.datos.comentarios.length === n && /ofensivas/.test(texto("#com-mensaje")), "no bloqueó");
+    exigir(!JSON.stringify(CA.bd.datos.auditoria).includes("idiota"), "la auditoría guardó el texto");
+    await comentar("No estoy de acuerdo: el plazo es insuficiente para evaluar cada parque.");
+    exigir(CA.bd.datos.comentarios.length === n + 1, "bloqueó una crítica respetuosa");
+  });
+
+  caso("HU-030", "Duplicados y máximo de 3 por minuto", async function () {
+    await conConsentimiento(); CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await detalle("PL-04521", "debate");
+    var a = "El reglamento debe definir con claridad los plazos para cada ruta.";
+    await comentar(a); await comentar(a);
+    exigir(/aporte idéntico/.test(texto("#com-mensaje")), "aceptó duplicado");
+    await comentar("Segundo aporte distinto sobre la fiscalización anual del servicio.");
+    await comentar("Tercer aporte distinto sobre la señalización accesible en paraderos.");
+    await comentar("Cuarto aporte distinto sobre el financiamiento de las unidades.");
+    exigir(/máximo de 3/.test(texto("#com-mensaje")) && /Espera \d+ s/.test(texto("#btn-publicar")), "sin temporizador");
+    await comentar("Visiten www.oferta-exclusiva.com para ganar premios hoy mismo.");
+    exigir(/publicidad/.test(texto("#com-mensaje")), "no detectó publicidad");
+    CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+  });
+
+  caso("HU-032", "Totales agregados y k-anonimato", async function () {
+    await detalle("ORD-0142", "resultados");
+    var t = texto("#panel-detalle");
+    exigir(/Santiago de Surco/.test(t) && /Muestra reservada/.test(t), "desglose incorrecto");
+    exigir($("#panel-detalle tbody th").filter(function () { return /San Isidro|Miraflores/.test(this.textContent); }).length === 0, "detalló un distrito con menos de 30");
+  });
+
+  caso("HU-033", "Publicar propuesta y campos obligatorios", async function () {
+    await conConsentimiento(); await ir("#/muro");
+    $("#btn-abrir-propuesta").trigger("click");
+    llenar({ "prop-titulo": "Rampas en el mercado", "prop-problema": "El mercado no tiene acceso.", "prop-solucion": "", "prop-categoria": "Transporte", "prop-distrito": "Santiago de Surco" });
+    var n = CA.bd.datos.propuestas.length;
+    await enviar("#form-propuesta");
+    exigir(CA.bd.datos.propuestas.length === n && /Propuesta de solución/.test(texto("#prop-solucion-error")), "publicó incompleta");
+    llenar({ "prop-solucion": "Construir dos rampas." }); await enviar("#form-propuesta");
+    var p = CA.bd.datos.propuestas.slice(-1)[0];
+    exigir(CA.bd.datos.propuestas.length === n + 1 && p.estado === "Reuniendo apoyos" && p.meta === 2000, "estado o umbral");
+  });
+
+  caso("HU-034", "Adhesión única", async function () {
+    await conConsentimiento(); await ir("#/muro");
+    var antes = CA.bd.propuesta("PV-001").apoyos;
+    $("[data-apoyar='PV-001']").trigger("click"); await espera();
+    exigir(CA.bd.propuesta("PV-001").apoyos === antes + 1, "no sumó");
+    var b = $("#PV-001 button").first();
+    exigir(b.prop("disabled") && /Propuesta apoyada/.test(b.text()), "permite doble apoyo");
+    salir(); await ir("#/muro"); $("[data-apoyar='PV-003']").trigger("click"); await espera();
+    exigir(!$("#modal-acceso").prop("hidden"), "permitió apoyar sin sesión");
+    salir();
+  });
+
+  caso("HU-035", "Barra de progreso y meta alcanzada", async function () {
+    await CA.bd.restablecer(); salir(); await conConsentimiento(); await ir("#/muro");
+    exigir(/375 de 500 apoyos/.test(texto("#PV-001")) && /75 %/.test(texto("#PV-001")) && /Quedan \d+ días/.test(texto("#PV-001")), "cifra, porcentaje o días");
+    $("[data-apoyar='PV-002']").trigger("click"); await espera();
+    exigir(CA.bd.propuesta("PV-002").estado === "Meta alcanzada – Pendiente de respuesta", "no cambió el estado");
+    await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/resumen");
+    exigir(/Recuperar el área verde/.test(texto("#contenido-panel")), "no llegó a la bandeja");
+    salir();
+  });
+
+  caso("HU-037", "Evidencias con vista previa y límite de 5 MB", async function () {
+    await conConsentimiento(); await ir("#/muro");
+    $("#btn-abrir-propuesta").trigger("click");
+    archivo("#prop-pdf", "plano.pdf", 12 * 1048576, "application/pdf");
+    exigir(/El archivo supera el límite máximo de 5 MB/.test(texto("#prop-pdf-error")), "no rechazó 12 MB");
+    var lienzo = document.createElement("canvas"); lienzo.width = lienzo.height = 40;
+    var blob = await new Promise(function (r) { lienzo.toBlob(r, "image/jpeg"); });
+    var dt = new DataTransfer(); dt.items.add(new File([blob], "foto.jpg", { type: "image/jpeg" }));
+    $("#prop-imagenes")[0].files = dt.files; $("#prop-imagenes").trigger("change"); await espera(400);
+    exigir($("#miniaturas img").length === 1 && $("#miniaturas input[data-alt]").length === 1, "sin miniatura o texto alternativo");
+    $("#btn-cancelar-propuesta").trigger("click");
+  });
+
+  caso("HU-041", "Publicar borrador y plazo mínimo", async function () {
+    await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/publicar");
+    function dia(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+    llenar({ "bor-titulo": "Horario de recojo de residuos", "bor-codigo": "ORD-0300", "bor-tema": "Ambiente", "bor-ambito": "Santiago de Surco", "bor-cierre": dia(2), "bor-propone": "Fijar horarios.", "bor-afecta": "A los vecinos.", "bor-costo": "Sin costo adicional." });
+    archivo("#bor-pdf", "articulado.pdf", 1000, "application/pdf");
+    await enviar("#form-borrador");
+    exigir(/5 días hábiles/.test(texto("#bor-cierre-error")), "no validó el plazo");
+    llenar({ "bor-cierre": dia(15) }); await enviar("#form-borrador");
+    exigir(CA.bd.datos.borradores.length === 1 && /revisión editorial/i.test(texto("#contenido-panel")), "no pasó a revisión editorial");
+    exigir(!CA.bd.iniciativa("ORD-0300"), "se publicó antes de la validación");
+    $("[data-validar='ORD-0300']").trigger("click"); await espera();
+    exigir(CA.bd.iniciativa("ORD-0300") && CA.iniciativas.enConsulta(CA.bd.iniciativa("ORD-0300")), "no abrió la consulta");
+  });
+
+  caso("HU-042", "Métricas por artículo con anonimato", async function () {
+    await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/metricas");
+    llenar({ "metrica-iniciativa": "ORD-0142" }); await espera();
+    var t = texto("#contenido-panel");
+    exigir(/Participantes verificados/.test(t) && /Artículo 1/.test(t) && /Muestra reservada/.test(t), "faltan métricas");
+  });
+
+  caso("HU-045", "Respuesta oficial con sustento", async function () {
+    await conConsentimiento(); CA.sesion.usuario().siguiendo = ["ORD-0201"]; CA.bd.guardar();
+    await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/responder");
+    llenar({ "res-resumen": "Se aprueba con ajustes.", "res-acogidos": "Obra por tramos.", "res-noacogidos": "" });
+    await enviar("#form-respuesta");
+    exigir(/Explica por qué/.test(texto("#res-noacogidos-error")), "aceptó sin sustento");
+    llenar({ "res-noacogidos": "No se retira la ciclovía porque el estudio vial la recomienda." }); await enviar("#form-respuesta");
+    var i = CA.bd.iniciativa("ORD-0201");
+    exigir(i.respuesta && CA.iniciativas.estado(i).texto === "Con respuesta oficial", "no cambió el estado");
+    await detalle("ORD-0201");
+    exigir(/Respuesta Oficial de la Autoridad/.test(texto("#respuesta-oficial")), "sin sello");
+  });
+
+  caso("HU-046", "Notificación y acceso directo", async function () {
+    salir(); await ciudadano(); await ir("#/inicio");
+    var a = $("#lista-campana a").filter(function () { return /La autoridad publicó una respuesta oficial/.test(this.textContent); });
+    exigir(a.length > 0 && !$("#contador-notificaciones").prop("hidden"), "sin notificación");
+    await ir(a.first().attr("href")); await espera(250);
+    exigir(!$("#modal-detalle").prop("hidden") && document.activeElement.id === "respuesta-oficial", "no fue al pronunciamiento");
+    salir();
+  });
+
+  async function ejecutar() {
+    await CA.bd.restablecer();
+    salir();
+    var resultados = [];
+    for (var i = 0; i < casos.length; i++) {
+      var c = casos[i], r = { id: "PA-" + ("0" + (i + 1)).slice(-2), hu: c.hu, caso: c.nombre, estado: "Cumple", detalle: "" };
+      try { await c.fn(); }
+      catch (e) { r.estado = "No cumple"; r.detalle = e.message; }
+      $(".modal").each(function () { CA.util.cerrarModal(this.id); });
+      resultados.push(r);
+    }
+    await CA.bd.restablecer();
+    salir();
+    window.location.hash = "#/inicio";
+    $("#avisos").empty();
+    return resultados;
+  }
+
+  return { ejecutar: ejecutar };
+})();

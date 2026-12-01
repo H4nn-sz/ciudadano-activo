@@ -1,0 +1,390 @@
+/* =========================================================
+   panel.js — Mi panel del ciudadano (HU-003, HU-005, HU-007,
+   HU-012, HU-046) y de la autoridad (HU-018, HU-041, HU-042,
+   HU-045).
+   ========================================================= */
+CA.panel = (function () {
+  var U = CA.util, V = CA.validar;
+  var pestana = "resumen";
+  var metrica = "";
+
+  var CIUDADANO = [["resumen", "Resumen"], ["preferencias", "Preferencias"], ["alertas", "Alertas"], ["notificaciones", "Notificaciones"], ["privacidad", "Privacidad"], ["liderazgo", "Líder vecinal"]];
+  var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"]];
+
+  function mias() {
+    var u = CA.sesion.usuario();
+    return CA.bd.datos.notificaciones.filter(function (n) { return u && n.seudonimo === u.seudonimo; })
+      .sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
+  }
+
+  function listaAvisos(lista) {
+    if (!lista.length) { return "<li class='nota'>Todavía no tienes notificaciones.</li>"; }
+    return lista.map(function (n) {
+      return "<li class='" + (n.leida ? "" : "sin-leer") + "'><a href='" + n.enlace + "' data-notificacion='" + n.id + "'><strong>" + U.esc(n.texto) + "</strong><span>" + U.esc(n.detalle) + " · " + U.formatoFechaHora(n.fecha) + (n.leida ? "" : " · Nueva") + "</span></a></li>";
+    }).join("");
+  }
+
+  function campana() {
+    var lista = mias();
+    var nuevas = lista.filter(function (n) { return !n.leida; }).length;
+    $("#contador-notificaciones").text(nuevas).prop("hidden", !nuevas);
+    $("#btn-campana .solo-lector").text("Notificaciones, " + nuevas + " sin leer");
+    $("#lista-campana").html(listaAvisos(lista));
+  }
+
+  /* ---------------- Ciudadano ---------------- */
+  var vistas = {};
+
+  vistas.resumen = function (u) {
+    var seguidas = u.siguiendo.map(function (id) { return CA.bd.iniciativa(id); }).filter(Boolean);
+    var delDistrito = CA.bd.datos.iniciativas.filter(function (i) { return i.distrito && i.distrito === u.distrito; });
+    return "<div class='kpis'><div><strong>" + CA.bd.datos.posturas.filter(function (p) { return p.seudonimo === u.seudonimo; }).length + "</strong><span>Posturas registradas</span></div>" +
+      "<div><strong>" + CA.bd.datos.comentarios.filter(function (c) { return c.autor === u.seudonimo; }).length + "</strong><span>Aportes publicados</span></div>" +
+      "<div><strong>" + seguidas.length + "</strong><span>Iniciativas seguidas</span></div></div>" +
+      "<h2>" + (u.distrito ? "En " + U.esc(u.distrito) : "Configura tu distrito") + "</h2>" +
+      (u.distrito ? "<div class='rejilla'>" + (delDistrito.length ? delDistrito.map(CA.iniciativas.tarjeta).join("") : "<p class='nota'>No hay iniciativas locales por ahora.</p>") + "</div>" :
+        "<p><a class='btn btn--principal' href='#/panel/preferencias'>Elegir distrito y temas</a></p>") +
+      "<h2>Mis seguimientos</h2><div class='rejilla'>" + (seguidas.length ? seguidas.map(CA.iniciativas.tarjeta).join("") : "<p class='nota'>Usa «Seguir iniciativa» para guardarlas aquí.</p>") + "</div>";
+  };
+
+  vistas.preferencias = function (u) {
+    return "<form class='tarjeta formulario formulario--medio' id='form-preferencias' novalidate><h2>Distrito e intereses</h2><div class='campos-tres'>" +
+      "<div class='campo'><label for='pref-dep'>Departamento</label><select id='pref-dep'></select></div><div class='campo'><label for='pref-prov'>Provincia</label><select id='pref-prov'></select></div>" +
+      "<div class='campo'><label for='pref-dist'>Distrito</label><select id='pref-dist'></select><p class='error' id='pref-dist-error'></p></div></div>" +
+      "<fieldset><legend>Temas de interés</legend><div class='opciones'>" + CA.temas.map(function (t) {
+        return "<label class='opcion'><input type='checkbox' name='tema' value='" + t + "'" + (u.temas.indexOf(t) !== -1 ? " checked" : "") + "> " + t + "</label>";
+      }).join("") + "</div></fieldset><p class='mensaje-formulario' id='pref-mensaje' role='alert'></p><button type='submit' class='btn btn--principal'>Guardar preferencias</button></form>";
+  };
+
+  vistas.alertas = function (u) {
+    var a = u.alertas || { distrito: false, temas: [], frecuencia: "inmediata", correo: false };
+    var correos = CA.bd.datos.correos.filter(function (c) { return c.para === u.correo; }).slice(-3).reverse();
+    return "<form class='tarjeta formulario formulario--medio' id='form-alertas' novalidate><h2>Alertas de iniciativas</h2>" +
+      "<label class='opcion interruptor'><input type='checkbox' id='alerta-correo'" + (a.correo ? " checked" : "") + "> Recibir alertas por correo</label>" +
+      "<label class='opcion'><input type='checkbox' id='alerta-distrito'" + (a.distrito ? " checked" : "") + "> Mi distrito" + (u.distrito ? " (" + U.esc(u.distrito) + ")" : "") + "</label>" +
+      "<fieldset><legend>Temas</legend><div class='opciones'>" + CA.temas.map(function (t) { return "<label class='opcion'><input type='checkbox' name='alerta-tema' value='" + t + "'" + (a.temas.indexOf(t) !== -1 ? " checked" : "") + "> " + t + "</label>"; }).join("") + "</div></fieldset>" +
+      "<div class='campo'><label for='alerta-frecuencia'>Frecuencia</label><select id='alerta-frecuencia'><option value='inmediata'" + (a.frecuencia === "inmediata" ? " selected" : "") + ">Inmediata</option><option value='semanal'" + (a.frecuencia === "semanal" ? " selected" : "") + ">Resumen semanal</option></select></div>" +
+      "<p class='mensaje-formulario' id='alerta-mensaje' role='alert'></p><button type='submit' class='btn btn--principal'>Guardar alertas</button></form>" +
+      "<h2>Correos simulados</h2><ul class='lista-avisos'>" + (correos.length ? correos.map(function (c) { return "<li><a href='" + c.enlace + "'><strong>" + U.esc(c.asunto) + "</strong><span>" + U.esc(c.cuerpo) + "</span></a></li>"; }).join("") : "<li class='nota'>Aún no se enviaron correos.</li>") + "</ul>";
+  };
+
+  vistas.notificaciones = function () { return "<h2>Notificaciones</h2><ul class='lista-avisos'>" + listaAvisos(mias()) + "</ul>"; };
+
+  vistas.privacidad = function (u) {
+    var c = u.consentimiento;
+    return "<div class='tarjeta formulario--medio'><h2>Privacidad (Ley N.° 29733)</h2>" +
+      (c ? "<p class='resultado'>✔ Consentimiento registrado el " + U.formatoFechaHora(c.fecha) + ".</p><div class='grupo-botones'><button type='button' class='btn btn--secundario' id='btn-constancia'>⬇ Descargar constancia</button><button type='button' class='btn btn--texto' id='btn-revocar'>Revocar consentimiento</button></div>" :
+        "<p>Aún no otorgaste tu consentimiento. Sin él no puedes registrar posturas ni comentarios.</p><button type='button' class='btn btn--principal' id='btn-consentir'>Revisar y aceptar</button>") +
+      "<h3>Cómo protegemos tu postura</h3><ul><li>Tu DNI se guarda como resumen criptográfico.</li><li>La postura usa un identificador seudónimo separado: <code>" + U.esc(u.seudonimo.slice(0, 10)) + "…</code></li><li>Los reportes solo muestran totales.</li></ul></div>";
+  };
+
+  vistas.liderazgo = function (u) {
+    var l = u.lider;
+    if (l && l.estado === "Aprobado") {
+      return "<div class='tarjeta formulario--medio'><p class='insignia'>✔ Líder Vecinal Verificado</p><p><strong>" + U.esc(l.organizacion) + "</strong></p></div>";
+    }
+    if (l) {
+      return "<div class='tarjeta formulario--medio'><h2>Solicitud en revisión</h2><p><strong>Estado: En revisión.</strong> El equipo administrador responderá en un plazo máximo de 48 horas hábiles.</p><p class='meta'>Archivo: " + U.esc(l.archivo) + " · " + U.formatoFechaHora(l.fecha) + "</p><button type='button' class='btn btn--texto' id='btn-aprobar-lider'>Demostración: simular aprobación del administrador</button></div>";
+    }
+    return "<form class='tarjeta formulario formulario--medio' id='form-lider' novalidate><h2>Acreditación de líder vecinal</h2>" +
+      "<div class='campo'><label for='lider-organizacion'>Nombre de tu junta u organización</label><input type='text' id='lider-organizacion'><p class='error' id='lider-organizacion-error'></p></div>" +
+      "<div class='campo'><label for='lider-archivo'>Resolución o acta (PDF, PNG o JPG, máx. 5 MB)</label><input type='file' id='lider-archivo' accept='.pdf,.png,.jpg,.jpeg'><p class='error' id='lider-archivo-error'></p></div>" +
+      "<button type='submit' class='btn btn--principal'>Enviar solicitud de verificación</button></form>";
+  };
+
+  /* ---------------- Autoridad ---------------- */
+  var oficiales = {};
+
+  function propias(a) {
+    return CA.bd.datos.iniciativas.filter(function (i) { return i.autoridad === a.id; });
+  }
+
+  oficiales.resumen = function (a) {
+    var metas = CA.bd.datos.propuestas.filter(function (p) { return p.estado !== "Reuniendo apoyos"; }).sort(function (x, y) { return y.apoyos - x.apoyos; });
+    var borradores = CA.bd.datos.borradores.filter(function (b) { return b.autoridad === a.id; });
+    return "<div class='tarjeta'><p class='insignia'>✔ Cuenta institucional verificada</p><p><strong>" + U.esc(a.nombre) + "</strong> · " + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + (a.comision ? " · " + U.esc(a.comision) : "") + "</p></div>" +
+      "<h2>Mis consultas</h2><div class='tabla-desliza'><table><thead><tr><th scope='col'>Iniciativa</th><th scope='col'>Estado</th><th scope='col'>Participantes</th><th scope='col'>Acciones</th></tr></thead><tbody>" +
+      propias(a).map(function (i) {
+        return "<tr><th scope='row'>" + i.id + " · " + U.esc(i.titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + i.id + "'>Ver</a> · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      (borradores.length ? "<h2>Borradores en revisión editorial</h2><ul class='lista-avisos'>" + borradores.map(function (b) {
+        return "<li><div><strong>" + U.esc(b.codigo + " · " + b.titulo) + "</strong><span>En revisión editorial independiente · apertura programada al validarse · cierre " + U.formatoFecha(b.cierre) + "</span></div><button type='button' class='btn btn--texto' data-validar='" + b.codigo + "'>Demostración: validar ficha editorial</button></li>";
+      }).join("") + "</ul>" : "") +
+      "<h2>Propuestas vecinales con meta alcanzada</h2><ul class='lista-avisos'>" + (metas.length ? metas.map(function (p) {
+        return "<li><a href='#/muro/" + p.id + "'><strong>" + U.esc(p.titulo) + "</strong><span>" + p.apoyos + " apoyos · " + U.esc(p.distrito) + " · " + U.esc(p.estado) + "</span></a></li>";
+      }).join("") : "<li class='nota'>Ninguna por ahora.</li>") + "</ul>";
+  };
+
+  oficiales.publicar = function () {
+    return "<form class='tarjeta formulario formulario--medio' id='form-borrador' novalidate><h2>Publicar borrador para consulta previa</h2><div class='campos-dos'>" +
+      "<div class='campo'><label for='bor-titulo'>Título</label><input type='text' id='bor-titulo'><p class='error' id='bor-titulo-error'></p></div>" +
+      "<div class='campo'><label for='bor-codigo'>Código de expediente</label><input type='text' id='bor-codigo' placeholder='ORD-0300'><p class='error' id='bor-codigo-error'></p></div></div>" +
+      "<div class='campos-dos'><div class='campo'><label for='bor-tema'>Tema</label><select id='bor-tema'></select><p class='error' id='bor-tema-error'></p></div>" +
+      "<div class='campo'><label for='bor-ambito'>Ámbito territorial</label><select id='bor-ambito'></select><p class='error' id='bor-ambito-error'></p></div></div>" +
+      "<div class='campo'><label for='bor-cierre'>Fecha límite de consulta (mínimo 5 días hábiles)</label><input type='date' id='bor-cierre'><p class='error' id='bor-cierre-error'></p></div>" +
+      "<div class='campo'><label for='bor-pdf'>Texto articulado en PDF (máx. 5 MB)</label><input type='file' id='bor-pdf' accept='.pdf'><p class='error' id='bor-pdf-error'></p></div>" +
+      "<fieldset><legend>Borrador de ficha en lenguaje claro</legend><div class='campo'><label for='bor-propone'>¿Qué propone?</label><textarea id='bor-propone' rows='2'></textarea><p class='error' id='bor-propone-error'></p></div>" +
+      "<div class='campo'><label for='bor-afecta'>¿A quién afecta?</label><textarea id='bor-afecta' rows='2'></textarea><p class='error' id='bor-afecta-error'></p></div>" +
+      "<div class='campo'><label for='bor-costo'>¿Cuál es su impacto o costo?</label><textarea id='bor-costo' rows='2'></textarea><p class='error' id='bor-costo-error'></p></div></fieldset>" +
+      "<button type='submit' class='btn btn--principal'>Enviar a consulta pública</button></form>";
+  };
+
+  oficiales.metricas = function (a) {
+    var lista = propias(a);
+    if (!lista.length) { return "<p class='nota'>Aún no tienes consultas.</p>"; }
+    if (!lista.some(function (i) { return i.id === metrica; })) { metrica = lista[0].id; }
+    var d = CA.bd.desglose(metrica), i = CA.bd.iniciativa(metrica), p = CA.iniciativas.porcentajes(d.general.total);
+    var comentarios = CA.bd.datos.comentarios.filter(function (c) { return c.iniciativaId === metrica; });
+    function fila(nombre, v) {
+      var q = CA.iniciativas.porcentajes(v), n = v[0] + v[1] + v[2];
+      return "<tr><th scope='row'>" + U.esc(nombre) + "</th><td>" + n + "</td><td>" + (n ? q[0] + " %" : "—") + "</td><td>" + (n ? q[1] + " %" : "—") + "</td><td>" + (n ? q[2] + " %" : "—") + "</td></tr>";
+    }
+    var cab = "<thead><tr><th scope='col'></th><th scope='col'>Aportes</th><th scope='col'>Respaldo</th><th scope='col'>Observo</th><th scope='col'>Rechazo</th></tr></thead>";
+    return "<div class='campo formulario--medio'><label for='metrica-iniciativa'>Norma en consulta</label><select id='metrica-iniciativa'>" + lista.map(function (x) { return "<option value='" + x.id + "'" + (x.id === metrica ? " selected" : "") + ">" + x.id + " · " + U.esc(x.titulo) + "</option>"; }).join("") + "</select></div>" +
+      "<div class='kpis'><div><strong>" + d.general.participantes + "</strong><span>Participantes verificados</span></div><div><strong>" + p[0] + " %</strong><span>Respaldo</span></div><div><strong>" + p[1] + " %</strong><span>Observo</span></div><div><strong>" + p[2] + " %</strong><span>Rechazo</span></div></div>" +
+      "<div class='tabla-desliza'><table><caption>Posturas de los aportes por artículo</caption>" + cab + "<tbody>" + i.articulos.map(function (art) {
+        var v = [0, 0, 0];
+        comentarios.forEach(function (c) { if (c.articulo === art.n) { v[["Respaldo", "Observo", "Rechazo"].indexOf(c.postura)]++; } });
+        return fila("Artículo " + art.n + ". " + art.titulo, v);
+      }).join("") + "</tbody></table></div>" +
+      "<div class='tabla-desliza'><table><caption>Participación territorial (k ≥ " + CA.config.minimoAnonimato + ")</caption><thead><tr><th scope='col'>Distrito</th><th scope='col'>Participantes</th><th scope='col'>Respaldo</th><th scope='col'>Observo</th><th scope='col'>Rechazo</th></tr></thead><tbody>" +
+      d.visibles.map(function (f) { return fila(f.distrito, f.valores); }).join("") +
+      (d.reservada.distritos ? "<tr class='reservada'><th scope='row'>Otros distritos / Muestra reservada</th><td>" + d.reservada.total + "</td><td colspan='3'>Muestra agrupada para proteger el anonimato</td></tr>" : "") + "</tbody></table></div>";
+  };
+
+  oficiales.responder = function (a) {
+    var cerradas = propias(a).filter(function (i) { return !CA.iniciativas.enConsulta(i) && !i.respuesta; });
+    if (!cerradas.length) { return "<p class='nota'>No tienes consultas cerradas pendientes de respuesta.</p>"; }
+    return "<form class='tarjeta formulario formulario--medio' id='form-respuesta' novalidate><h2>Respuesta oficial</h2>" +
+      "<div class='campo'><label for='res-iniciativa'>Consulta cerrada</label><select id='res-iniciativa'>" + cerradas.map(function (i) { return "<option value='" + i.id + "'>" + i.id + " · " + U.esc(i.titulo) + "</option>"; }).join("") + "</select></div>" +
+      "<div class='campo'><label for='res-resumen'>Resumen de la decisión</label><textarea id='res-resumen' rows='2'></textarea><p class='error' id='res-resumen-error'></p></div>" +
+      "<div class='campo'><label for='res-acogidos'>Aportes acogidos</label><textarea id='res-acogidos' rows='2'></textarea><p class='error' id='res-acogidos-error'></p></div>" +
+      "<div class='campo'><label for='res-noacogidos'>Sustento técnico de las observaciones no acogidas</label><textarea id='res-noacogidos' rows='3'></textarea><p class='error' id='res-noacogidos-error'></p></div>" +
+      "<div class='campo'><label for='res-documento'>Documento de respaldo (opcional, PDF)</label><input type='file' id='res-documento' accept='.pdf'><p class='error' id='res-documento-error'></p></div>" +
+      "<button type='submit' class='btn btn--principal'>Publicar respuesta oficial</button></form>";
+  };
+
+  function pintar(nueva) {
+    var u = CA.sesion.usuario(), a = CA.sesion.autoridad();
+    if (!u && !a) { return; }
+    var menu = u ? CIUDADANO : AUTORIDAD;
+    if (nueva) { pestana = nueva; }
+    if (!menu.some(function (m) { return m[0] === pestana; })) { pestana = "resumen"; }
+    $("#titulo-panel").text(u ? "Mi panel" : "Panel de autoridad");
+    $("#subtitulo-panel").text(u ? "Sesión de " + u.alias + (u.distrito ? " · " + u.distrito : "") : a.cargo + " · " + a.jurisdiccion);
+    $("#pestanas-panel").html(menu.map(function (m) { return "<button type='button' role='tab' data-panel='" + m[0] + "' aria-selected='" + (m[0] === pestana) + "'>" + m[1] + "</button>"; }).join(""));
+    $("#contenido-panel").html(u ? vistas[pestana](u) : oficiales[pestana](a));
+    if (pestana === "preferencias" && u) {
+      U.cascada("pref-dep", "pref-prov", "pref-dist", "Selecciona");
+      U.fijarUbicacion("pref-dep", "pref-prov", "pref-dist", u);
+    }
+    if (pestana === "publicar" && a) {
+      U.opciones($("#bor-tema"), CA.temas, "Selecciona");
+      var ambitos = a.cargo === "Alcalde distrital" ? [a.jurisdiccion] : ["Nacional"];
+      U.opciones($("#bor-ambito"), ambitos, "Selecciona");
+    }
+    campana();
+  }
+
+  /* Avisa por correo simulado a quienes tienen alertas que coinciden (HU-012) */
+  function avisarSuscritos(ini) {
+    CA.bd.datos.usuarios.forEach(function (u) {
+      var a = u.alertas;
+      if (!a || !((a.distrito && ini.distrito === u.distrito) || a.temas.indexOf(ini.tema) !== -1)) { return; }
+      var enlace = "#/iniciativas/" + ini.id;
+      CA.bd.datos.notificaciones.push({ id: U.identificador("n"), seudonimo: u.seudonimo, texto: "Nueva consulta que te interesa", detalle: ini.titulo, enlace: enlace, fecha: new Date().toISOString(), leida: false });
+      if (a.correo) { CA.bd.datos.correos.push({ para: u.correo, asunto: (a.frecuencia === "semanal" ? "Resumen semanal: " : "Nueva consulta: ") + ini.titulo, cuerpo: "Abre la ficha en lenguaje claro: " + enlace, enlace: enlace }); }
+    });
+  }
+
+  function enviarBorrador(e) {
+    e.preventDefault();
+    var a = CA.sesion.autoridad();
+    U.limpiarErrores($(this));
+    var d = { titulo: $.trim($("#bor-titulo").val()), codigo: $.trim($("#bor-codigo").val()).toUpperCase(), tema: $("#bor-tema").val(), ambito: $("#bor-ambito").val(), cierre: $("#bor-cierre").val(), propone: $.trim($("#bor-propone").val()), afecta: $.trim($("#bor-afecta").val()), costo: $.trim($("#bor-costo").val()) };
+    var archivo = $("#bor-pdf")[0].files[0];
+    function largo(t, nombre) {
+      if (!t) { return "Completa el bloque " + nombre + "."; }
+      return t.split(/\s+/).length > 120 ? "Cada bloque admite 120 palabras como máximo." : "";
+    }
+    var errorCodigo = V.obligatorio(d.codigo, "Código de expediente");
+    if (!errorCodigo && (CA.bd.iniciativa(d.codigo) || CA.bd.datos.borradores.some(function (b) { return b.codigo === d.codigo; }))) { errorCodigo = "Ese código ya está registrado."; }
+    if (!errorCodigo && !/^[A-Z]{2,4}-\d{3,6}$/.test(d.codigo)) { errorCodigo = "Usa un formato como ORD-0300 o PL-05000."; }
+    var errorCierre = !d.cierre ? "Define la fecha límite." : (U.diasHabiles(d.cierre) < 5 ? "El plazo mínimo es de 5 días hábiles para garantizar la participación ciudadana." : "");
+    var ok = [
+      U.marcarError("bor-titulo", V.obligatorio(d.titulo, "Título")), U.marcarError("bor-codigo", errorCodigo),
+      U.marcarError("bor-tema", V.obligatorio(d.tema, "Tema")), U.marcarError("bor-ambito", V.obligatorio(d.ambito, "Ámbito territorial")),
+      U.marcarError("bor-cierre", errorCierre),
+      U.marcarError("bor-pdf", archivo ? V.archivo(archivo, ["pdf"], "El articulado debe ser un PDF.") : "Adjunta el texto articulado en PDF."),
+      U.marcarError("bor-propone", largo(d.propone, "¿Qué propone?")), U.marcarError("bor-afecta", largo(d.afecta, "¿A quién afecta?")), U.marcarError("bor-costo", largo(d.costo, "de impacto o costo"))
+    ].every(Boolean);
+    if (!ok) { $("#form-borrador [aria-invalid='true']").first().trigger("focus"); return; }
+    d.autoridad = a.id;
+    d.cierre = new Date(d.cierre + "T23:59:00").toISOString();
+    d.archivo = archivo.name;
+    leerPdf(archivo).then(function (contenido) {
+      d.pdf = contenido;
+      CA.bd.datos.borradores.push(d);
+      CA.bd.guardar();
+      pintar("resumen");
+      U.aviso("Borrador registrado. Se notificó al equipo editorial independiente y su apertura quedó programada.");
+    });
+  }
+
+  /* El navegador solo puede conservar documentos pequeños (menos de 1 MB) */
+  function leerPdf(archivo) {
+    return new Promise(function (resolver) {
+      if (archivo.size > 1048576) { resolver(""); return; }
+      var lector = new FileReader();
+      lector.onload = function () { resolver(lector.result); };
+      lector.onerror = function () { resolver(""); };
+      lector.readAsDataURL(archivo);
+    });
+  }
+
+  /* El equipo editorial valida la ficha y se abre la consulta (HU-041 CA3) */
+  function validarBorrador(codigo) {
+    var k = -1;
+    CA.bd.datos.borradores.forEach(function (b, n) { if (b.codigo === codigo) { k = n; } });
+    if (k === -1) { return; }
+    var b = CA.bd.datos.borradores.splice(k, 1)[0], local = b.ambito !== "Nacional";
+    var ubicacion = { departamento: "", provincia: "" };
+    $.each(CA.ubigeo, function (dep, ps) { $.each(ps, function (prov, ds) { if (ds.indexOf(b.ambito) !== -1) { ubicacion = { departamento: dep, provincia: prov }; } }); });
+    var ahora = new Date().toISOString();
+    var ini = {
+      id: b.codigo, tipo: local ? "Ordenanza" : "Proyecto de ley", titulo: b.titulo, tema: b.tema, departamento: ubicacion.departamento, provincia: ubicacion.provincia, distrito: local ? b.ambito : "",
+      autoridad: b.autoridad, cierre: b.cierre, etapas: { publicada: ahora, consulta: ahora, revision: null, respuesta: null, final: null }, respuesta: null, pdf: b.pdf || "./assets/docs/expediente-no-disponible.pdf",
+      ficha: { propone: b.propone, afecta: b.afecta, costo: b.costo },
+      articulos: [{ n: 1, titulo: "Texto presentado", texto: "El articulado completo se encuentra en el documento adjunto: " + b.archivo + "." }],
+      comparativo: { respaldo: [{ texto: b.propone, fuente: "Documento presentado, revisado por el equipo editorial (demostración)" }], observacion: [{ texto: "Pendiente de contrastar costos y alcance con la ciudadanía.", fuente: "Equipo editorial independiente (demostración)" }] },
+      base: {}
+    };
+    CA.bd.datos.iniciativas.push(ini);
+    avisarSuscritos(ini);
+    CA.bd.guardar();
+    pintar("resumen");
+    U.aviso("Ficha editorial validada: la consulta " + ini.id + " está abierta hasta el " + U.formatoFecha(ini.cierre) + ".");
+  }
+
+  /* HU-045 y HU-046: respuesta oficial y notificación a participantes */
+  function responder(e) {
+    e.preventDefault();
+    var a = CA.sesion.autoridad();
+    U.limpiarErrores($(this));
+    var id = $("#res-iniciativa").val(), archivo = $("#res-documento")[0].files[0];
+    var r = { resumen: $.trim($("#res-resumen").val()), acogidos: $.trim($("#res-acogidos").val()), noAcogidos: $.trim($("#res-noacogidos").val()) };
+    var ok = [
+      U.marcarError("res-resumen", V.obligatorio(r.resumen, "Resumen de la decisión")),
+      U.marcarError("res-acogidos", V.obligatorio(r.acogidos, "Aportes acogidos")),
+      U.marcarError("res-noacogidos", r.noAcogidos.length >= 20 ? "" : "Explica por qué no se acogen las observaciones (mínimo 20 caracteres) para garantizar transparencia."),
+      U.marcarError("res-documento", archivo ? V.archivo(archivo, ["pdf"], "El documento debe ser un PDF.") : "")
+    ].every(Boolean);
+    if (!ok) { return; }
+    var ini = CA.bd.iniciativa(id), ahora = new Date().toISOString();
+    ini.respuesta = $.extend(r, { documento: archivo ? archivo.name : "", autoridad: a.nombre + " · " + a.cargo + " · " + (a.comision || a.jurisdiccion), fecha: ahora });
+    ini.etapas.revision = ini.etapas.revision || ini.cierre;
+    ini.etapas.respuesta = ahora;
+    var destinos = {};
+    CA.bd.datos.posturas.forEach(function (p) { if (p.iniciativaId === id) { destinos[p.seudonimo] = true; } });
+    CA.bd.datos.comentarios.forEach(function (c) { if (c.iniciativaId === id) { destinos[c.autor] = true; } });
+    CA.bd.datos.usuarios.forEach(function (u) { if (u.siguiendo.indexOf(id) !== -1) { destinos[u.seudonimo] = true; } });
+    Object.keys(destinos).forEach(function (s) {
+      CA.bd.datos.notificaciones.push({ id: U.identificador("n"), seudonimo: s, texto: "La autoridad publicó una respuesta oficial sobre la iniciativa", detalle: ini.titulo, enlace: "#/iniciativas/" + id + "/respuesta", fecha: ahora, leida: false });
+    });
+    CA.bd.guardar();
+    pintar("resumen");
+    U.aviso("Respuesta oficial publicada. Participantes notificados: " + Object.keys(destinos).length + ".");
+  }
+
+  function iniciarModulo() {
+    var $p = $("#vista-panel");
+    $p.on("click", "[data-panel]", function () { window.location.hash = "#/panel/" + $(this).data("panel"); });
+    $p.on("submit", "#form-preferencias", function (e) {
+      e.preventDefault();
+      var u = CA.sesion.usuario(), distrito = $("#pref-dist").val();
+      var temas = $("input[name='tema']:checked").map(function () { return this.value; }).get();
+      $("#pref-mensaje").text("");
+      if (!U.marcarError("pref-dist", distrito ? "" : "Selecciona tu distrito de residencia.")) { $("#pref-dist").trigger("focus"); return; }
+      if (!temas.length) { $("#pref-mensaje").text("Marca al menos un tema de interés."); return; }
+      u.departamento = $("#pref-dep").val(); u.provincia = $("#pref-prov").val(); u.distrito = distrito; u.temas = temas;
+      CA.bd.guardar();
+      $("#orden-iniciativas").val("relevancia");
+      CA.iniciativas.pintar(); CA.muro.pintar(); pintar();
+      U.aviso("Preferencias guardadas: priorizamos " + distrito + " y tus temas.");
+    });
+    $p.on("submit", "#form-alertas", function (e) {
+      e.preventDefault();
+      var u = CA.sesion.usuario();
+      var a = { correo: $("#alerta-correo").prop("checked"), distrito: $("#alerta-distrito").prop("checked"), temas: $("input[name='alerta-tema']:checked").map(function () { return this.value; }).get(), frecuencia: $("#alerta-frecuencia").val() };
+      $("#alerta-mensaje").text("");
+      if (a.distrito && !u.distrito) { $("#alerta-mensaje").text("Registra tu distrito en Preferencias para activar sus alertas."); return; }
+      if (a.correo && !a.distrito && !a.temas.length) { $("#alerta-mensaje").text("Elige tu distrito o al menos un tema."); return; }
+      var antes = u.alertas && u.alertas.correo;
+      u.alertas = a;
+      if (a.correo) {
+        var ini = CA.bd.datos.iniciativas.filter(function (i) { return CA.iniciativas.enConsulta(i) && ((a.distrito && i.distrito === u.distrito) || a.temas.indexOf(i.tema) !== -1); })[0];
+        if (ini) { CA.bd.datos.correos.push({ para: u.correo, asunto: (a.frecuencia === "semanal" ? "Resumen semanal: " : "Alerta: ") + ini.titulo, cuerpo: "Abre la ficha en lenguaje claro: #/iniciativas/" + ini.id, enlace: "#/iniciativas/" + ini.id }); }
+      }
+      CA.bd.guardar();
+      pintar();
+      U.aviso(a.correo ? "Alertas activadas (" + (a.frecuencia === "semanal" ? "resumen semanal" : "inmediatas") + ")." : (antes ? "Correos desactivados; las notificaciones internas se mantienen." : "Preferencias de alertas guardadas."));
+    });
+    $p.on("click", "#btn-consentir", function () { CA.sesion.exigirConsentimiento(); });
+    $p.on("click", "#btn-constancia", function () {
+      var u = CA.sesion.usuario();
+      U.descargarTexto("constancia-consentimiento.txt", "CIUDADANO ACTIVO — Constancia de consentimiento (prototipo académico)\r\nAlias: " + u.alias + "\r\nIdentificador seudónimo: " + u.seudonimo + "\r\nNorma: Ley N.° 29733\r\nFecha de aceptación: " + U.formatoFechaHora(u.consentimiento.fecha) + "\r\n");
+    });
+    $p.on("click", "#btn-revocar", function () {
+      CA.sesion.usuario().consentimiento = null;
+      CA.bd.guardar();
+      pintar();
+      U.aviso("Consentimiento revocado. No podrás registrar nuevas posturas hasta aceptarlo otra vez.", "info");
+    });
+    /* HU-003: el archivo se valida al seleccionarlo */
+    $p.on("change", "#lider-archivo", function () {
+      var a = this.files[0];
+      var error = a ? V.archivo(a, ["pdf", "png", "jpg", "jpeg"], "Solo se permiten archivos en formato PDF, PNG o JPG") : "";
+      U.marcarError("lider-archivo", error);
+      if (error) { this.value = ""; }
+    });
+    $p.on("submit", "#form-lider", function (e) {
+      e.preventDefault();
+      var org = $.trim($("#lider-organizacion").val()), a = $("#lider-archivo")[0].files[0];
+      var ok = [U.marcarError("lider-organizacion", V.obligatorio(org, "Nombre de la organización")),
+        U.marcarError("lider-archivo", a ? V.archivo(a, ["pdf", "png", "jpg", "jpeg"], "Solo se permiten archivos en formato PDF, PNG o JPG") : "Adjunta tu resolución o acta.")].every(Boolean);
+      if (!ok) { return; }
+      CA.sesion.usuario().lider = { estado: "En revisión", organizacion: org, archivo: a.name, fecha: new Date().toISOString() };
+      CA.bd.guardar();
+      pintar();
+      U.aviso("Solicitud enviada: En revisión. Plazo máximo de 48 horas hábiles.");
+    });
+    $p.on("click", "#btn-aprobar-lider", function () { CA.sesion.usuario().lider.estado = "Aprobado"; CA.bd.guardar(); pintar(); U.aviso("Perfil verificado como Líder Vecinal."); });
+    $p.on("click", "[data-editar-comparativo]", function () {
+      var id = $(this).data("editar-comparativo");
+      U.mensaje("Edición bloqueada", "<p>El cuadro comparativo de <strong>" + U.esc(id) + "</strong> lo redacta un equipo editorial independiente. Como autoridad proponente no puedes editarlo; solo puedes enviar documentación técnica para su evaluación.</p><form id='form-documentacion' class='formulario' novalidate><div class='campo'><label for='doc-tecnico'>Documento técnico (PDF)</label><input type='file' id='doc-tecnico' accept='.pdf'><p class='error' id='doc-tecnico-error'></p></div><button type='submit' class='btn btn--secundario'>Enviar a evaluación editorial</button></form>");
+    });
+    $(document).on("submit", "#form-documentacion", function (e) {
+      e.preventDefault();
+      var a = $("#doc-tecnico")[0].files[0];
+      if (!U.marcarError("doc-tecnico", a ? V.archivo(a, ["pdf"], "El documento debe ser un PDF.") : "Adjunta el documento técnico.")) { return; }
+      CA.bd.datos.reportes.push({ fecha: new Date().toISOString(), documento: a.name });
+      CA.bd.guardar();
+      U.cerrarModal("modal-mensaje");
+      U.aviso("Documentación enviada al equipo editorial.");
+    });
+    $p.on("submit", "#form-borrador", enviarBorrador);
+    $p.on("click", "[data-validar]", function () { validarBorrador($(this).data("validar")); });
+    $p.on("change", "#metrica-iniciativa", function () { metrica = this.value; pintar(); $("#metrica-iniciativa").trigger("focus"); });
+    $p.on("submit", "#form-respuesta", responder);
+    $(document).on("click", "[data-notificacion]", function () {
+      var id = $(this).data("notificacion");
+      CA.bd.datos.notificaciones.forEach(function (n) { if (n.id === id) { n.leida = true; } });
+      CA.bd.guardar();
+      $("#panel-campana").prop("hidden", true);
+      $("#btn-campana").attr("aria-expanded", "false");
+      campana();
+    });
+  }
+
+  return { iniciarModulo: iniciarModulo, pintar: pintar, campana: campana };
+})();

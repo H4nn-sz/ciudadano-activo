@@ -1,0 +1,196 @@
+/* =========================================================
+   util.js — Funciones de apoyo: texto, fechas, avisos,
+   errores de formulario y ventanas modales accesibles.
+   ========================================================= */
+CA.util = (function () {
+
+  /* Evita que un texto escrito por el usuario se interprete como HTML */
+  function esc(texto) {
+    return String(texto === undefined || texto === null ? "" : texto)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function normalizar(texto) {
+    return String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  }
+
+  function formatoFecha(iso) {
+    if (!iso) { return ""; }
+    return new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function formatoFechaHora(iso) {
+    return new Date(iso).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function diasRestantes(iso) {
+    return Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+  }
+
+  /* Cuenta días hábiles (lunes a viernes) entre hoy y una fecha */
+  function diasHabiles(fechaTexto) {
+    var fin = new Date(fechaTexto + "T23:59:00");
+    var dia = new Date();
+    var total = 0;
+    dia.setHours(12, 0, 0, 0);
+    dia.setDate(dia.getDate() + 1);
+    while (dia <= fin) {
+      if (dia.getDay() !== 0 && dia.getDay() !== 6) { total++; }
+      dia.setDate(dia.getDate() + 1);
+    }
+    return total;
+  }
+
+  function numero(n) { return Number(n).toLocaleString("es-PE"); }
+
+  function codigo() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+  function identificador(prefijo) {
+    return prefijo + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  }
+
+  /* Resumen criptográfico (SHA-256) para no guardar DNI ni contraseñas en claro */
+  function resumir(texto) {
+    var datos = "ciudadano-activo|" + texto;
+    if (window.crypto && window.crypto.subtle) {
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(datos)).then(function (buffer) {
+        return Array.prototype.map.call(new Uint8Array(buffer), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      });
+    }
+    var h = 0;
+    for (var i = 0; i < datos.length; i++) { h = (h * 31 + datos.charCodeAt(i)) | 0; }
+    return Promise.resolve("s" + h);
+  }
+
+  /* Aviso flotante anunciado a lectores de pantalla (role="status") */
+  function aviso(texto, tipo) {
+    var $a = $("<div>").addClass("aviso aviso--" + (tipo || "exito"));
+    var icono = tipo === "error" ? "✖" : tipo === "info" ? "ℹ" : "✔";
+    $a.append($("<span>").attr("aria-hidden", "true").text(icono), $("<p>").text(texto));
+    $("#avisos").append($a);
+    window.setTimeout(function () { $a.remove(); }, 6000);
+  }
+
+  /* Error asociado al campo: aria-invalid + aria-describedby */
+  function marcarError(idCampo, mensaje) {
+    var $campo = $("#" + idCampo);
+    var $error = $("#" + idCampo + "-error");
+    $campo.attr("aria-invalid", mensaje ? "true" : "false");
+    if (mensaje) {
+      var descrito = ($campo.attr("aria-describedby") || "").split(" ");
+      if (descrito.indexOf(idCampo + "-error") === -1) { descrito.push(idCampo + "-error"); }
+      $campo.attr("aria-describedby", $.trim(descrito.join(" ")));
+    }
+    $error.text(mensaje ? "⚠ " + mensaje : "");
+    return !mensaje;
+  }
+
+  function limpiarErrores($formulario) {
+    $formulario.find("[aria-invalid]").attr("aria-invalid", "false");
+    $formulario.find(".error, .mensaje-formulario").text("");
+  }
+
+  /* ---------- Ventanas modales con foco atrapado y tecla Escape ---------- */
+  var focoPrevio = [];
+
+  function abrirModal(id) {
+    var $m = $("#" + id);
+    if ($m.prop("hidden")) { focoPrevio.push(document.activeElement); }
+    $m.prop("hidden", false);
+    $("body").addClass("con-modal");
+    window.setTimeout(function () {
+      $m.find("input:visible, select:visible, textarea:visible, button:visible").not("[data-cerrar]").first().trigger("focus");
+      if (!$m.find(document.activeElement).length) { $m.find("[data-cerrar]").trigger("focus"); }
+    }, 30);
+  }
+
+  function cerrarModal(id) {
+    var $m = $("#" + id);
+    if ($m.prop("hidden")) { return; }
+    $m.prop("hidden", true);
+    if (!$(".modal:visible").length) { $("body").removeClass("con-modal"); }
+    var previo = focoPrevio.pop();
+    if (previo && document.contains(previo)) { previo.focus(); }
+    $(document).trigger("modal:cerrado", [id]);
+  }
+
+  function mensaje(titulo, html) {
+    $("#titulo-mensaje").text(titulo);
+    $("#cuerpo-mensaje").html(html);
+    abrirModal("modal-mensaje");
+  }
+
+  $(document).on("click", "[data-cerrar]", function () { cerrarModal($(this).closest(".modal").attr("id")); });
+  $(document).on("mousedown", ".modal", function (e) { if (e.target === this) { cerrarModal(this.id); } });
+  $(document).on("keydown", function (e) {
+    var $abiertos = $(".modal").filter(function () { return !this.hidden; });
+    if (!$abiertos.length) { return; }
+    var $m = $abiertos.last();
+    if (e.key === "Escape") { cerrarModal($m.attr("id")); return; }
+    if (e.key === "Tab") {
+      var $foco = $m.find("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary").filter(":visible");
+      if (!$foco.length) { return; }
+      var primero = $foco[0], ultimo = $foco[$foco.length - 1];
+      if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+    }
+  });
+
+  /* Descarga un archivo generado en el navegador */
+  function descargarTexto(nombre, contenido) {
+    var url = URL.createObjectURL(new Blob([contenido], { type: "text/plain;charset=utf-8" }));
+    var enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function opciones($select, valores, textoVacio) {
+    $select.empty().append($("<option>").val("").text(textoVacio));
+    for (var i = 0; i < valores.length; i++) {
+      $select.append($("<option>").val(valores[i]).text(valores[i]));
+    }
+  }
+
+  /* Selectores en cascada Departamento > Provincia > Distrito */
+  function cascada(idDep, idProv, idDist, textoVacio) {
+    var $dep = $("#" + idDep), $prov = $("#" + idProv), $dist = $("#" + idDist);
+    opciones($dep, Object.keys(CA.ubigeo), textoVacio);
+    opciones($prov, [], textoVacio);
+    opciones($dist, [], textoVacio);
+    $prov.prop("disabled", true);
+    $dist.prop("disabled", true);
+    $dep.off("change.cascada").on("change.cascada", function () {
+      var d = $dep.val();
+      opciones($prov, d ? Object.keys(CA.ubigeo[d]) : [], textoVacio);
+      opciones($dist, [], textoVacio);
+      $prov.prop("disabled", !d);
+      $dist.prop("disabled", true);
+    });
+    $prov.off("change.cascada").on("change.cascada", function () {
+      var d = $dep.val(), p = $prov.val();
+      opciones($dist, p ? CA.ubigeo[d][p] : [], textoVacio);
+      $dist.prop("disabled", !p);
+    });
+  }
+
+  function fijarUbicacion(idDep, idProv, idDist, u) {
+    $("#" + idDep).val(u.departamento || "").trigger("change");
+    $("#" + idProv).val(u.provincia || "").trigger("change");
+    $("#" + idDist).val(u.distrito || "");
+  }
+
+  return {
+    esc: esc, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
+    diasRestantes: diasRestantes, diasHabiles: diasHabiles, numero: numero, codigo: codigo,
+    identificador: identificador, resumir: resumir, aviso: aviso, marcarError: marcarError,
+    limpiarErrores: limpiarErrores, abrirModal: abrirModal, cerrarModal: cerrarModal, mensaje: mensaje,
+    descargarTexto: descargarTexto, opciones: opciones, cascada: cascada, fijarUbicacion: fijarUbicacion
+  };
+})();

@@ -1,0 +1,85 @@
+/* =========================================================
+   responsive.css — Una sola Landing Page adaptada con
+   media queries (no se crea una versión aparte).
+   Desktop: 1024 px o más · Tablet: 768 a 1023 px ·
+   Mobile: menos de 768 px.
+   ========================================================= */
+
+/* Escritorio angosto: se compacta la cabecera */
+@media (max-width: 1180px) {
+  .herramientas .btn-menu { display: inline-grid; }
+  .menu {
+    display: none; position: absolute; left: 0; right: 0; top: 100%; margin: 0;
+    background: var(--superficie); border-bottom: 1px solid var(--borde); box-shadow: var(--sombra-alta); padding: .5rem 1rem;
+  }
+  .menu.abierto { display: block; }
+  .menu ul { flex-direction: column; gap: 0; }
+  .menu a { min-height: 48px; }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1023px) {
+  .pasos { grid-template-columns: repeat(2, 1fr); }
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rejilla--tres { grid-template-columns: 1fr; }
+  .pie__rejilla { grid-template-columns: 1fr 1fr; }
+  .filtro-geo { grid-template-columns: repeat(2, 1fr); }
+  .campos-tres { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767px) {
+  .contenedor, .contenedor--angosto { width: calc(100% - 2rem); }
+  .bloque { padding-block: 1.5rem; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1rem; }
+  body { font-size: .9375rem; padding-bottom: 68px; }
+  .aviso-prototipo { font-size: .75rem; }
+
+  .cabecera__fila { width: calc(100% - 1rem); gap: .4rem; min-height: 60px; }
+  .herramientas { gap: .3rem; }
+  .marca span { font-size: .9375rem; }
+  .btn-usuario > span:last-child { display: none; }
+  .btn-usuario { padding: 0 .3rem; }
+  #btn-ingresar { padding-inline: .7rem; font-size: .8125rem; }
+  .desplegable__panel--ancho { position: fixed; left: .75rem; right: .75rem; top: 120px; width: auto; }
+
+  .portada { padding-block: 2rem; background: var(--azul-900); }
+  .grupo-botones .btn--grande { width: 100%; }
+  .indicadores { grid-template-columns: 1fr 1fr; }
+  .indicadores > div { border-bottom: 1px solid rgba(255, 255, 255, .2); }
+  .pasos, .rejilla, .rejilla--dos, .comparativo, .campos-dos, .campos-tres, .filtro-geo, .pie__rejilla { grid-template-columns: minmax(0, 1fr); }
+
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .35rem; }
+  .chip { flex: none; }
+  .buscador .btn { width: 100%; margin-bottom: .75rem; }
+  .barra-orden .campo--linea { width: 100%; }
+
+  .linea-tiempo { grid-template-columns: 1fr; gap: .3rem; }
+  .linea-tiempo li { border-top: 0; border-left: 4px solid var(--borde); padding: .25rem 0 .25rem .6rem; }
+  .linea-tiempo .es-hecho { border-left-color: var(--exito); }
+  .linea-tiempo .es-actual { border-left-color: var(--rojo); }
+  .postura__opciones { grid-template-columns: 1fr; }
+  .acciones .btn { flex: 1 1 100%; }
+
+  /* Ventanas a pantalla completa, como hojas inferiores */
+  .modal { padding: 2.5rem 0 0; align-items: flex-end; overflow: hidden; }
+  .modal__caja, .modal__caja--ancha { width: 100%; max-height: 100%; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 1.25rem 1rem 2rem; }
+
+  .avisos-flotantes { bottom: 76px; }
+
+  .barra-inferior {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--azul-900); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .barra-inferior a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; color: #fff; text-decoration: none; font-size: .6875rem; border-top: 3px solid transparent; }
+  .barra-inferior a span { font-size: 1.1rem; }
+  .barra-inferior a[aria-current="page"] { border-top-color: var(--rojo-claro); font-weight: 700; }
+  .barra-inferior a:focus-visible { outline-color: #fff; outline-offset: -4px; }
+}
+
+/* Teléfonos angostos: queda el isotipo; el nombre sigue disponible para lectores de pantalla */
+@media (max-width: 480px) {
+  .cabecera .marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
