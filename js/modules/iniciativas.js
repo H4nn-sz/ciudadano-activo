@@ -5,17 +5,17 @@
 CA.iniciativas = (function () {
   var U = CA.util;
   var POSTURAS = ["Respaldo", "Observo", "Rechazo"];
-  var ICONOS = { "Respaldo": "▲", "Observo": "●", "Rechazo": "▼" };
+  var ICONOS = { "Respaldo": CA.icono("up"), "Observo": CA.icono("dot"), "Rechazo": CA.icono("down") };
   var filtros = { texto: "", temas: [] };
   var abierta = null;       // { id, pestana, articulos: {} }
   var reloj = null;
 
   /* ---------- Estado de una iniciativa ---------- */
   function estado(i) {
-    if (i.etapas.final) { return { texto: "Archivada/Aprobada", clase: "final", icono: "■" }; }
-    if (i.respuesta) { return { texto: "Con respuesta oficial", clase: "respondida", icono: "★" }; }
-    if (new Date(i.cierre) < new Date()) { return { texto: "En revisión por autoridad", clase: "revision", icono: "◔" }; }
-    return { texto: "En consulta", clase: "consulta", icono: "●" };
+    if (i.etapas.final) { return { texto: "Archivada/Aprobada", clase: "final" }; }
+    if (i.respuesta) { return { texto: "Con respuesta oficial", clase: "respondida" }; }
+    if (new Date(i.cierre) < new Date()) { return { texto: "En revisión por autoridad", clase: "revision" }; }
+    return { texto: "En consulta", clase: "consulta" };
   }
 
   function enConsulta(i) { return estado(i).clase === "consulta"; }
@@ -92,19 +92,29 @@ CA.iniciativas = (function () {
     });
   }
 
+  function foto(i, clase) {
+    return i.imagen ? "<img" + (clase ? " class='" + clase + "'" : "") + " src='" + i.imagen + "' alt='" + U.esc(i.imagenAlt || "") + "' loading='lazy'>" : "";
+  }
+
   function tarjeta(i) {
-    var r = CA.bd.resultados(i.id), e = estado(i);
-    return "<article class='tarjeta iniciativa'>" +
-      "<div class='etiquetas'><span class='etiqueta etiqueta--" + e.clase + "'><span aria-hidden='true'>" + e.icono + "</span> " + e.texto + "</span>" +
-      "<span class='etiqueta'><span aria-hidden='true'>" + CA.iconosTema[i.tema] + "</span> " + U.esc(i.tema) + "</span>" +
-      "<span class='etiqueta etiqueta--ambito'>⚲ " + U.esc(ambito(i)) + "</span>" +
-      (urgente(i) ? "<span class='etiqueta etiqueta--urgente'>⏰ " + textoCierre(i) + "</span>" : "") + "</div>" +
-      "<h3>" + U.esc(i.titulo) + "</h3>" +
-      "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tipo) + "</p>" +
-      "<p>" + U.esc(i.ficha.propone) + "</p>" +
-      "<p class='meta'><strong>" + U.numero(r.participantes) + "</strong> posturas verificadas · " + textoCierre(i) + "</p>" +
-      barraPosturas(r.total) +
-      "<a class='btn btn--secundario btn--bloque' href='#/iniciativas/" + i.id + "'>Leer y opinar<span class='solo-lector'> sobre " + U.esc(i.titulo) + "</span></a></article>";
+    var r = CA.bd.resultados(i.id), e = estado(i), p = porcentajes(r.total);
+    return "<article class='iniciativa'>" +
+      "<div class='iniciativa__foto'>" + foto(i) + "<div class='etiquetas'>" +
+      (urgente(i) ? "<span class='etiqueta etiqueta--urgente'>" + CA.icono("clock") + textoCierre(i) + "</span>" :
+        "<span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span>") + "</div></div>" +
+      "<div class='iniciativa__cuerpo'>" +
+      "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tema) + " · " + U.esc(ambito(i)) + "</p>" +
+      "<h3><a href='#/iniciativas/" + i.id + "'>" + U.esc(i.titulo) + "</a></h3>" +
+      "<p class='iniciativa__resumen'>" + U.esc(i.ficha.propone) + "</p>" +
+      "<div class='iniciativa__pie'>" + barra(p) +
+      "<p class='meta meta--fila'><span><strong>" + p[0] + " %</strong> respalda · " + U.numero(r.participantes) + " posturas</span><span>" + (enConsulta(i) ? textoCierre(i) : "Cerrada") + "</span></p>" +
+      "</div></div></article>";
+  }
+
+  function barra(p) {
+    var html = "<div class='barra-posturas' role='img' aria-label='Respaldo " + p[0] + " %, Observo " + p[1] + " %, Rechazo " + p[2] + " %'>";
+    for (var k = 0; k < 3; k++) { html += "<span class='seg seg--" + k + "' style='width:" + p[k] + "%'></span>"; }
+    return html + "</div>";
   }
 
   function porcentajes(v) {
@@ -113,10 +123,8 @@ CA.iniciativas = (function () {
   }
 
   function barraPosturas(v) {
-    var p = porcentajes(v), html = "<div class='barra-posturas' role='img' aria-label='Respaldo " + p[0] + " %, Observo " + p[1] + " %, Rechazo " + p[2] + " %'>";
-    for (var k = 0; k < 3; k++) { html += "<span class='seg seg--" + k + "' style='width:" + p[k] + "%'></span>"; }
-    html += "</div><p class='leyenda'>";
-    for (var j = 0; j < 3; j++) { html += "<span><span class='punto punto--" + j + "' aria-hidden='true'>" + ICONOS[POSTURAS[j]] + "</span> " + POSTURAS[j] + " " + p[j] + " %</span>"; }
+    var p = porcentajes(v), html = barra(p) + "<p class='leyenda'>";
+    for (var j = 0; j < 3; j++) { html += "<span><span class='punto punto--" + j + "'>" + ICONOS[POSTURAS[j]] + "</span> " + POSTURAS[j] + " " + p[j] + " %</span>"; }
     return html + "</p>";
   }
 
@@ -127,7 +135,7 @@ CA.iniciativas = (function () {
       var n = base.filter(function (i) { return i.tema === tema; }).length;
       var activo = filtros.temas.indexOf(tema) !== -1;
       $("<button type='button' class='chip'>").attr({ "aria-pressed": String(activo), "data-tema": tema })
-        .html("<span aria-hidden='true'>" + CA.iconosTema[tema] + "</span> " + tema + " <span class='chip__numero'>" + n + "</span>")
+        .html(CA.icono(CA.iconosTema[tema]) + tema + " <span class='chip__numero'>" + n + "</span>")
         .appendTo($c);
     });
   }
@@ -136,7 +144,7 @@ CA.iniciativas = (function () {
     var g = geografia(), $f = $("#filtros-activos").empty();
     function chip(texto, tipo, valor) {
       $("<button type='button' class='chip chip--activo'>").attr({ "data-quitar": tipo, "data-valor": valor, "aria-label": "Quitar filtro " + texto })
-        .html(U.esc(texto) + " <span aria-hidden='true'>×</span>").appendTo($f);
+        .html(U.esc(texto) + " " + CA.icono("x")).appendTo($f);
     }
     if (filtros.texto) { chip("Búsqueda: " + filtros.texto, "texto", ""); }
     if (g.departamento) { chip("Ubicación: " + (g.distrito || g.provincia || g.departamento), "geo", ""); }
@@ -190,8 +198,7 @@ CA.iniciativas = (function () {
       var esActual = h[0] === actual, hecho = !!h[1] && !esActual;
       var fecha = h[0] === "En consulta" && h[1] ? "Del " + U.formatoFecha(h[1]) + " al " + U.formatoFecha(i.cierre) : (h[1] ? U.formatoFecha(h[1]) : "Pendiente");
       return "<li class='" + (esActual ? "es-actual" : hecho ? "es-hecho" : "") + "'" + (esActual ? " aria-current='step'" : "") + ">" +
-        "<span class='linea-tiempo__icono' aria-hidden='true'>" + (esActual ? "●" : hecho ? "✔" : "○") + "</span>" +
-        "<strong>" + h[0] + "</strong><span>" + (esActual ? "Etapa actual · " : "") + fecha + "</span></li>";
+        "<strong>" + h[0] + "</strong><span>" + (esActual ? "Etapa actual · " : hecho ? "Completada · " : "") + fecha + "</span></li>";
     }).join("") + "</ol>";
   }
 
@@ -199,29 +206,33 @@ CA.iniciativas = (function () {
     var r = i.respuesta;
     if (!r) { return ""; }
     return "<section class='respuesta-oficial' id='respuesta-oficial' tabindex='-1' aria-label='Respuesta oficial'>" +
-      "<p class='sello'>★ Respuesta Oficial de la Autoridad</p><p><strong>" + U.esc(r.autoridad) + "</strong> · " + U.formatoFecha(r.fecha) + "</p>" +
+      "<p class='sello'>" + CA.icono("check-circle") + "Respuesta Oficial de la Autoridad</p><p><strong>" + U.esc(r.autoridad) + "</strong> · " + U.formatoFecha(r.fecha) + "</p>" +
       "<h3>Decisión</h3><p>" + U.esc(r.resumen) + "</p><h3>Aportes acogidos</h3><p>" + U.esc(r.acogidos) + "</p>" +
       "<h3>Observaciones no acogidas y sustento</h3><p>" + U.esc(r.noAcogidos) + "</p>" +
       (r.documento ? "<p>Documento de respaldo: " + U.esc(r.documento) + "</p>" : "") + "</section>";
   }
 
   function panelResumen(i) {
-    return "<div class='ficha'>" +
-      "<section><h3><span aria-hidden='true'>❓</span> ¿Qué propone?</h3><p>" + U.esc(i.ficha.propone) + "</p></section>" +
-      "<section><h3><span aria-hidden='true'>👥</span> ¿A quién afecta?</h3><p>" + U.esc(i.ficha.afecta) + "</p></section>" +
-      "<section><h3><span aria-hidden='true'>💰</span> ¿Cuál es su impacto o costo?</h3><p>" + U.esc(i.ficha.costo) + "</p></section></div>" +
+    function bloque(icono, titulo, texto) {
+      return "<section>" + CA.icono(icono) + "<h3>" + titulo + "</h3><p>" + U.esc(texto) + "</p></section>";
+    }
+    var cifras = (i.cifras || []).map(function (c) { return "<li><strong>" + U.esc(c[0]) + "</strong><span>" + U.esc(c[1]) + "</span></li>"; }).join("");
+    return (cifras ? "<ul class='cifras'>" + cifras + "</ul>" : "") + "<div class='ficha'>" +
+      bloque("info", "¿Qué propone?", i.ficha.propone) +
+      bloque("users", "¿A quién afecta?", i.ficha.afecta) +
+      bloque("wallet", "¿Cuál es su impacto o costo?", i.ficha.costo) + "</div>" +
       "<button type='button' class='btn btn--secundario' data-pestana='texto'>Ver texto normativo completo</button>";
   }
 
   function panelComparativo(i) {
     function columna(titulo, clase, icono, lista) {
-      return "<section class='columna columna--" + clase + "'><h3><span aria-hidden='true'>" + icono + "</span> " + titulo + " (" + lista.length + ")</h3><ul>" +
+      return "<section class='columna columna--" + clase + "'><h3>" + CA.icono(icono) + titulo + " (" + lista.length + ")</h3><ul>" +
         lista.map(function (a) { return "<li>" + U.esc(a.texto) + "<small>Fuente: " + U.esc(a.fuente) + "</small></li>"; }).join("") + "</ul></section>";
     }
-    return "<p class='sello sello--editorial'>⚖ Redactado por un equipo editorial cívico independiente. La autoridad proponente no puede editarlo.</p>" +
-      "<div class='comparativo'>" + columna("Argumentos de respaldo", "respaldo", "▲", i.comparativo.respaldo) +
-      columna("Argumentos de observación o riesgo", "observacion", "●", i.comparativo.observacion) + "</div>" +
-      "<button type='button' class='btn btn--texto' id='btn-sesgo'>⚑ Reportar posible sesgo editorial</button>" +
+    return "<p class='sello sello--editorial'>" + CA.icono("scale") + "Redactado por un equipo editorial cívico independiente. La autoridad proponente no puede editarlo.</p>" +
+      "<div class='comparativo'>" + columna("A favor", "respaldo", "check-circle", i.comparativo.respaldo) +
+      columna("Observaciones y riesgos", "observacion", "alert", i.comparativo.observacion) + "</div>" +
+      "<button type='button' class='btn btn--texto' id='btn-sesgo'>" + CA.icono("flag") + "Reportar posible sesgo editorial</button>" +
       "<form id='form-sesgo' class='formulario' novalidate hidden><div class='campo'><label for='sesgo-detalle'>¿Qué parte te parece sesgada?</label><textarea id='sesgo-detalle' rows='2'></textarea><p class='error' id='sesgo-detalle-error'></p></div><button type='submit' class='btn btn--secundario'>Enviar a moderación independiente</button></form>";
   }
 
@@ -235,7 +246,7 @@ CA.iniciativas = (function () {
       var del = lista.filter(function (c) { return c.articulo === a.n; });
       var abierto = !!abierta.articulos[a.n];
       return "<section class='acordeon__item'><h3><button type='button' class='acordeon__titulo' data-articulo='" + a.n + "' aria-expanded='" + abierto + "' aria-controls='art-" + a.n + "'>" +
-        "<span>Artículo " + a.n + ". " + U.esc(a.titulo) + "</span><span class='acordeon__meta'>" + del.length + " comentarios · " + del.length + " posturas</span></button></h3>" +
+        "<span>Artículo " + a.n + ". " + U.esc(a.titulo) + "</span><span class='acordeon__meta'>" + del.length + " comentarios</span>" + CA.icono("chevron") + "</button></h3>" +
         "<div class='acordeon__cuerpo' id='art-" + a.n + "'" + (abierto ? "" : " hidden") + "><p>" + U.esc(a.texto) + "</p>" +
         "<button type='button' class='btn btn--secundario' data-comentar='" + a.n + "'>Opinar sobre este artículo</button></div></section>";
     }).join("") + "</div>";
@@ -263,8 +274,8 @@ CA.iniciativas = (function () {
       "</div><div class='campo campo--linea'><label for='com-orden'>Ordenar</label><select id='com-orden'><option value='utiles'" + (orden === "utiles" ? " selected" : "") + ">Más útiles</option><option value='recientes'" + (orden === "recientes" ? " selected" : "") + ">Más recientes</option></select></div></div>" +
       "<ul class='comentarios'>" + (lista.length ? lista.map(function (c) {
         var mio = u && c.autor === u.seudonimo, marcado = u && c.utiles.indexOf(u.seudonimo) !== -1;
-        return "<li><p><strong>" + U.esc(c.alias) + "</strong> <span class='etiqueta etiqueta--p" + POSTURAS.indexOf(c.postura) + "'>" + ICONOS[c.postura] + " " + c.postura + "</span> <span class='meta'>Artículo " + c.articulo + " · " + U.formatoFecha(c.fecha) + "</span></p><p>" + U.esc(c.texto) + "</p>" +
-          "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">Útil · " + c.utiles.length + "</button></li>";
+        return "<li><span class='avatar' aria-hidden='true'>" + U.esc(c.alias.slice(0, 2).toUpperCase()) + "</span><div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta etiqueta--p" + POSTURAS.indexOf(c.postura) + "'>" + c.postura + "</span><span class='meta'>Artículo " + c.articulo + " · " + U.formatoFecha(c.fecha) + "</span></p><p>" + U.esc(c.texto) + "</p>" +
+          "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button></div></li>";
       }).join("") : "<li class='nota'>Aún no hay aportes con este filtro.</li>") + "</ul>";
   }
 
@@ -290,13 +301,13 @@ CA.iniciativas = (function () {
     var mia = u && CA.bd.datos.posturas.filter(function (p) { return p.iniciativaId === i.id && p.seudonimo === u.seudonimo; })[0];
     return "<form id='form-postura' class='postura' novalidate><fieldset><legend>Tu postura</legend><div class='postura__opciones'>" +
       POSTURAS.map(function (p, k) {
-        return "<label class='postura__opcion postura__opcion--" + k + "'><input type='radio' name='postura' value='" + p + "'" + (mia && mia.postura === p ? " checked" : "") + "><span><span aria-hidden='true'>" + ICONOS[p] + "</span> " + p + "</span></label>";
+        return "<label class='postura__opcion postura__opcion--" + k + "'><input type='radio' name='postura' value='" + p + "'" + (mia && mia.postura === p ? " checked" : "") + "><span>" + ICONOS[p] + p + "</span></label>";
       }).join("") + "</div></fieldset><p class='ayuda'>Es una opinión ciudadana <strong>no vinculante</strong>. Se registra de forma seudónima y puedes cambiarla hasta el cierre.</p>" +
       "<p class='resultado' id='postura-estado' role='status'>" + (mia ? "Tu postura vigente: " + mia.postura + "." : "") + "</p>" +
-      "<button type='submit' class='btn btn--principal'>Confirmar postura</button></form>";
+      "<button type='submit' class='btn btn--principal btn--bloque'>Confirmar postura</button></form>";
   }
 
-  var PESTANAS = [["resumen", "Resumen claro"], ["comparativo", "Análisis comparativo"], ["texto", "Texto normativo"], ["debate", "Debate"], ["resultados", "Resultados"], ["antecedentes", "Antecedentes"]];
+  var PESTANAS = [["resumen", "Resumen claro"], ["comparativo", "A favor y en contra"], ["texto", "Texto"], ["debate", "Debate"], ["resultados", "Resultados"], ["antecedentes", "Antecedentes"]];
 
   function panelAntecedentes(i) {
     var a = CA.bd.autoridad(i.autoridad);
@@ -312,17 +323,18 @@ CA.iniciativas = (function () {
     var siguiendo = u && u.siguiendo.indexOf(id) !== -1;
     var paneles = { resumen: panelResumen, comparativo: panelComparativo, texto: panelTexto, debate: panelDebate, resultados: panelResultados, antecedentes: panelAntecedentes };
     $("#contenido-detalle").html(
-      "<div class='etiquetas'><span class='etiqueta etiqueta--" + e.clase + "'>" + e.icono + " " + e.texto + "</span><span class='etiqueta etiqueta--ambito'>⚲ " + U.esc(ambito(i)) + "</span><span class='etiqueta'>" + textoCierre(i) + "</span></div>" +
-      "<h2 id='titulo-detalle'>" + U.esc(i.titulo) + "</h2><p class='meta'>" + i.id + " · " + U.esc(a.nombre) + " · " + U.esc(a.cargo) + "</p>" +
-      bloqueRespuesta(i) + lineaTiempo(i) +
-      "<div class='acciones'><button type='button' class='btn btn--secundario' id='btn-pdf'>⬇ Descargar PDF oficial <span id='peso-pdf'></span></button>" +
-      "<button type='button' class='btn btn--texto' id='btn-seguir' aria-pressed='" + !!siguiendo + "'>" + (siguiendo ? "★ Siguiendo" : "☆ Seguir iniciativa") + "</button>" +
-      "<button type='button' class='btn btn--texto' id='btn-copiar'>⛓ Copiar enlace</button></div><p class='mensaje-formulario' id='pdf-mensaje' role='alert'></p>" +
-      bloquePostura(i) +
+      foto(i, "detalle__foto") + "<div class='detalle'>" +
+      "<header class='detalle__cabecera'><div class='etiquetas'><span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span><span class='etiqueta'>" + CA.icono("map-pin") + U.esc(ambito(i)) + "</span><span class='etiqueta'>" + CA.icono("clock") + textoCierre(i) + "</span></div>" +
+      "<h2 id='titulo-detalle'>" + U.esc(i.titulo) + "</h2><p class='meta'>" + i.id + " · " + U.esc(a.nombre) + " · " + U.esc(a.cargo) + "</p></header>" +
+      "<aside class='detalle__lado'>" + bloquePostura(i) + lineaTiempo(i) +
+      "<div class='detalle__acciones'><button type='button' class='btn btn--secundario' id='btn-pdf'>" + CA.icono("download") + "Descargar PDF oficial <span id='peso-pdf'></span></button>" +
+      "<button type='button' class='btn btn--texto' id='btn-seguir' aria-pressed='" + !!siguiendo + "'>" + CA.icono(siguiendo ? "check" : "bookmark") + (siguiendo ? "Siguiendo" : "Seguir iniciativa") + "</button>" +
+      "<button type='button' class='btn btn--texto' id='btn-copiar'>" + CA.icono("link") + "Copiar enlace</button><p class='mensaje-formulario' id='pdf-mensaje' role='alert'></p></div></aside>" +
+      "<div class='detalle__contenido'>" + bloqueRespuesta(i) +
       "<div class='pestanas' role='tablist' aria-label='Contenido de la iniciativa'>" + PESTANAS.map(function (p) {
         var sel = p[0] === abierta.pestana;
         return "<button type='button' role='tab' id='tab-d-" + p[0] + "' data-pestana='" + p[0] + "' aria-selected='" + sel + "' aria-controls='panel-detalle'>" + p[1] + "</button>";
-      }).join("") + "</div><div id='panel-detalle' role='tabpanel' aria-labelledby='tab-d-" + abierta.pestana + "'>" + paneles[abierta.pestana](i) + "</div>");
+      }).join("") + "</div><div id='panel-detalle' role='tabpanel' aria-labelledby='tab-d-" + abierta.pestana + "'>" + paneles[abierta.pestana](i) + "</div></div></div>");
     U.abrirModal("modal-detalle");
     pesoPdf(i);
     return true;
@@ -420,7 +432,7 @@ CA.iniciativas = (function () {
   }
 
   function iniciarModulo() {
-    U.cascada("filtro-departamento", "filtro-provincia", "filtro-distrito", "Todos");
+    U.cascada("filtro-departamento", "filtro-provincia", "filtro-distrito", ["Región", "Provincia", "Distrito"]);
     $("#filtro-departamento, #filtro-provincia, #filtro-distrito").on("change", pintar);
     $("#orden-iniciativas").on("change", pintar);
     $("#buscar-texto").on("input", sugerir).on("keydown", function (e) { if (e.key === "Escape") { cerrarSugerencias(); } });

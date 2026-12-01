@@ -38,20 +38,22 @@ CA.muro = (function () {
   function tarjeta(p) {
     var u = CA.sesion.usuario();
     var apoyada = u && p.apoyadaPor.indexOf(u.seudonimo) !== -1;
-    var cerrada = p.estado !== "Reuniendo apoyos" || U.diasRestantes(p.cierre) <= 0;
-    var boton = apoyada ? "<button type='button' class='btn btn--secundario' disabled>✔ Propuesta apoyada</button>" :
+    var abierta = p.estado === "Reuniendo apoyos";
+    var cerrada = !abierta || U.diasRestantes(p.cierre) <= 0;
+    var boton = apoyada ? "<button type='button' class='btn btn--secundario' disabled>" + CA.icono("check") + "Propuesta apoyada</button>" :
       cerrada ? "<button type='button' class='btn btn--secundario' disabled>Recolección cerrada</button>" :
-        "<button type='button' class='btn btn--principal' data-apoyar='" + p.id + "'>👍 Apoyar propuesta</button>";
-    var evidencias = p.evidencias.length || p.pdf ? "<div class='miniaturas'>" + p.evidencias.map(function (e) {
-      return "<figure><img src='" + e.url + "' alt='" + U.esc(e.alt) + "'><figcaption>" + U.esc(e.alt) + "</figcaption></figure>";
-    }).join("") + "</div>" + (p.pdf ? "<p class='meta'>📄 " + U.esc(p.pdf) + "</p>" : "") : "";
+        "<button type='button' class='btn btn--principal' data-apoyar='" + p.id + "'>" + CA.icono("thumb-up") + "Apoyar propuesta</button>";
+    var principal = p.evidencias[0], resto = p.evidencias.slice(1);
     return "<article class='tarjeta propuesta' id='" + p.id + "' tabindex='-1'>" +
-      "<div class='etiquetas'><span class='etiqueta'>" + CA.iconosTema[p.categoria] + " " + U.esc(p.categoria) + "</span><span class='etiqueta etiqueta--ambito'>⚲ " + U.esc(p.distrito) + "</span>" +
-      "<span class='etiqueta " + (p.estado === "Reuniendo apoyos" ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
-      "<h3>" + U.esc(p.titulo) + "</h3><p class='meta'>" + U.esc(p.autor) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</p>" +
-      "<p><strong>Problema:</strong> " + U.esc(p.problema) + "</p><p><strong>Solución propuesta:</strong> " + U.esc(p.solucion) + "</p>" +
-      (p.agenda ? "<p class='nota'>🗓 " + U.esc(p.agenda) + "</p>" : "") + evidencias + progreso(p) +
-      "<div class='acciones'>" + boton + "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>⛓ Enlace único</button></div></article>";
+      (principal ? "<img class='propuesta__foto' src='" + principal.url + "' alt='" + U.esc(principal.alt) + "' loading='lazy'>" : "") +
+      "<div class='propuesta__cuerpo'><div class='propuesta__autor'><span class='avatar' aria-hidden='true'>" + U.esc(p.autor.slice(0, 2).toUpperCase()) + "</span>" +
+      "<p><strong>" + U.esc(p.autor) + "</strong><br><span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
+      "<span class='etiqueta " + (abierta ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
+      "<h3>" + U.esc(p.titulo) + "</h3><p>" + U.esc(p.problema) + "</p><p class='propuesta__solucion'><strong>Propuesta:</strong> " + U.esc(p.solucion) + "</p>" +
+      (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") +
+      (resto.length ? "<div class='miniaturas'>" + resto.map(function (e) { return "<figure><img src='" + e.url + "' alt='" + U.esc(e.alt) + "'></figure>"; }).join("") + "</div>" : "") +
+      (p.pdf ? "<p class='meta'>" + CA.icono("file") + " " + U.esc(p.pdf) + "</p>" : "") + progreso(p) +
+      "<div class='acciones'>" + boton + "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button></div></div></article>";
   }
 
   function pintar() {
@@ -140,7 +142,7 @@ CA.muro = (function () {
     var error = V.archivo(a, ["pdf"], "Solo se permiten documentos PDF.");
     if (error) { U.marcarError("prop-pdf", error); this.value = ""; return; }
     documento = a.name;
-    $("#prop-pdf-estado").text("✔ Documento listo: " + a.name);
+    $("#prop-pdf-estado").text("Documento listo: " + a.name);
   }
 
   function publicar(e) {

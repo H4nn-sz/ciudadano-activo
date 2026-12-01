@@ -18,27 +18,28 @@ Plataforma de deliberación ciudadano-legislativa. **Prototipo académico** del 
 ciudadano-activo/
 ├── index.html              Única Landing Page (todas las secciones)
 ├── css/
-│   ├── base.css            Variables, estilos generales y accesibilidad
-│   ├── layout.css          Cabecera, portada, rejillas y pie
-│   ├── componentes.css     Botones, formularios, tarjetas, modales y tablas
+│   ├── styles.css          Sistema visual y componentes
 │   └── responsive.css      Adaptación a tableta y móvil
 ├── js/
-│   ├── datos.js            Datos de demostración
-│   ├── util.js             Avisos, errores, modales y utilidades
-│   ├── almacen.js          Persistencia y cálculos agregados
-│   ├── validaciones.js     Reglas de formularios, moderación y spam
-│   ├── autenticacion.js    Registro, sesión, 2FA y consentimiento
-│   ├── iniciativas.js      Exploración, lectura, postura y debate
-│   ├── muro.js             Propuestas vecinales, apoyos y evidencias
-│   ├── panel.js            Paneles de ciudadano y autoridad
-│   ├── contenido.js        Portada, directorio, aprendizaje y contacto
-│   └── app.js              Navegación y arranque
+│   ├── app.js              Navegación y arranque
+│   ├── core/               Utilidades, almacenamiento, validaciones e iconos
+│   ├── data/               Datos de demostración y directorio
+│   └── modules/            Autenticación, iniciativas, muro, paneles y contenidos
 ├── assets/
-│   ├── img/                Isotipo e ilustración
+│   ├── images/             brand (logotipo), autoridades y lugares
 │   └── docs/               Documentos PDF de demostración
 ├── tests/aceptacion.js     Pruebas de aceptación de las 30 historias core
-└── docs/                   Trazabilidad y resultados de pruebas
+├── docs/                   Trazabilidad y resultados de pruebas
+└── CREDITOS.md             Autoría y licencia de cada fotografía
 ```
+
+## Diseño
+
+Sigue la guía de estilo del informe: Azul Cívico `#0B3B60`, Dorado Participativo `#D4A243`, tipografía Inter e iconos de línea.
+
+## Fotografías y personas reales
+
+El directorio muestra perfiles públicos con datos de Wikipedia y fotografías de Wikimedia Commons ([créditos](CREDITOS.md)). El prototipo **no les atribuye** iniciativas, opiniones ni respuestas: las consultas pertenecen a despachos ficticios.
 
 ## Ejecutar en local
 

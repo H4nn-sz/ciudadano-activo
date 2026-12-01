@@ -16,7 +16,7 @@ class Almacen {
     } catch (e) {
       guardado = null;   // almacenamiento bloqueado o dañado: se usa memoria
     }
-    if (guardado && guardado.version === 1) {
+    if (guardado && guardado.version === 2) {
       this.datos = guardado;
       return Promise.resolve();
     }
@@ -27,7 +27,7 @@ class Almacen {
     var yo = this;
     return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
       yo.datos = {
-        version: 1,
+        version: 2,
         usuarios: [{
           id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
           alias: "Vecino 2048", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
@@ -108,4 +108,4 @@ class Almacen {
   }
 }
 
-CA.bd = new Almacen("ciudadanoActivo.v1");
+CA.bd = new Almacen("ciudadanoActivo.v2");

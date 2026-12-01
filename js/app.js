@@ -78,7 +78,7 @@ $(function () {
 
   function cerrarMenus() {
     $(".desplegable__panel").prop("hidden", true);
-    $("#btn-usuario, #btn-campana").attr("aria-expanded", "false");
+    $("#btn-usuario, #btn-campana, #btn-accesibilidad").attr("aria-expanded", "false");
     $("#menu-principal").removeClass("abierto");
     $("#btn-menu").attr("aria-expanded", "false");
   }
@@ -107,6 +107,8 @@ $(function () {
     $(".saltar").on("click", function (e) { e.preventDefault(); $("#contenido").trigger("focus")[0].scrollIntoView(); });
   }
 
+  CA.pintarIconos();
+
   CA.bd.cargar().then(function () {
     CA.sesion.iniciarModulo();
     CA.iniciativas.iniciarModulo();
@@ -121,7 +123,7 @@ $(function () {
       $("#menu-principal").toggleClass("abierto", abrir);
       $(this).attr("aria-expanded", String(abrir));
     });
-    $("#btn-usuario, #btn-campana").on("click", function () {
+    $("#btn-usuario, #btn-campana, #btn-accesibilidad").on("click", function () {
       var $panel = $("#" + $(this).attr("aria-controls")), abrir = $panel.prop("hidden");
       cerrarMenus();
       $panel.prop("hidden", !abrir);

@@ -60,7 +60,7 @@ CA.panel = (function () {
     var a = u.alertas || { distrito: false, temas: [], frecuencia: "inmediata", correo: false };
     var correos = CA.bd.datos.correos.filter(function (c) { return c.para === u.correo; }).slice(-3).reverse();
     return "<form class='tarjeta formulario formulario--medio' id='form-alertas' novalidate><h2>Alertas de iniciativas</h2>" +
-      "<label class='opcion interruptor'><input type='checkbox' id='alerta-correo'" + (a.correo ? " checked" : "") + "> Recibir alertas por correo</label>" +
+      "<label class='opcion'><input type='checkbox' id='alerta-correo'" + (a.correo ? " checked" : "") + "> Recibir alertas por correo</label>" +
       "<label class='opcion'><input type='checkbox' id='alerta-distrito'" + (a.distrito ? " checked" : "") + "> Mi distrito" + (u.distrito ? " (" + U.esc(u.distrito) + ")" : "") + "</label>" +
       "<fieldset><legend>Temas</legend><div class='opciones'>" + CA.temas.map(function (t) { return "<label class='opcion'><input type='checkbox' name='alerta-tema' value='" + t + "'" + (a.temas.indexOf(t) !== -1 ? " checked" : "") + "> " + t + "</label>"; }).join("") + "</div></fieldset>" +
       "<div class='campo'><label for='alerta-frecuencia'>Frecuencia</label><select id='alerta-frecuencia'><option value='inmediata'" + (a.frecuencia === "inmediata" ? " selected" : "") + ">Inmediata</option><option value='semanal'" + (a.frecuencia === "semanal" ? " selected" : "") + ">Resumen semanal</option></select></div>" +
@@ -73,7 +73,7 @@ CA.panel = (function () {
   vistas.privacidad = function (u) {
     var c = u.consentimiento;
     return "<div class='tarjeta formulario--medio'><h2>Privacidad (Ley N.° 29733)</h2>" +
-      (c ? "<p class='resultado'>✔ Consentimiento registrado el " + U.formatoFechaHora(c.fecha) + ".</p><div class='grupo-botones'><button type='button' class='btn btn--secundario' id='btn-constancia'>⬇ Descargar constancia</button><button type='button' class='btn btn--texto' id='btn-revocar'>Revocar consentimiento</button></div>" :
+      (c ? "<p class='resultado'>Consentimiento registrado el " + U.formatoFechaHora(c.fecha) + ".</p><div class='grupo-botones'><button type='button' class='btn btn--secundario' id='btn-constancia'>Descargar constancia</button><button type='button' class='btn btn--texto' id='btn-revocar'>Revocar consentimiento</button></div>" :
         "<p>Aún no otorgaste tu consentimiento. Sin él no puedes registrar posturas ni comentarios.</p><button type='button' class='btn btn--principal' id='btn-consentir'>Revisar y aceptar</button>") +
       "<h3>Cómo protegemos tu postura</h3><ul><li>Tu DNI se guarda como resumen criptográfico.</li><li>La postura usa un identificador seudónimo separado: <code>" + U.esc(u.seudonimo.slice(0, 10)) + "…</code></li><li>Los reportes solo muestran totales.</li></ul></div>";
   };
@@ -81,7 +81,7 @@ CA.panel = (function () {
   vistas.liderazgo = function (u) {
     var l = u.lider;
     if (l && l.estado === "Aprobado") {
-      return "<div class='tarjeta formulario--medio'><p class='insignia'>✔ Líder Vecinal Verificado</p><p><strong>" + U.esc(l.organizacion) + "</strong></p></div>";
+      return "<div class='tarjeta formulario--medio'><p class='insignia'>Líder Vecinal Verificado</p><p><strong>" + U.esc(l.organizacion) + "</strong></p></div>";
     }
     if (l) {
       return "<div class='tarjeta formulario--medio'><h2>Solicitud en revisión</h2><p><strong>Estado: En revisión.</strong> El equipo administrador responderá en un plazo máximo de 48 horas hábiles.</p><p class='meta'>Archivo: " + U.esc(l.archivo) + " · " + U.formatoFechaHora(l.fecha) + "</p><button type='button' class='btn btn--texto' id='btn-aprobar-lider'>Demostración: simular aprobación del administrador</button></div>";
@@ -102,7 +102,7 @@ CA.panel = (function () {
   oficiales.resumen = function (a) {
     var metas = CA.bd.datos.propuestas.filter(function (p) { return p.estado !== "Reuniendo apoyos"; }).sort(function (x, y) { return y.apoyos - x.apoyos; });
     var borradores = CA.bd.datos.borradores.filter(function (b) { return b.autoridad === a.id; });
-    return "<div class='tarjeta'><p class='insignia'>✔ Cuenta institucional verificada</p><p><strong>" + U.esc(a.nombre) + "</strong> · " + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + (a.comision ? " · " + U.esc(a.comision) : "") + "</p></div>" +
+    return "<div class='tarjeta'><p class='insignia'>Cuenta institucional verificada</p><p><strong>" + U.esc(a.nombre) + "</strong> · " + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + (a.comision ? " · " + U.esc(a.comision) : "") + "</p></div>" +
       "<h2>Mis consultas</h2><div class='tabla-desliza'><table><thead><tr><th scope='col'>Iniciativa</th><th scope='col'>Estado</th><th scope='col'>Participantes</th><th scope='col'>Acciones</th></tr></thead><tbody>" +
       propias(a).map(function (i) {
         return "<tr><th scope='row'>" + i.id + " · " + U.esc(i.titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + i.id + "'>Ver</a> · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";

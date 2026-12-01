@@ -68,8 +68,8 @@ CA.util = (function () {
   /* Aviso flotante anunciado a lectores de pantalla (role="status") */
   function aviso(texto, tipo) {
     var $a = $("<div>").addClass("aviso aviso--" + (tipo || "exito"));
-    var icono = tipo === "error" ? "✖" : tipo === "info" ? "ℹ" : "✔";
-    $a.append($("<span>").attr("aria-hidden", "true").text(icono), $("<p>").text(texto));
+    var icono = tipo === "error" ? "alert" : tipo === "info" ? "info" : "check-circle";
+    $a.append(CA.icono(icono), $("<p>").text(texto));
     $("#avisos").append($a);
     window.setTimeout(function () { $a.remove(); }, 6000);
   }
@@ -84,7 +84,7 @@ CA.util = (function () {
       if (descrito.indexOf(idCampo + "-error") === -1) { descrito.push(idCampo + "-error"); }
       $campo.attr("aria-describedby", $.trim(descrito.join(" ")));
     }
-    $error.text(mensaje ? "⚠ " + mensaje : "");
+    $error.text(mensaje || "");
     return !mensaje;
   }
 
@@ -98,11 +98,12 @@ CA.util = (function () {
 
   function abrirModal(id) {
     var $m = $("#" + id);
-    if ($m.prop("hidden")) { focoPrevio.push(document.activeElement); }
+    if (!$m.prop("hidden")) { return; }   // ya abierta: no se mueve el foco
+    focoPrevio.push(document.activeElement);
     $m.prop("hidden", false);
     $("body").addClass("con-modal");
     window.setTimeout(function () {
-      $m.find("input:visible, select:visible, textarea:visible, button:visible").not("[data-cerrar]").first().trigger("focus");
+      if (id !== "modal-detalle") { $m.find("input:visible, select:visible, textarea:visible, button:visible").not("[data-cerrar]").first().trigger("focus"); }
       if (!$m.find(document.activeElement).length) { $m.find("[data-cerrar]").trigger("focus"); }
     }, 30);
   }
@@ -161,21 +162,22 @@ CA.util = (function () {
   /* Selectores en cascada Departamento > Provincia > Distrito */
   function cascada(idDep, idProv, idDist, textoVacio) {
     var $dep = $("#" + idDep), $prov = $("#" + idProv), $dist = $("#" + idDist);
-    opciones($dep, Object.keys(CA.ubigeo), textoVacio);
-    opciones($prov, [], textoVacio);
-    opciones($dist, [], textoVacio);
+    var vacios = $.isArray(textoVacio) ? textoVacio : [textoVacio, textoVacio, textoVacio];
+    opciones($dep, Object.keys(CA.ubigeo), vacios[0]);
+    opciones($prov, [], vacios[1]);
+    opciones($dist, [], vacios[2]);
     $prov.prop("disabled", true);
     $dist.prop("disabled", true);
     $dep.off("change.cascada").on("change.cascada", function () {
       var d = $dep.val();
-      opciones($prov, d ? Object.keys(CA.ubigeo[d]) : [], textoVacio);
-      opciones($dist, [], textoVacio);
+      opciones($prov, d ? Object.keys(CA.ubigeo[d]) : [], vacios[1]);
+      opciones($dist, [], vacios[2]);
       $prov.prop("disabled", !d);
       $dist.prop("disabled", true);
     });
     $prov.off("change.cascada").on("change.cascada", function () {
       var d = $dep.val(), p = $prov.val();
-      opciones($dist, p ? CA.ubigeo[d][p] : [], textoVacio);
+      opciones($dist, p ? CA.ubigeo[d][p] : [], vacios[2]);
       $dist.prop("disabled", !p);
     });
   }

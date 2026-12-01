@@ -4,37 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ciudadano Activo: plataforma de deliberación ciudadano-legislativa. Prototipo académico del curso HCI for UX Design (UPC).">
+  <meta name="theme-color" content="#0b3b60">
   <title>Ciudadano Activo | Opina antes, no después</title>
-  <link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/images/brand/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/base.css">
-  <link rel="stylesheet" href="./css/layout.css">
-  <link rel="stylesheet" href="./css/componentes.css">
+  <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <p class="aviso-prototipo">
-    <strong>Prototipo académico</strong> — Proyecto del curso HCI for UX Design (UPC). No es un servicio del Estado peruano.
-    <strong>No ingrese datos personales reales.</strong>
-  </p>
+  <p class="aviso-prototipo"><strong>Prototipo académico (UPC)</strong> · No es un servicio del Estado<span>. No ingreses datos personales reales</span></p>
 
   <!-- ===================== CABECERA ===================== -->
   <header class="cabecera">
-    <div class="contenedor cabecera__fila">
+    <div class="cabecera__fila">
       <a class="marca" href="#/inicio">
-        <img src="./assets/img/logo.svg" alt="" width="34" height="34">
-        <span>Ciudadano<strong>Activo</strong></span>
+        <img src="./assets/images/brand/isotipo.png" alt="" width="38" height="44">
+        <span>Ciudadano<br>Activo</span>
       </a>
 
       <nav class="menu" id="menu-principal" aria-label="Principal">
         <ul>
-          <li><a href="#/parlamentarios" data-ruta="parlamentarios">Parlamentarios</a></li>
           <li><a href="#/iniciativas" data-ruta="iniciativas">Iniciativas</a></li>
           <li><a href="#/muro" data-ruta="muro">Muro ciudadano</a></li>
+          <li><a href="#/parlamentarios" data-ruta="parlamentarios">Parlamentarios</a></li>
           <li><a href="#/aprendiendo" data-ruta="aprendiendo">Aprendiendo</a></li>
           <li><a href="#/nosotros" data-ruta="nosotros">Nosotros</a></li>
           <li class="solo-sesion" hidden><a href="#/panel" data-ruta="panel">Mi panel</a></li>
@@ -42,16 +38,20 @@
       </nav>
 
       <div class="herramientas">
-        <button type="button" class="btn-icono" id="btn-contraste" aria-pressed="false" title="Alto contraste">
-          <span aria-hidden="true">◐</span><span class="solo-lector">Alto contraste</span>
-        </button>
-        <button type="button" class="btn-icono" id="btn-texto" aria-pressed="false" title="Texto más grande">
-          <span aria-hidden="true">A⁺</span><span class="solo-lector">Aumentar el tamaño del texto</span>
-        </button>
+        <div class="desplegable">
+          <button type="button" class="btn-icono" id="btn-accesibilidad" aria-expanded="false" aria-controls="panel-accesibilidad" data-icono="access">
+            <span class="solo-lector">Opciones de accesibilidad</span>
+          </button>
+          <div class="desplegable__panel" id="panel-accesibilidad" hidden>
+            <h2 class="desplegable__titulo">Accesibilidad</h2>
+            <button type="button" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+            <button type="button" id="btn-texto" aria-pressed="false">Texto más grande</button>
+          </div>
+        </div>
 
         <div class="desplegable solo-ciudadano" hidden>
-          <button type="button" class="btn-icono" id="btn-campana" aria-expanded="false" aria-controls="panel-campana">
-            <span aria-hidden="true">🔔</span><span class="solo-lector">Notificaciones</span>
+          <button type="button" class="btn-icono" id="btn-campana" aria-expanded="false" aria-controls="panel-campana" data-icono="bell">
+            <span class="solo-lector">Notificaciones</span>
             <span class="contador" id="contador-notificaciones" hidden>0</span>
           </button>
           <div class="desplegable__panel desplegable__panel--ancho" id="panel-campana" hidden>
@@ -73,8 +73,8 @@
           </div>
         </div>
 
-        <button type="button" class="btn-icono btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu-principal">
-          <span aria-hidden="true">☰</span><span class="solo-lector">Abrir menú</span>
+        <button type="button" class="btn-icono btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu-principal" data-icono="menu">
+          <span class="solo-lector">Abrir menú</span>
         </button>
       </div>
     </div>
@@ -84,46 +84,81 @@
     <!-- ===================== INICIO ===================== -->
     <section class="vista" id="vista-inicio" aria-labelledby="titulo-inicio">
       <div class="portada">
-        <div class="contenedor">
-          <p class="antetitulo">Deliberación ciudadano-legislativa</p>
-          <h1 id="titulo-inicio">Opina antes,<br><span>no después</span></h1>
-          <p class="portada__texto">Ciudadano Activo conecta a parlamentarios y alcaldes distritales con la ciudadanía. Las autoridades publican sus borradores para recibir respaldo u observaciones fundamentadas; los ciudadanos publican propuestas que, al alcanzar el umbral de apoyo, se priorizan en el panel de la autoridad.</p>
-          <div class="grupo-botones">
-            <a class="btn btn--principal btn--grande" href="#/muro">Entrar al muro ciudadano</a>
-            <a class="btn btn--contorno-claro btn--grande" href="#/iniciativas">Ver iniciativas en consulta</a>
+        <div class="contenedor portada__rejilla">
+          <div>
+            <p class="antetitulo" data-icono="landmark">Deliberación ciudadano-legislativa</p>
+            <h1 id="titulo-inicio">Opina antes,<br><span>no después.</span></h1>
+            <p class="portada__texto">Lee en lenguaje claro lo que se está por aprobar, da tu postura y recibe una respuesta de tus representantes.</p>
+            <div class="grupo-botones">
+              <a class="btn btn--principal btn--grande" href="#/iniciativas">Ver iniciativas en consulta</a>
+              <a class="btn btn--secundario btn--grande" href="#/muro">Proponer en el muro</a>
+            </div>
+            <dl class="indicadores" id="indicadores-inicio"></dl>
+          </div>
+          <div class="portada__visual">
+            <img class="portada__foto" src="./assets/images/lugares/congreso.jpg" alt="Fachada del Palacio Legislativo del Perú en Lima" width="1600" height="1200">
+            <a class="destacada" id="destacada-inicio" href="#/iniciativas"></a>
           </div>
         </div>
       </div>
-      <dl class="indicadores" id="indicadores-inicio"></dl>
-      <div class="contenedor bloque">
-        <h2>¿Cómo funciona?</h2>
-        <p class="subtitulo">Un circuito de ida y vuelta entre la ciudadanía y sus representantes.</p>
-        <ol class="pasos">
-          <li><span class="pasos__numero" aria-hidden="true">1</span><h3>Se publica el borrador</h3><p>La autoridad publica su iniciativa con un resumen en lenguaje claro y un análisis neutral.</p></li>
-          <li><span class="pasos__numero" aria-hidden="true">2</span><h3>La ciudadanía delibera</h3><p>Cada persona verificada puede respaldar, observar o rechazar y comentar por artículo.</p></li>
-          <li><span class="pasos__numero" aria-hidden="true">3</span><h3>Se alcanza el umbral</h3><p>Las propuestas vecinales que reúnen los apoyos requeridos pasan a revisión oficial.</p></li>
-          <li><span class="pasos__numero" aria-hidden="true">4</span><h3>Llega la respuesta</h3><p>La autoridad responde formalmente y quienes participaron reciben una notificación.</p></li>
-        </ol>
+
+      <div class="seccion">
+        <div class="contenedor">
+          <div class="seccion__cabecera">
+            <div><h2>Consultas en tendencia</h2><p>Donde más personas están opinando esta semana.</p></div>
+            <a class="enlace-flecha" href="#/iniciativas">Ver todas <span data-icono="arrow-right"></span></a>
+          </div>
+          <div class="rejilla rejilla--tres" id="tendencias-inicio"></div>
+        </div>
       </div>
-      <div class="contenedor bloque">
-        <h2>Consultas en tendencia</h2>
-        <div class="rejilla" id="tendencias-inicio"></div>
+
+      <div class="seccion seccion--gris">
+        <div class="contenedor">
+          <div class="seccion__cabecera"><div><h2>Cómo funciona</h2><p>Un circuito de ida y vuelta entre la ciudadanía y sus representantes.</p></div></div>
+          <ol class="pasos">
+            <li><span class="pasos__icono" data-icono="file"></span><h3>Se publica el borrador</h3><p>Con resumen en lenguaje claro y análisis neutral.</p></li>
+            <li><span class="pasos__icono" data-icono="message"></span><h3>La ciudadanía delibera</h3><p>Respalda, observa o rechaza y comenta por artículo.</p></li>
+            <li><span class="pasos__icono" data-icono="users"></span><h3>Se suman apoyos</h3><p>Las propuestas vecinales que llegan a la meta pasan a revisión.</p></li>
+            <li><span class="pasos__icono" data-icono="check-circle"></span><h3>Llega la respuesta</h3><p>La autoridad responde y quienes participaron son notificados.</p></li>
+          </ol>
+        </div>
       </div>
+
+      <div class="seccion">
+        <div class="contenedor">
+          <div class="seccion__cabecera">
+            <div><h2>Conoce a tus representantes</h2><p>Perfiles públicos de referencia.</p></div>
+            <a class="enlace-flecha" href="#/parlamentarios">Ver directorio <span data-icono="arrow-right"></span></a>
+          </div>
+          <ul class="rostros" id="rostros-inicio"></ul>
+        </div>
+      </div>
+
+      <div class="contenedor">
+        <div class="llamada">
+          <div><h2>¿Qué cambiarías en tu distrito?</h2><p>Publica tu propuesta, reúne apoyos de tus vecinos y llévala a la bandeja de la autoridad.</p></div>
+          <a class="btn btn--dorado btn--grande" href="#/muro">Entrar al muro ciudadano</a>
+        </div>
+      </div>
+      <div class="seccion"></div>
     </section>
 
     <!-- ===================== PARLAMENTARIOS ===================== -->
     <section class="vista contenedor bloque" id="vista-parlamentarios" aria-labelledby="titulo-parlamentarios" hidden>
       <h1 id="titulo-parlamentarios">Parlamentarios y autoridades</h1>
-      <p class="subtitulo">Directorio de demostración con perfiles ficticios.</p>
-      <div class="chips" id="chips-cargo" role="group" aria-label="Filtrar por cargo"></div>
-      <div class="fila-filtros">
-        <div class="campo campo--crece">
-          <label for="buscar-autoridad">Buscar por nombre, cargo o jurisdicción</label>
-          <input type="search" id="buscar-autoridad" autocomplete="off">
+      <p class="subtitulo">Perfiles públicos de referencia, con información de Wikipedia. Este prototipo no les atribuye iniciativas, opiniones ni respuestas.</p>
+      <div class="buscador">
+        <div class="campo">
+          <label class="solo-lector" for="buscar-autoridad">Buscar por nombre o cargo</label>
+          <span data-icono="search"></span>
+          <input type="search" id="buscar-autoridad" autocomplete="off" placeholder="Buscar por nombre o cargo">
         </div>
       </div>
+      <div class="chips" id="chips-cargo" role="group" aria-label="Filtrar por grupo"></div>
       <p class="conteo" id="conteo-autoridades" role="status"></p>
-      <div class="rejilla rejilla--dos" id="lista-autoridades"></div>
+      <div class="directorio" id="lista-autoridades"></div>
+      <div class="seccion__cabecera"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de este prototipo.</p></div></div>
+      <div class="directorio" id="lista-despachos"></div>
     </section>
 
     <!-- ===================== INICIATIVAS ===================== -->
@@ -132,29 +167,27 @@
       <p class="subtitulo">Lee en lenguaje claro y opina antes de que se apruebe.</p>
 
       <form class="buscador" id="form-buscar" role="search">
-        <div class="campo campo--crece">
-          <label for="buscar-texto">Buscar por palabra clave o código (ej. PL-04521)</label>
-          <input type="search" id="buscar-texto" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list">
+        <div class="campo">
+          <label class="solo-lector" for="buscar-texto">Buscar por palabra clave o código (ej. PL-04521)</label>
+          <span data-icono="search"></span>
+          <input type="search" id="buscar-texto" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list" placeholder="Busca por tema o código, ej. PL-04521">
           <ul class="sugerencias" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
         </div>
-        <button type="submit" class="btn btn--principal"><span aria-hidden="true">🔍</span> Buscar</button>
+        <button type="submit" class="btn btn--principal" data-icono="search">Buscar</button>
       </form>
 
-      <fieldset class="filtro-geo">
-        <legend>Ubicación</legend>
-        <div class="campo"><label for="filtro-departamento">Departamento</label><select id="filtro-departamento"></select></div>
-        <div class="campo"><label for="filtro-provincia">Provincia</label><select id="filtro-provincia" disabled></select></div>
-        <div class="campo"><label for="filtro-distrito">Distrito</label><select id="filtro-distrito" disabled></select></div>
-        <button type="button" class="btn btn--secundario" id="btn-mi-distrito">Mi distrito</button>
-      </fieldset>
-
       <div class="chips" id="chips-tema" role="group" aria-label="Filtrar por tema"></div>
-      <div class="filtros-activos" id="filtros-activos" aria-label="Filtros activos"></div>
 
       <div class="barra-orden">
-        <p class="conteo" id="conteo-iniciativas" role="status"></p>
+        <fieldset class="filtro-geo">
+          <legend class="solo-lector">Ubicación</legend>
+          <label class="solo-lector" for="filtro-departamento">Departamento</label><select id="filtro-departamento"></select>
+          <label class="solo-lector" for="filtro-provincia">Provincia</label><select id="filtro-provincia" disabled></select>
+          <label class="solo-lector" for="filtro-distrito">Distrito</label><select id="filtro-distrito" disabled></select>
+          <button type="button" class="btn btn--texto" id="btn-mi-distrito" data-icono="map-pin">Mi distrito</button>
+        </fieldset>
         <div class="campo campo--linea">
-          <label for="orden-iniciativas">Ordenar por</label>
+          <label for="orden-iniciativas">Ordenar</label>
           <select id="orden-iniciativas">
             <option value="recientes">Más recientes</option>
             <option value="participacion">Mayor participación</option>
@@ -164,6 +197,8 @@
         </div>
       </div>
 
+      <div class="filtros-activos" id="filtros-activos" aria-label="Filtros activos"></div>
+      <p class="conteo" id="conteo-iniciativas" role="status"></p>
       <div class="rejilla" id="lista-iniciativas"></div>
       <div class="vacio" id="sin-iniciativas" hidden>
         <p><strong>No se encontraron iniciativas para tu búsqueda.</strong></p>
@@ -173,39 +208,54 @@
     </section>
 
     <!-- ===================== MURO ===================== -->
-    <section class="vista contenedor contenedor--angosto bloque" id="vista-muro" aria-labelledby="titulo-muro" hidden>
+    <section class="vista contenedor bloque" id="vista-muro" aria-labelledby="titulo-muro" hidden>
       <h1 id="titulo-muro">Muro ciudadano</h1>
-      <p class="subtitulo">Publica una propuesta para tu distrito. Todos pueden apoyarla y comentarla.</p>
+      <p class="subtitulo">Propuestas de vecinos para mejorar su distrito. Apoya las que te importan.</p>
 
-      <button type="button" class="compositor" id="btn-abrir-propuesta" aria-expanded="false" aria-controls="form-propuesta">
-        <span class="avatar" aria-hidden="true">＋</span> ¿Qué propones para mejorar tu distrito?
-      </button>
+      <div class="muro">
+        <div>
+          <button type="button" class="compositor" id="btn-abrir-propuesta" aria-expanded="false" aria-controls="form-propuesta">
+            <span class="avatar" data-icono="plus"></span> ¿Qué propones para mejorar tu distrito?
+          </button>
 
-      <form class="tarjeta formulario" id="form-propuesta" novalidate hidden>
-        <h2>Nueva propuesta vecinal</h2>
-        <div class="campo"><label for="prop-titulo">Título</label><input type="text" id="prop-titulo" maxlength="90" required><p class="error" id="prop-titulo-error"></p></div>
-        <div class="campo"><label for="prop-problema">Descripción del problema</label><textarea id="prop-problema" rows="3" required></textarea><p class="error" id="prop-problema-error"></p></div>
-        <div class="campo"><label for="prop-solucion">Propuesta de solución</label><textarea id="prop-solucion" rows="3" required></textarea><p class="error" id="prop-solucion-error"></p></div>
-        <div class="campos-dos">
-          <div class="campo"><label for="prop-categoria">Categoría</label><select id="prop-categoria" required></select><p class="error" id="prop-categoria-error"></p></div>
-          <div class="campo"><label for="prop-distrito">Distrito</label><select id="prop-distrito" required></select><p class="error" id="prop-distrito-error"></p></div>
+          <form class="tarjeta formulario" id="form-propuesta" novalidate hidden>
+            <h2>Nueva propuesta vecinal</h2>
+            <div class="campo"><label for="prop-titulo">Título</label><input type="text" id="prop-titulo" maxlength="90" required><p class="error" id="prop-titulo-error"></p></div>
+            <div class="campo"><label for="prop-problema">Descripción del problema</label><textarea id="prop-problema" rows="3" required></textarea><p class="error" id="prop-problema-error"></p></div>
+            <div class="campo"><label for="prop-solucion">Propuesta de solución</label><textarea id="prop-solucion" rows="3" required></textarea><p class="error" id="prop-solucion-error"></p></div>
+            <div class="campos-dos">
+              <div class="campo"><label for="prop-categoria">Categoría</label><select id="prop-categoria" required></select><p class="error" id="prop-categoria-error"></p></div>
+              <div class="campo"><label for="prop-distrito">Distrito</label><select id="prop-distrito" required></select><p class="error" id="prop-distrito-error"></p></div>
+            </div>
+            <p class="ayuda" id="prop-umbral" role="status">Elige un distrito para conocer el umbral de apoyos.</p>
+            <fieldset>
+              <legend>Evidencias (opcional)</legend>
+              <div class="campo"><label for="prop-imagenes">Hasta 3 imágenes JPG o PNG (máx. 5 MB cada una)</label><input type="file" id="prop-imagenes" accept=".jpg,.jpeg,.png" multiple aria-describedby="prop-imagenes-error"><p class="error" id="prop-imagenes-error"></p></div>
+              <div class="miniaturas" id="miniaturas"></div>
+              <div class="campo"><label for="prop-pdf">1 documento PDF (máx. 5 MB)</label><input type="file" id="prop-pdf" accept=".pdf" aria-describedby="prop-pdf-error"><p class="error" id="prop-pdf-error"></p><p class="ayuda" id="prop-pdf-estado"></p></div>
+            </fieldset>
+            <div class="grupo-botones">
+              <button type="submit" class="btn btn--principal">Publicar propuesta</button>
+              <button type="button" class="btn btn--texto" id="btn-cancelar-propuesta">Cancelar</button>
+            </div>
+          </form>
+
+          <p class="conteo" id="conteo-propuestas" role="status"></p>
+          <div class="pila" id="lista-propuestas"></div>
         </div>
-        <p class="ayuda" id="prop-umbral" role="status">Elige un distrito para conocer el umbral de apoyos.</p>
-        <fieldset class="evidencias">
-          <legend>Evidencias (opcional)</legend>
-          <div class="campo"><label for="prop-imagenes">Hasta 3 imágenes JPG o PNG (máx. 5 MB cada una)</label><input type="file" id="prop-imagenes" accept=".jpg,.jpeg,.png" multiple aria-describedby="prop-imagenes-error"><p class="error" id="prop-imagenes-error"></p></div>
-          <div class="miniaturas" id="miniaturas"></div>
-          <div class="campo"><label for="prop-pdf">1 documento PDF (máx. 5 MB)</label><input type="file" id="prop-pdf" accept=".pdf" aria-describedby="prop-pdf-error"><p class="error" id="prop-pdf-error"></p><p class="ayuda" id="prop-pdf-estado"></p></div>
-        </fieldset>
-        <div class="grupo-botones">
-          <button type="submit" class="btn btn--principal">Publicar propuesta</button>
-          <button type="button" class="btn btn--texto" id="btn-cancelar-propuesta">Cancelar</button>
-        </div>
-      </form>
 
-      <div class="chips" id="chips-muro" role="group" aria-label="Filtrar propuestas"></div>
-      <p class="conteo" id="conteo-propuestas" role="status"></p>
-      <div class="pila" id="lista-propuestas"></div>
+        <aside class="muro__lateral" aria-label="Filtros y ayuda">
+          <div class="chips" id="chips-muro" role="group" aria-label="Filtrar propuestas"></div>
+          <div class="tarjeta">
+            <h2 class="desplegable__titulo">Cómo llega a la autoridad</h2>
+            <ul class="lista-simple">
+              <li data-icono="plus">Publicas el problema y tu solución.</li>
+              <li data-icono="users">Tienes 30 días para reunir apoyos.</li>
+              <li data-icono="send">Al llegar a la meta pasa a la bandeja oficial.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <!-- ===================== APRENDIENDO ===================== -->
@@ -228,12 +278,14 @@
       <div class="rejilla rejilla--tres">
         <article class="tarjeta"><h2>Misión</h2><p>Acercar a los ciudadanos a sus representantes mediante soluciones digitales que hagan de la participación cívica una experiencia accesible, transparente y con impacto real.</p></article>
         <article class="tarjeta"><h2>Visión</h2><p>Ser la plataforma de referencia en deliberación democrática digital en América Latina, garantizando que cada propuesta tenga visibilidad, trazabilidad y respuesta.</p></article>
-        <article class="tarjeta"><h2>Principios</h2><ul><li>Transparencia</li><li>Accesibilidad</li><li>Innovación cívica</li></ul></article>
+        <article class="tarjeta"><h2>Principios</h2><ul class="lista-simple"><li data-icono="shield">Transparencia</li><li data-icono="access">Accesibilidad</li><li data-icono="landmark">Innovación cívica</li></ul></article>
       </div>
       <form class="tarjeta formulario formulario--medio" id="form-contacto" novalidate>
         <h2>Contáctanos</h2>
-        <div class="campo"><label for="contacto-nombre">Nombre</label><input type="text" id="contacto-nombre" required><p class="error" id="contacto-nombre-error"></p></div>
-        <div class="campo"><label for="contacto-correo">Correo electrónico</label><input type="email" id="contacto-correo" required><p class="error" id="contacto-correo-error"></p></div>
+        <div class="campos-dos">
+          <div class="campo"><label for="contacto-nombre">Nombre</label><input type="text" id="contacto-nombre" required><p class="error" id="contacto-nombre-error"></p></div>
+          <div class="campo"><label for="contacto-correo">Correo electrónico</label><input type="email" id="contacto-correo" required><p class="error" id="contacto-correo-error"></p></div>
+        </div>
         <div class="campo"><label for="contacto-mensaje">Mensaje</label><textarea id="contacto-mensaje" rows="4" required></textarea><p class="error" id="contacto-mensaje-error"></p></div>
         <button type="submit" class="btn btn--principal">Enviar mensaje</button>
         <p class="resultado" id="resultado-contacto" role="status"></p>
@@ -253,32 +305,33 @@
   <footer class="pie">
     <div class="contenedor pie__rejilla">
       <div>
-        <p class="marca marca--clara"><img src="./assets/img/logo.svg" alt="" width="30" height="30"><span>Ciudadano<strong>Activo</strong></span></p>
-        <p>Plataforma de deliberación ciudadano-legislativa. Prototipo académico sin vinculación con el Estado peruano.</p>
+        <p class="marca"><img src="./assets/images/brand/isotipo.png" alt="" width="38" height="44"><span>Ciudadano<br>Activo</span></p>
+        <p>Plataforma de participación y deliberación cívica. Prototipo académico sin vinculación con el Estado peruano; las consultas y cifras son ficticias.</p>
       </div>
-      <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="#/parlamentarios">Parlamentarios</a></li><li><a href="#/iniciativas">Iniciativas</a></li><li><a href="#/muro">Muro ciudadano</a></li><li><a href="#/aprendiendo">Aprendiendo</a></li></ul></nav>
+      <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="#/iniciativas">Iniciativas</a></li><li><a href="#/muro">Muro ciudadano</a></li><li><a href="#/parlamentarios">Parlamentarios</a></li><li><a href="#/aprendiendo">Aprendiendo</a></li></ul></nav>
       <nav aria-label="Nosotros"><h2>Nosotros</h2><ul><li><a href="#/nosotros">Misión y visión</a></li><li><a href="#/nosotros">Contacto</a></li></ul></nav>
       <div><h2>Legal</h2><ul>
         <li><button type="button" class="enlace" data-informacion="terminos">Términos y datos personales</button></li>
         <li><button type="button" class="enlace" data-informacion="accesibilidad">Declaración de accesibilidad</button></li>
+        <li><button type="button" class="enlace" data-informacion="creditos">Créditos de imágenes</button></li>
         <li><button type="button" class="enlace" id="btn-restablecer">Restablecer datos de prueba</button></li>
       </ul></div>
     </div>
-    <p class="pie__final">© 2026 Ciudadano Activo · Prototipo académico con datos de demostración</p>
+    <p class="pie__final">© 2026 Ciudadano Activo · Grupo 03 · UPC</p>
   </footer>
 
   <nav class="barra-inferior" aria-label="Accesos rápidos">
-    <a href="#/inicio" data-ruta="inicio"><span aria-hidden="true">⌂</span>Inicio</a>
-    <a href="#/iniciativas" data-ruta="iniciativas"><span aria-hidden="true">▤</span>Iniciativas</a>
-    <a href="#/muro" data-ruta="muro"><span aria-hidden="true">✎</span>Muro</a>
-    <a href="#/parlamentarios" data-ruta="parlamentarios"><span aria-hidden="true">☰</span>Autoridades</a>
-    <a href="#/panel" data-ruta="panel"><span aria-hidden="true">☺</span>Mi panel</a>
+    <a href="#/inicio" data-ruta="inicio" data-icono="home">Inicio</a>
+    <a href="#/iniciativas" data-ruta="iniciativas" data-icono="list">Iniciativas</a>
+    <a href="#/muro" data-ruta="muro" data-icono="message">Muro</a>
+    <a href="#/parlamentarios" data-ruta="parlamentarios" data-icono="landmark">Autoridades</a>
+    <a href="#/panel" data-ruta="panel" data-icono="user">Mi panel</a>
   </nav>
 
   <!-- ===================== ACCESO ===================== -->
   <div class="modal" id="modal-acceso" role="dialog" aria-modal="true" aria-labelledby="titulo-acceso" hidden>
     <div class="modal__caja">
-      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">×</button>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
       <h2 id="titulo-acceso">Accede a Ciudadano Activo</h2>
       <div class="pestanas" role="tablist" aria-label="Tipo de acceso">
         <button type="button" role="tab" id="tab-ingreso" aria-controls="acceso-ingreso" aria-selected="true" data-acceso="ingreso">Iniciar sesión</button>
@@ -335,7 +388,7 @@
   <!-- ===================== CONSENTIMIENTO (Ley 29733) ===================== -->
   <div class="modal" id="modal-consentimiento" role="dialog" aria-modal="true" aria-labelledby="titulo-consentimiento" hidden>
     <div class="modal__caja">
-      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">×</button>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
       <h2 id="titulo-consentimiento">Consentimiento informado</h2>
       <p>La Ley N.° 29733 considera la opinión política un <strong>dato sensible</strong>. Antes de participar necesitamos tu autorización expresa.</p>
       <ul>
@@ -355,14 +408,14 @@
   <!-- ===================== DETALLE Y MENSAJES ===================== -->
   <div class="modal" id="modal-detalle" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle" hidden>
     <div class="modal__caja modal__caja--ancha">
-      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">×</button>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
       <div id="contenido-detalle"></div>
     </div>
   </div>
 
   <div class="modal" id="modal-mensaje" role="dialog" aria-modal="true" aria-labelledby="titulo-mensaje" hidden>
     <div class="modal__caja">
-      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar">×</button>
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
       <h2 id="titulo-mensaje"></h2>
       <div id="cuerpo-mensaje"></div>
     </div>
@@ -373,15 +426,17 @@
   <noscript><p class="contenedor">Esta página necesita JavaScript para funcionar.</p></noscript>
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="./js/datos.js"></script>
-  <script src="./js/util.js"></script>
-  <script src="./js/almacen.js"></script>
-  <script src="./js/validaciones.js"></script>
-  <script src="./js/autenticacion.js"></script>
-  <script src="./js/iniciativas.js"></script>
-  <script src="./js/muro.js"></script>
-  <script src="./js/panel.js"></script>
-  <script src="./js/contenido.js"></script>
+  <script src="./js/core/iconos.js"></script>
+  <script src="./js/data/datos.js"></script>
+  <script src="./js/data/directorio.js"></script>
+  <script src="./js/core/util.js"></script>
+  <script src="./js/core/almacen.js"></script>
+  <script src="./js/core/validaciones.js"></script>
+  <script src="./js/modules/autenticacion.js"></script>
+  <script src="./js/modules/iniciativas.js"></script>
+  <script src="./js/modules/muro.js"></script>
+  <script src="./js/modules/panel.js"></script>
+  <script src="./js/modules/contenido.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,442 @@
+/* =========================================================
+   datos.js — Datos de demostración. Las consultas, cifras,
+   despachos, alias y comentarios son ficticios.
+   ========================================================= */
+var CA = window.CA || {};
+
+CA.config = {
+  minutosInactividad: 20,      // HU-008
+  minutosBloqueo: 15,          // HU-002
+  intentosMaximos: 5,
+  minimoAnonimato: 30,         // HU-032
+  maximoMB: 5                  // HU-003 y HU-037
+};
+
+CA.temas = ["Salud", "Educación", "Seguridad Ciudadana", "Transporte", "Ambiente", "Presupuesto"];
+
+CA.iconosTema = {
+  "Salud": "heart", "Educación": "book", "Seguridad Ciudadana": "shield",
+  "Transporte": "bus", "Ambiente": "leaf", "Presupuesto": "wallet"
+};
+
+CA.foto = function (nombre) { return "./assets/images/lugares/" + nombre + ".jpg"; };
+
+/* Departamento > provincia > distrito (muestra) */
+CA.ubigeo = {
+  "Lima": { "Lima": ["Santiago de Surco", "Miraflores", "San Miguel", "San Isidro"] },
+  "Cusco": { "Cusco": ["Cusco", "Wanchaq"], "Urubamba": ["Urubamba"] },
+  "Arequipa": { "Arequipa": ["Cayma", "Yanahuara"] }
+};
+
+/* Población referencial de demostración: define el umbral de apoyos (HU-033) */
+CA.poblacion = {
+  "Santiago de Surco": 360000, "Miraflores": 98000, "San Miguel": 160000, "San Isidro": 60000,
+  "Cusco": 115000, "Wanchaq": 65000, "Urubamba": 22000, "Cayma": 105000, "Yanahuara": 27000
+};
+
+/* Padrón simulado del servicio oficial de identidad (HU-001) */
+CA.padron = {
+  "11111111": { digito: "1", emision: "2020-03-15", nombre: "Persona de Prueba Uno" },
+  "22222222": { digito: "2", emision: "2021-05-10", nombre: "Persona de Prueba Dos" },
+  "33333333": { digito: "3", emision: "2019-08-22", nombre: "Persona de Prueba Tres" },
+  "44444444": { digito: "4", emision: "2022-11-03", nombre: "Persona de Prueba Cuatro" }
+};
+
+/* Despachos ficticios que publican las consultas */
+CA.autoridades = [
+  { id: "a1", nombre: "Alcaldía de demostración", cargo: "Alcalde distrital", jurisdiccion: "Santiago de Surco", comision: "", correo: "alcaldia@surco.gob.pe" },
+  { id: "a2", nombre: "Despacho de demostración", cargo: "Diputado", jurisdiccion: "Lima", comision: "Comisión de Transporte", correo: "despacho@congreso.gob.pe" },
+  { id: "a3", nombre: "Alcaldía Miraflores (demo)", cargo: "Alcalde distrital", jurisdiccion: "Miraflores", comision: "", correo: "" },
+  { id: "a4", nombre: "Alcaldía San Miguel (demo)", cargo: "Alcalde distrital", jurisdiccion: "San Miguel", comision: "", correo: "" },
+  { id: "a5", nombre: "Despacho de Educación (demo)", cargo: "Senador", jurisdiccion: "Nacional", comision: "Comisión de Educación", correo: "" },
+  { id: "a6", nombre: "Despacho de Presupuesto (demo)", cargo: "Diputado", jurisdiccion: "Cusco", comision: "Comisión de Presupuesto", correo: "" },
+  { id: "a7", nombre: "Alcaldía Yanahuara (demo)", cargo: "Alcalde distrital", jurisdiccion: "Yanahuara", comision: "", correo: "" }
+];
+
+/* Genera una fecha ISO desplazada "dias" respecto de hoy */
+CA.fecha = function (dias) {
+  var d = new Date();
+  d.setDate(d.getDate() + dias);
+  d.setHours(23, 59, 0, 0);
+  return d.toISOString();
+};
+
+CA.crearIniciativas = function () {
+  var lugares = {
+    "Santiago de Surco": ["Lima", "Lima"], "Miraflores": ["Lima", "Lima"], "San Miguel": ["Lima", "Lima"],
+    "Wanchaq": ["Cusco", "Cusco"], "Yanahuara": ["Arequipa", "Arequipa"]
+  };
+
+  /* Constructor compacto de una iniciativa de demostración */
+  function iniciativa(o) {
+    var u = lugares[o.distrito] || ["", ""];
+    return {
+      id: o.id, tipo: o.distrito ? "Ordenanza" : "Proyecto de ley", titulo: o.titulo, tema: o.tema,
+      imagen: CA.foto(o.foto), imagenAlt: o.alt, departamento: u[0], provincia: u[1], distrito: o.distrito || "",
+      autoridad: o.autoridad, cierre: CA.fecha(o.cierra),
+      etapas: $.extend({ publicada: CA.fecha(o.inicio), consulta: CA.fecha(o.inicio + 1), revision: null, respuesta: null, final: null }, o.etapas),
+      respuesta: o.respuesta || null,
+      pdf: o.pdf || "./assets/docs/" + o.id + ".pdf",
+      ficha: { propone: o.ficha[0], afecta: o.ficha[1], costo: o.ficha[2] },
+      cifras: o.cifras,
+      articulos: o.articulos.map(function (a, k) { return { n: k + 1, titulo: a[0], texto: a[1] }; }),
+      comparativo: {
+        respaldo: o.favor.map(function (a) { return { texto: a[0], fuente: a[1] }; }),
+        observacion: o.riesgo.map(function (a) { return { texto: a[0], fuente: a[1] }; })
+      },
+      base: o.base
+    };
+  }
+
+  return [
+    iniciativa({
+      id: "ORD-0142", titulo: "Parques iluminados y seguros en Surco", tema: "Seguridad Ciudadana",
+      foto: "parque-surco", alt: "Parque público en Santiago de Surco", distrito: "Santiago de Surco", autoridad: "a1", inicio: -10, cierra: 12,
+      ficha: [
+        "Renovar el alumbrado con luces LED y conectar cámaras a la central de serenazgo en los 24 parques con más incidencias, empezando por los que hoy quedan a oscuras después de las 7 p. m.",
+        "A vecinos que usan los parques para caminar, hacer deporte o volver a casa, a personas que pasean mascotas de noche y a los comercios de las calles cercanas.",
+        "Inversión estimada de S/ 1,2 millones en dos etapas. El mantenimiento anual se cubre con el presupuesto institucional, sin crear nuevos arbitrios."
+      ],
+      cifras: [["24", "parques priorizados"], ["S/ 1,2 M", "inversión estimada"], ["8 meses", "plazo de ejecución"]],
+      articulos: [
+        ["Objeto", "Declárase de interés distrital la renovación del alumbrado y la videovigilancia en las áreas verdes de uso público."],
+        ["Priorización", "La gerencia de seguridad ciudadana elaborará en 30 días el padrón de parques priorizados según las incidencias registradas y lo publicará en su portal."],
+        ["Protección de datos", "Las grabaciones se conservarán por 30 días y solo accederá a ellas personal autorizado, conforme a la Ley N.° 29733. Cada parque contará con un aviso visible."],
+        ["Financiamiento", "El gasto se financia con el presupuesto institucional y no genera nuevos arbitrios."],
+        ["Rendición de cuentas", "Cada trimestre se publicará el avance de las obras, el estado de las luminarias y la variación de incidencias por parque."]
+      ],
+      favor: [
+        ["Una mejor iluminación reduce las zonas oscuras de tránsito peatonal.", "Informe técnico municipal"],
+        ["Las cámaras conectadas acortan el tiempo de respuesta del serenazgo.", "Aporte de junta vecinal"],
+        ["Las luminarias LED consumen menos energía que las actuales.", "Evaluación de eficiencia energética"]
+      ],
+      riesgo: [
+        ["No se precisa quién revisa las grabaciones ni cómo se audita ese acceso.", "Colectivo vecinal"],
+        ["El mantenimiento podría superar lo presupuestado desde el tercer año.", "Revisión presupuestal"],
+        ["La priorización por incidencias puede postergar parques con subregistro.", "Observatorio ciudadano"]
+      ],
+      base: { "Santiago de Surco": [812, 214, 139], "San Miguel": [96, 31, 22], "Miraflores": [5, 2, 1], "San Isidro": [3, 3, 2] }
+    }),
+    iniciativa({
+      id: "PL-04521", titulo: "Transporte público accesible para todas las personas", tema: "Transporte",
+      foto: "metropolitano", alt: "Estación del Metropolitano de Lima", autoridad: "a2", inicio: -28, cierra: 2,
+      ficha: [
+        "Exigir de forma gradual que las unidades de transporte público tengan rampa o piso bajo, espacios reservados y señalización visual y sonora en cada paradero principal.",
+        "A personas con movilidad reducida, adultos mayores, familias con coches de bebé, empresas de transporte y municipalidades que administran paraderos.",
+        "La adecuación se reparte en cinco años. Las empresas asumen la renovación de flota con incentivos y el Estado fiscaliza el cumplimiento."
+      ],
+      cifras: [["5 años", "plazo de adecuación"], ["100 %", "de rutas nuevas accesibles"], ["Anual", "reporte público"]],
+      articulos: [
+        ["Objeto", "La ley garantiza el acceso al transporte público a las personas con movilidad reducida."],
+        ["Plazos", "Las unidades se adecuarán de forma progresiva en un plazo máximo de cinco años, con metas anuales verificables."],
+        ["Paraderos", "Los paraderos principales contarán con rampas, señalización en braille y anuncios sonoros."],
+        ["Fiscalización", "La autoridad de transporte verificará el cumplimiento y publicará un reporte anual por ruta."]
+      ],
+      favor: [
+        ["Permite viajar con autonomía a más personas.", "Consejo de personas con discapacidad"],
+        ["El plazo gradual facilita la renovación de la flota.", "Informe de comisión"],
+        ["La señalización sonora beneficia también a quienes tienen baja visión.", "Especialistas en accesibilidad"]
+      ],
+      riesgo: [
+        ["Las rutas pequeñas podrían no costear la renovación sin apoyo.", "Gremio de transportistas"],
+        ["No se detalla el presupuesto para adecuar paraderos.", "Revisión técnica"],
+        ["Sin sanciones claras, las metas anuales pueden incumplirse.", "Observatorio de movilidad"]
+      ],
+      base: { "Santiago de Surco": [431, 69, 34], "San Miguel": [388, 46, 35], "Cusco": [212, 33, 11], "Cayma": [14, 3, 1] }
+    }),
+    iniciativa({
+      id: "ORD-0087", titulo: "Agua y sombra en parques y malecones", tema: "Salud",
+      foto: "malecon-miraflores", alt: "Malecón de Miraflores frente al mar", distrito: "Miraflores", autoridad: "a3", inicio: -5, cierra: 18,
+      ficha: [
+        "Instalar bebederos con filtro y estructuras de sombra en parques y malecones, priorizando los puntos con mayor afluencia de adultos mayores y deportistas.",
+        "A adultos mayores, deportistas, niñas y niños, y a quienes trabajan en la vía pública durante las horas de más calor.",
+        "30 bebederos y 12 estructuras de sombra financiados con presupuesto distrital, con revisión mensual de filtros."
+      ],
+      cifras: [["30", "bebederos"], ["12", "puntos de sombra"], ["Mensual", "control del agua"]],
+      articulos: [
+        ["Objeto", "Dispónese la instalación de puntos de hidratación y sombra en espacios públicos del distrito."],
+        ["Ubicación", "Se priorizan lugares con alta afluencia de adultos mayores y zonas deportivas."],
+        ["Mantenimiento", "Los filtros se revisan cada mes y el resultado se publica."],
+        ["Accesibilidad", "Cada bebedero tendrá una salida a la altura de personas usuarias de silla de ruedas."]
+      ],
+      favor: [
+        ["Previene golpes de calor y deshidratación.", "Posta de salud"],
+        ["Reduce la compra de botellas de un solo uso.", "Colectivo ambiental"],
+        ["Invita a permanecer y usar más el espacio público.", "Junta vecinal"]
+      ],
+      riesgo: [
+        ["Requiere limpieza frecuente para evitar riesgos sanitarios.", "Vecinos organizados"],
+        ["Las estructuras pueden afectar la vista al mar en algunos tramos.", "Residentes del malecón"],
+        ["Falta estimar el consumo de agua en verano.", "Revisión técnica"]
+      ],
+      base: { "Miraflores": [627, 85, 43], "San Isidro": [18, 4, 2], "Santiago de Surco": [34, 7, 4] }
+    }),
+    iniciativa({
+      id: "PL-03310", titulo: "Internet en todos los colegios rurales", tema: "Educación",
+      foto: "escuela-rural", alt: "Escuela rural peruana en la mañana", autoridad: "a5", inicio: -2, cierra: 25,
+      ficha: [
+        "Garantizar internet funcional en los colegios públicos rurales, con equipos mínimos, soporte técnico y publicación del avance cada seis meses.",
+        "A estudiantes y docentes de zonas rurales, a las direcciones regionales de educación y a las comunidades que comparten la conexión.",
+        "Financiamiento progresivo del sector Educación, priorizando las provincias con menor cobertura."
+      ],
+      cifras: [["2 etapas", "de cobertura"], ["Semestral", "reporte regional"], ["Rural", "ámbito prioritario"]],
+      articulos: [
+        ["Objeto", "El Estado garantiza conectividad en las instituciones educativas públicas rurales."],
+        ["Energía", "Donde no exista energía estable se evaluarán paneles solares junto con la conexión."],
+        ["Soporte", "Cada institución contará con un canal de soporte técnico y capacitación docente."],
+        ["Reporte", "Se publicará un reporte semestral del avance por región."]
+      ],
+      favor: [
+        ["Reduce la brecha digital entre estudiantes.", "Informe educativo"],
+        ["Facilita la capacitación continua de docentes.", "Red de maestros rurales"],
+        ["La conexión puede servir también a la comunidad.", "Organizaciones comunales"]
+      ],
+      riesgo: [
+        ["Algunas zonas carecen de energía eléctrica estable.", "Docentes rurales"],
+        ["Sin presupuesto para soporte, los equipos pueden quedar sin uso.", "Revisión técnica"],
+        ["No se define una velocidad mínima de conexión.", "Especialistas en telecomunicaciones"]
+      ],
+      base: { "Cusco": [944, 64, 22], "Urubamba": [186, 12, 6], "Yanahuara": [19, 2, 1] }
+    }),
+    iniciativa({
+      id: "PL-05102", titulo: "Salud mental en el primer nivel de atención", tema: "Salud",
+      foto: "hemiciclo", alt: "Hemiciclo de sesiones del Congreso del Perú", autoridad: "a5", inicio: -15, cierra: 9,
+      ficha: [
+        "Asegurar atención psicológica en los centros de salud de primer nivel, con citas oportunas, derivación clara y acompañamiento a escuelas.",
+        "A pacientes y familias, estudiantes, personal de salud y centros comunitarios.",
+        "Implementación por etapas durante tres años, empezando por las zonas con mayor demanda."
+      ],
+      cifras: [["3 años", "implementación"], ["15 días", "plazo máximo de cita"], ["Anual", "evaluación"]],
+      articulos: [
+        ["Objeto", "La ley fortalece la atención de salud mental en el primer nivel."],
+        ["Citas", "La primera atención se programará en un plazo máximo de 15 días."],
+        ["Escuelas", "Los centros coordinarán actividades de prevención con las instituciones educativas."],
+        ["Evaluación", "El sector Salud publicará cada año los tiempos de espera por región."]
+      ],
+      favor: [
+        ["Acerca la atención al lugar donde viven las personas.", "Colegio profesional"],
+        ["Permite detectar problemas antes de que se agraven.", "Especialistas en prevención"],
+        ["Los plazos medibles facilitan el seguimiento.", "Defensa del paciente"]
+      ],
+      riesgo: [
+        ["No hay suficientes profesionales en varias regiones.", "Gremio de salud"],
+        ["El plazo de 15 días puede ser difícil sin más presupuesto.", "Revisión presupuestal"],
+        ["Falta definir la protección de las historias clínicas.", "Colectivo de pacientes"]
+      ],
+      base: { "Santiago de Surco": [356, 41, 12], "Cusco": [224, 25, 9], "San Miguel": [198, 17, 6] }
+    }),
+    iniciativa({
+      id: "ORD-0160", titulo: "Mercados de abastos ordenados y accesibles", tema: "Salud",
+      foto: "mercado", alt: "Puestos de un mercado de abastos en Lima", distrito: "Santiago de Surco", autoridad: "a1", inicio: -7, cierra: 15,
+      ficha: [
+        "Ordenar pasillos, mejorar el manejo de residuos y habilitar rampas y señalización en los mercados de abastos del distrito.",
+        "A comerciantes, compradores, personas con movilidad reducida y vecinos de las zonas de descarga.",
+        "Programa de 12 meses con cofinanciamiento municipal y facilidades para los comerciantes."
+      ],
+      cifras: [["6", "mercados"], ["12 meses", "de programa"], ["50 %", "cofinanciado"]],
+      articulos: [
+        ["Objeto", "Aprobar el programa de ordenamiento y accesibilidad de mercados de abastos."],
+        ["Residuos", "Cada mercado contará con puntos de segregación y un horario de recojo."],
+        ["Accesos", "Se habilitarán rampas y pasillos con un ancho libre mínimo."],
+        ["Comerciantes", "Las obras se programarán sin suspender la actividad comercial."]
+      ],
+      favor: [
+        ["Mejora la higiene de los alimentos y del entorno.", "Inspección sanitaria"],
+        ["Los accesos permiten comprar con autonomía.", "Asociación de adultos mayores"],
+        ["Un mercado ordenado atrae más compradores.", "Junta de comerciantes"]
+      ],
+      riesgo: [
+        ["Los puestos pequeños temen asumir costos altos.", "Comerciantes minoristas"],
+        ["Las obras pueden reducir las ventas durante meses.", "Vendedores del sector"],
+        ["No se indica quién fiscaliza el horario de residuos.", "Vecinos de la zona"]
+      ],
+      base: { "Santiago de Surco": [402, 122, 48], "Miraflores": [21, 5, 2] }
+    }),
+    iniciativa({
+      id: "ORD-0175", titulo: "Serenazgo con tiempos de respuesta publicados", tema: "Seguridad Ciudadana",
+      foto: "serenazgo", alt: "Vehículo de serenazgo en una plaza de Lima", distrito: "San Miguel", autoridad: "a4", inicio: -4, cierra: 20,
+      ficha: [
+        "Publicar cada mes los tiempos de respuesta del serenazgo por zona y fijar una meta de atención para las llamadas de emergencia.",
+        "A residentes, comercios, personal de serenazgo y juntas vecinales.",
+        "Se implementa con el sistema de registro actual y capacitación del personal."
+      ],
+      cifras: [["10 min", "meta de respuesta"], ["Mensual", "publicación"], ["8", "zonas"]],
+      articulos: [
+        ["Objeto", "Establecer la publicación mensual de los tiempos de respuesta del serenazgo."],
+        ["Meta", "La meta de atención de una emergencia es de 10 minutos."],
+        ["Datos", "Los reportes se publican sin información que identifique a personas."]
+      ],
+      favor: [
+        ["Permite saber qué zonas necesitan refuerzo.", "Junta vecinal"],
+        ["La publicación mensual incentiva a mejorar.", "Observatorio ciudadano"]
+      ],
+      riesgo: [
+        ["Una meta única no considera las distancias de cada zona.", "Personal de serenazgo"],
+        ["Los datos pueden registrarse de forma incompleta.", "Revisión técnica"]
+      ],
+      base: { "San Miguel": [489, 76, 31], "Santiago de Surco": [24, 3, 2] }
+    }),
+    iniciativa({
+      id: "ORD-0188", titulo: "Miradores y áreas verdes de Yanahuara", tema: "Ambiente",
+      foto: "yanahuara", alt: "Mirador de Yanahuara en Arequipa", distrito: "Yanahuara", autoridad: "a7", inicio: -12, cierra: 6,
+      ficha: [
+        "Recuperar áreas verdes alrededor de los miradores con riego tecnificado, especies de bajo consumo de agua y senderos accesibles.",
+        "A vecinos, visitantes, artesanos y comercios del entorno.",
+        "Obra en tres etapas con presupuesto distrital y participación de voluntarios."
+      ],
+      cifras: [["3", "etapas"], ["40 %", "menos agua"], ["2 km", "de senderos"]],
+      articulos: [
+        ["Objeto", "Declarar de interés la recuperación ambiental del entorno de los miradores."],
+        ["Riego", "Se instalará riego tecnificado y se priorizarán especies nativas."],
+        ["Accesos", "Los senderos tendrán pendientes accesibles y señalización."]
+      ],
+      favor: [
+        ["Disminuye el consumo de agua en una zona seca.", "Informe ambiental"],
+        ["Mejora la experiencia de visitantes y vecinos.", "Asociación de artesanos"]
+      ],
+      riesgo: [
+        ["Las obras pueden afectar la temporada turística.", "Comerciantes"],
+        ["Requiere un plan de mantenimiento a largo plazo.", "Revisión técnica"]
+      ],
+      base: { "Yanahuara": [263, 28, 17], "Cayma": [41, 8, 4] }
+    }),
+    iniciativa({
+      id: "ORD-0201", titulo: "Ciclovía protegida en la avenida principal", tema: "Transporte",
+      foto: "ciclovia", alt: "Ciclovía separada en una avenida de Lima", distrito: "San Miguel", autoridad: "a1", inicio: -40, cierra: -3,
+      etapas: { revision: CA.fecha(-3) },
+      ficha: [
+        "Separar con elementos físicos una ciclovía en la avenida principal y mejorar los cruces con semáforos y pintura de alta visibilidad.",
+        "A ciclistas, peatones, conductores y negocios de la avenida.",
+        "Obra por tramos con fondos distritales, sin cerrar por completo la vía."
+      ],
+      cifras: [["3,4 km", "de recorrido"], ["4 tramos", "de obra"], ["11", "cruces mejorados"]],
+      articulos: [
+        ["Objeto", "Se aprueba el diseño de una ciclovía protegida en la avenida principal."],
+        ["Obra", "La obra se ejecuta por tramos sin cerrar totalmente la vía."],
+        ["Cruces", "Los cruces tendrán señalización y fases semafóricas para ciclistas."]
+      ],
+      favor: [
+        ["Aumenta la seguridad de quienes van en bicicleta.", "Estudio vial"],
+        ["Ofrece una alternativa de transporte de bajo costo.", "Colectivo ciclista"]
+      ],
+      riesgo: [
+        ["Reduce espacios de estacionamiento.", "Comerciantes"],
+        ["Puede aumentar la congestión en horas punta.", "Conductores del sector"]
+      ],
+      base: { "San Miguel": [551, 117, 122], "Miraflores": [33, 6, 5] }
+    }),
+    iniciativa({
+      id: "PL-02876", titulo: "Menos plásticos de un solo uso en entidades públicas", tema: "Ambiente",
+      foto: "parque-kennedy", alt: "Áreas verdes del parque Kennedy en Miraflores", autoridad: "a2", inicio: -90, cierra: -45,
+      etapas: { revision: CA.fecha(-45), respuesta: CA.fecha(-20) },
+      respuesta: {
+        resumen: "Se acoge la propuesta con una excepción para establecimientos de salud.",
+        acogidos: "Excepción para emergencias sanitarias y plazo de adecuación de un año.",
+        noAcogidos: "No se amplía al sector privado porque requiere una norma distinta.",
+        documento: "", autoridad: "Despacho de demostración · Diputado · Comisión de Transporte", fecha: CA.fecha(-20)
+      },
+      ficha: [
+        "Dejar de comprar vasos, cubiertos y envases de plástico de un solo uso en las entidades públicas y reemplazarlos por alternativas reutilizables.",
+        "A entidades públicas, su personal y las empresas proveedoras del Estado.",
+        "Costo neutro estimado a mediano plazo, con un año de adecuación."
+      ],
+      cifras: [["1 año", "de adecuación"], ["Estatal", "alcance"], ["Respondida", "estado"]],
+      articulos: [
+        ["Prohibición", "Las entidades públicas no adquirirán plásticos de un solo uso."],
+        ["Excepciones", "Se exceptúan los casos de salud y emergencia."]
+      ],
+      favor: [
+        ["Disminuye los residuos en las entidades.", "Informe ambiental"],
+        ["El Estado puede impulsar a proveedores sostenibles.", "Red de reciclaje"]
+      ],
+      riesgo: [
+        ["Necesita alternativas disponibles en provincias.", "Proveedores"],
+        ["El lavado de reutilizables eleva el consumo de agua.", "Revisión técnica"]
+      ],
+      base: { "Santiago de Surco": [640, 86, 43], "Cayma": [109, 12, 8] }
+    }),
+    iniciativa({
+      id: "ORD-0055", titulo: "Presupuesto participativo con seguimiento público", tema: "Presupuesto",
+      foto: "cusco", alt: "Catedral en la Plaza de Armas del Cusco", distrito: "Wanchaq", autoridad: "a6", inicio: -8, cierra: 9,
+      pdf: "./assets/docs/expediente-no-disponible.pdf",
+      ficha: [
+        "Publicar cada mes el avance físico y financiero de las obras elegidas en el presupuesto participativo.",
+        "A vecinos que priorizan obras, comités de vigilancia y gerencias municipales.",
+        "Se implementa con personal existente."
+      ],
+      cifras: [["Mensual", "publicación"], ["2", "audiencias al año"], ["S/ 0", "costo adicional"]],
+      articulos: [
+        ["Seguimiento", "La municipalidad publicará el avance físico y financiero de cada obra."],
+        ["Rendición", "Habrá una audiencia de rendición cada semestre."]
+      ],
+      favor: [
+        ["Permite controlar el uso del presupuesto.", "Comité de vigilancia"],
+        ["Genera confianza en el proceso participativo.", "Organizaciones sociales"]
+      ],
+      riesgo: [
+        ["Aumenta la carga administrativa.", "Gerencia municipal"],
+        ["Los reportes técnicos pueden ser difíciles de entender.", "Vecinos del distrito"]
+      ],
+      base: { "Wanchaq": [188, 14, 9] }
+    })
+  ];
+};
+
+CA.crearComentarios = function () {
+  var n = 0;
+  function c(iniciativa, articulo, postura, alias, dias, utiles, texto) {
+    var votos = [];
+    for (var k = 0; k < utiles; k++) { votos.push("demo-" + k); }
+    n++;
+    return { id: "c" + n, iniciativaId: iniciativa, articulo: articulo, postura: postura, alias: alias, autor: "demo-autor-" + n, fecha: CA.fecha(-dias), utiles: votos, texto: texto };
+  }
+  return [
+    c("ORD-0142", 3, "Observo", "Vecina 4821", 4, 34, "De acuerdo con las cámaras, pero el plazo de conservación debería publicarse en cada parque junto con el nombre del área responsable."),
+    c("ORD-0142", 1, "Respaldo", "Vecino 1093", 3, 27, "El parque frente a mi cuadra lleva mucho tiempo sin focos y los fines de semana nadie quiere cruzarlo. Esta mejora hace falta."),
+    c("ORD-0142", 4, "Rechazo", "Vecino 7755", 2, 8, "Prefiero que ese presupuesto se destine primero a más serenos caminando por la zona y después a cámaras."),
+    c("ORD-0142", 2, "Observo", "Vecina 3307", 2, 19, "La priorización debería considerar también los reportes de las juntas vecinales, porque muchos hechos no se denuncian."),
+    c("ORD-0142", 5, "Respaldo", "Vecino 6210", 1, 11, "Publicar el estado de las luminarias cada trimestre permitiría exigir que se reparen a tiempo."),
+    c("PL-04521", 3, "Respaldo", "Vecina 9034", 6, 41, "Los anuncios sonoros en paraderos ayudarían muchísimo a mi padre, que tiene baja visión."),
+    c("PL-04521", 2, "Observo", "Vecino 2276", 5, 22, "Cinco años es razonable, pero deberían exigirse metas desde el primer año para no dejar todo al final."),
+    c("PL-04521", 4, "Observo", "Vecina 5591", 3, 15, "El reporte anual debería mostrar los resultados por empresa y por ruta."),
+    c("ORD-0087", 2, "Respaldo", "Vecino 8820", 2, 17, "En verano el malecón no tiene casi sombra; los puntos de agua serían muy usados."),
+    c("ORD-0087", 3, "Observo", "Vecina 1145", 1, 9, "Propongo que el resultado del control de los filtros tenga un código QR en cada bebedero."),
+    c("PL-03310", 2, "Respaldo", "Vecina 6643", 1, 12, "Sin paneles solares muchas escuelas no podrán usar la conexión, así que este artículo es clave."),
+    c("PL-05102", 2, "Observo", "Vecino 4008", 4, 25, "El plazo de quince días debería ser menor para adolescentes derivados desde el colegio."),
+    c("ORD-0160", 4, "Observo", "Vecina 7719", 3, 13, "Las obras deberían hacerse por pasillos para que ningún comerciante deje de vender."),
+    c("ORD-0175", 2, "Respaldo", "Vecino 3152", 1, 6, "Tener una meta pública ayuda a saber si el servicio está mejorando."),
+    c("ORD-0201", 2, "Observo", "Vecina 5120", 8, 14, "La obra por tramos debe coordinarse con los comerciantes para no bloquear sus ingresos."),
+    c("ORD-0188", 2, "Respaldo", "Vecina 2064", 5, 10, "Las especies nativas necesitan menos riego y conservan el carácter del mirador.")
+  ];
+};
+
+CA.crearPropuestas = function () {
+  function p(o) {
+    var evidencias = o.foto ? [{ url: CA.foto(o.foto), alt: o.alt }] : [];
+    delete o.foto; delete o.alt;
+    return $.extend({ evidencias: evidencias, pdf: "", comentarios: [], apoyadaPor: [], estado: "Reuniendo apoyos", agenda: "" }, o);
+  }
+  return [
+    p({ id: "PV-001", titulo: "Semáforo peatonal frente a los colegios", categoria: "Transporte", distrito: "San Isidro", apoyos: 375, meta: 500, creada: CA.fecha(-12), cierre: CA.fecha(18), autor: "Comité de familias", problema: "Cientos de escolares cruzan cada mañana una avenida de alto tránsito sin ningún control.", solucion: "Instalar un semáforo peatonal con botón de llamada y pintar el cruce con alta visibilidad." }),
+    p({ id: "PV-002", titulo: "Recuperar el área verde del pasaje central", categoria: "Ambiente", distrito: "Yanahuara", apoyos: 499, meta: 500, creada: CA.fecha(-25), cierre: CA.fecha(5), autor: "Junta del pasaje", foto: "yanahuara", alt: "Zona verde cercana al mirador de Yanahuara", problema: "El área verde se usa como depósito de desmonte y ya no puede disfrutarse.", solucion: "Retirar el desmonte y sembrar árboles con riego tecnificado." }),
+    p({ id: "PV-003", titulo: "Alumbrado en la ruta hacia el paradero", categoria: "Seguridad Ciudadana", distrito: "Santiago de Surco", apoyos: 1640, meta: 2000, creada: CA.fecha(-6), cierre: CA.fecha(24), autor: "Comité vecinal", foto: "parque-surco", alt: "Camino junto a un parque de Santiago de Surco", problema: "El recorrido entre el parque y el paradero está a oscuras desde las 6 p. m.", solucion: "Instalar postes LED en tres cuadras y podar los árboles que tapan la luz." }),
+    p({ id: "PV-004", titulo: "Campaña de vacunación en parques", categoria: "Salud", distrito: "Miraflores", apoyos: 500, meta: 500, creada: CA.fecha(-30), cierre: CA.fecha(-1), autor: "Adultos mayores del distrito", estado: "Meta alcanzada – Pendiente de respuesta", foto: "parque-kennedy", alt: "Parque Kennedy de Miraflores", problema: "Muchos adultos mayores no logran llegar al centro de salud.", solucion: "Programar módulos de vacunación los fines de semana en parques céntricos." }),
+    p({ id: "PV-005", titulo: "Estacionamientos para bicicletas en estaciones", categoria: "Transporte", distrito: "Miraflores", apoyos: 312, meta: 500, creada: CA.fecha(-9), cierre: CA.fecha(21), autor: "Colectivo ciclista", foto: "ciclovia", alt: "Ciclovía en una avenida de Lima", problema: "Quienes van en bicicleta no tienen dónde dejarla de forma segura.", solucion: "Colocar estacionamientos vigilados junto a las estaciones de transporte." }),
+    p({ id: "PV-006", titulo: "Puntos de reciclaje en el mercado", categoria: "Ambiente", distrito: "Santiago de Surco", apoyos: 884, meta: 2000, creada: CA.fecha(-3), cierre: CA.fecha(27), autor: "Comerciantes del sector", foto: "mercado", alt: "Puestos de venta en un mercado de abastos", problema: "Los residuos orgánicos se mezclan con cartón y plástico.", solucion: "Habilitar contenedores diferenciados y un horario de recojo selectivo." }),
+    p({ id: "PV-007", titulo: "Horario extendido en la biblioteca municipal", categoria: "Educación", distrito: "Wanchaq", apoyos: 500, meta: 500, creada: CA.fecha(-28), cierre: CA.fecha(2), autor: "Estudiantes del distrito", estado: "Meta alcanzada – Pendiente de respuesta", problema: "La biblioteca cierra antes de que salgan quienes estudian y trabajan.", solucion: "Ampliar la atención hasta las 10 p. m. de lunes a viernes." }),
+    p({ id: "PV-008", titulo: "Veredas continuas y rampas en el centro", categoria: "Presupuesto", distrito: "Cusco", apoyos: 421, meta: 1000, creada: CA.fecha(-14), cierre: CA.fecha(16), autor: "Vecinos del centro", foto: "cusco", alt: "Plaza de Armas del Cusco", problema: "Las veredas rotas dificultan caminar y usar silla de ruedas.", solucion: "Priorizar en el presupuesto participativo la reparación de veredas y rampas." })
+  ];
+};
+
+CA.faq = [
+  { p: "¿Mi postura es un voto?", r: "No. Es una opinión ciudadana no vinculante que ayuda a la autoridad a decidir con evidencia." },
+  { p: "¿Quién puede ver qué opiné?", r: "Nadie ve tu postura individual. Se guarda con un seudónimo separado de tu DNI y solo se publican totales." },
+  { p: "¿Quién redacta los pros y contras?", r: "Un equipo editorial cívico independiente. La autoridad que propone la norma no puede editarlos." },
+  { p: "¿Qué pasa cuando una propuesta alcanza la meta?", r: "Pasa a la bandeja de la autoridad con el estado «Meta alcanzada – Pendiente de respuesta»." }
+];
+
+CA.quiz = [
+  { p: "¿Cuáles son las tres posturas disponibles?", o: ["A favor, en contra y abstención", "Respaldo, Observo y Rechazo", "Me gusta y no me gusta"], c: 1 },
+  { p: "¿Desde cuántos participantes se detalla un distrito?", o: ["Desde 5", "Desde 30", "Desde 500"], c: 1 },
+  { p: "¿Qué ley protege tu opinión política como dato sensible?", o: ["Ley N.° 29733", "Ninguna", "Una ordenanza distrital"], c: 0 }
+];

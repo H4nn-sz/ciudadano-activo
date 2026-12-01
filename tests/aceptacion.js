@@ -169,7 +169,8 @@ window.CA_PRUEBAS = (function () {
   caso("HU-011", "Chips de tema y retiro con un clic", async function () {
     await ir("#/iniciativas");
     $("#chips-tema [data-tema='Seguridad Ciudadana']").trigger("click");
-    exigir(visibles().join() === "ORD-0142", "no filtró por tema");
+    var v = visibles();
+    exigir(v.indexOf("ORD-0142") !== -1 && v.every(function (id) { return CA.bd.iniciativa(id).tema === "Seguridad Ciudadana"; }), "no filtró por tema: " + v);
     $("#filtros-activos [data-quitar='tema']").trigger("click");
     exigir(visibles().length >= 7, "no restableció el catálogo");
   });
