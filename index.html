@@ -438,11 +438,26 @@
             <div class="campo"><label for="reg-dni">DNI (8 dígitos)</label><input type="text" id="reg-dni" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="error" id="reg-dni-error"></p></div>
             <div class="campo"><label for="reg-digito">Dígito verificador</label><input type="text" id="reg-digito" inputmode="numeric" maxlength="1" autocomplete="off" required><p class="error" id="reg-digito-error"></p></div>
           </div>
-          <div class="campo"><label for="reg-emision">Fecha de emisión del DNI</label><input type="date" id="reg-emision" required><p class="error" id="reg-emision-error"></p></div>
+          <div class="campos-dos">
+            <div class="campo"><label for="reg-emision">Fecha de emisión del DNI</label><input type="date" id="reg-emision" required><p class="error" id="reg-emision-error"></p></div>
+            <div class="campo"><label for="reg-nacimiento">Fecha de nacimiento</label><input type="date" id="reg-nacimiento" required><p class="error" id="reg-nacimiento-error"></p></div>
+          </div>
           <div class="campo"><label for="reg-correo">Correo electrónico personal</label><input type="email" id="reg-correo" autocomplete="off" required><p class="error" id="reg-correo-error"></p></div>
           <div class="campo"><label for="reg-clave">Contraseña</label><input type="password" id="reg-clave" autocomplete="new-password" aria-describedby="reg-clave-ayuda reg-clave-error" required><p class="ayuda" id="reg-clave-ayuda">Mínimo 8 caracteres, con una mayúscula y un número.</p><p class="error" id="reg-clave-error"></p></div>
           <p class="mensaje-formulario" id="reg-mensaje" role="alert"></p>
           <button type="submit" class="btn btn--principal btn--bloque">Crear cuenta</button>
+        </form>
+        <form id="form-reg-identidad" novalidate hidden>
+          <p class="ayuda"><strong>Verifica que el DNI es tuyo.</strong> La foto solo se revisa en tu navegador: no se guarda ni se envía.</p>
+          <div class="campo"><label for="reg-foto">Foto del frente de tu DNI (JPG o PNG, máx. 5 MB)</label><input type="file" id="reg-foto" accept="image/jpeg,image/png"><p class="error" id="reg-foto-error"></p></div>
+          <div class="verificacion">
+            <div><strong>Verificación facial</strong><p class="ayuda" id="reg-facial-estado" role="status">Pendiente: sube primero la foto de tu DNI.</p></div>
+            <button type="button" class="btn btn--secundario" id="btn-reg-facial" disabled>Iniciar</button>
+          </div>
+          <label class="opcion"><input type="checkbox" id="reg-declaro"> Declaro que el DNI es mío y que los datos son verdaderos.</label>
+          <p class="ayuda">En este proyecto la verificación facial se simula.</p>
+          <p class="mensaje-formulario" id="reg-identidad-mensaje" role="alert"></p>
+          <button type="submit" class="btn btn--principal btn--bloque">Continuar</button>
         </form>
         <form id="form-otp" novalidate hidden>
           <p class="correo-simulado" id="otp-correo" role="status"></p>

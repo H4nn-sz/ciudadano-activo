@@ -14,7 +14,7 @@ CA.asistente = (function () {
   /* Base de conocimiento: claves ya sin tildes ni mayúsculas */
   var BASE = [
     { claves: ["registr", "crear cuenta", "crear mi cuenta", "nueva cuenta", "darme de alta", "inscrib"],
-      r: "Pulsa «Iniciar sesión» y elige «Registrarme». Te pediremos tu DNI de 8 dígitos, el dígito verificador, la fecha de emisión, un correo personal y una contraseña (mínimo 8 caracteres, con una mayúscula y un número). Luego escribe el código de activación que llega a tu correo. Hay una sola cuenta por DNI.",
+      r: "Pulsa «Iniciar sesión» y elige «Registrarme». Te pediremos tu DNI de 8 dígitos, el dígito verificador, la fecha de emisión, tu fecha de nacimiento (solo mayores de 18), un correo personal y una contraseña (mínimo 8 caracteres, con una mayúscula y un número). Después verificas tu identidad con una foto del frente del DNI (no se guarda) y una verificación facial simulada, y escribes el código de activación. Tras 5 intentos fallidos el registro se bloquea 15 minutos. Hay una sola cuenta por DNI.",
       ir: [["Ir a registrarme", "registro"]] },
     { claves: ["iniciar sesion", "acceder", "entrar", "ingresar", "login", "no puedo entrar"],
       r: "Pulsa «Iniciar sesión», elige «Acceder» y luego «Ciudadano» (o «Parlamentario o autoridad»). Tras 5 intentos fallidos el acceso se bloquea 15 minutos por seguridad.",

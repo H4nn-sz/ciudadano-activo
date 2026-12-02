@@ -8,6 +8,8 @@ CA.config = $.extend({
   minutosInactividad: 20,      // HU-008
   minutosBloqueo: 15,          // HU-002
   intentosMaximos: 5,
+  edadMinima: 18,
+  intentosCodigo: 3,
   minimoAnonimato: 30,         // HU-032
   maximoMB: 5,                 // HU-003 y HU-037
   diasEntrePropuestas: 7,      // una propuesta vecinal por semana
@@ -56,10 +58,10 @@ CA.poblacion = {
 
 /* Padrón simulado del servicio oficial de identidad (HU-001) */
 CA.padron = {
-  "11111111": { digito: "1", emision: "2020-03-15", nombre: "Persona de Prueba Uno" },
-  "22222222": { digito: "2", emision: "2021-05-10", nombre: "Persona de Prueba Dos" },
-  "33333333": { digito: "3", emision: "2019-08-22", nombre: "Persona de Prueba Tres" },
-  "44444444": { digito: "4", emision: "2022-11-03", nombre: "Persona de Prueba Cuatro" }
+  "11111111": { digito: "1", emision: "2020-03-15", nacimiento: "1995-04-12", nombre: "Persona de Prueba Uno" },
+  "22222222": { digito: "2", emision: "2021-05-10", nacimiento: "1998-07-25", nombre: "Persona de Prueba Dos" },
+  "33333333": { digito: "3", emision: "2019-08-22", nacimiento: "1990-11-03", nombre: "Persona de Prueba Tres" },
+  "44444444": { digito: "4", emision: "2022-11-03", nacimiento: "2012-05-20", nombre: "Persona de Prueba Cuatro" }
 };
 
 /* Despachos ficticios que publican las consultas */

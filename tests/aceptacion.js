@@ -68,8 +68,16 @@ window.CA_PRUEBAS = (function () {
   caso("HU-001", "Registro válido con OTP y bloqueo de DNI duplicado", async function () {
     salir(); await espera();
     CA.sesion.abrir("registro");
-    var datos = { "reg-dni": "22222222", "reg-digito": "2", "reg-emision": "2021-05-10", "reg-correo": "nueva@example.com", "reg-clave": "Clave1234" };
-    llenar(datos); await enviar("#form-registro");
+    var datos = { "reg-dni": "22222222", "reg-digito": "2", "reg-emision": "2021-05-10", "reg-nacimiento": "1998-07-25", "reg-correo": "nueva@example.com", "reg-clave": "Clave1234" };
+    llenar(datos); await enviar("#form-registro"); await espera(300);
+    exigir(!$("#form-reg-identidad").prop("hidden") && $("#form-otp").prop("hidden"), "no pidió verificar la identidad");
+    await enviar("#form-reg-identidad");
+    exigir(/foto del frente/.test(texto("#reg-foto-error")), "continuó sin foto del DNI");
+    archivo("#reg-foto", "dni.png", 2048, "image/png"); await enviar("#form-reg-identidad");
+    exigir(/verificación facial/.test(texto("#reg-identidad-mensaje")), "continuó sin verificación facial");
+    $("#btn-reg-facial").trigger("click"); await espera(800); await enviar("#form-reg-identidad");
+    exigir(/declaración/.test(texto("#reg-identidad-mensaje")), "continuó sin la declaración");
+    $("#reg-declaro").prop("checked", true); await enviar("#form-reg-identidad");
     exigir(!$("#form-otp").prop("hidden"), "no pidió el código OTP");
     llenar({ "otp-codigo": texto("#otp-valor") }); await enviar("#form-otp");
     exigir(CA.sesion.usuario(), "no activó la cuenta");
@@ -78,7 +86,14 @@ window.CA_PRUEBAS = (function () {
     llenar($.extend({}, datos, { "reg-correo": "otra@example.com" })); await enviar("#form-registro");
     exigir(/ya tiene una cuenta/.test(texto("#reg-mensaje")) && CA.bd.datos.usuarios.length === total, "permitió duplicar el DNI");
     llenar($.extend({}, datos, { "reg-dni": "33333333", "reg-digito": "9" })); await enviar("#form-registro");
-    exigir(/no coinciden/.test(texto("#reg-mensaje")), "aceptó datos que no coinciden");
+    exigir(/no coinciden/.test(texto("#reg-mensaje")) && /Intentos restantes/.test(texto("#reg-mensaje")), "aceptó datos que no coinciden");
+    llenar({ "reg-dni": "44444444", "reg-digito": "4", "reg-emision": "2022-11-03", "reg-nacimiento": "2012-05-20", "reg-correo": "menor@example.com" }); await enviar("#form-registro");
+    exigir(/al menos 18 años/.test(texto("#reg-mensaje")), "registró a un menor de edad");
+    llenar({ "reg-dni": "33333333", "reg-digito": "9" });
+    for (var k = 0; k < 5; k++) { await enviar("#form-registro"); }
+    llenar({ "reg-digito": "3", "reg-emision": "2019-08-22", "reg-nacimiento": "1990-11-03" }); await enviar("#form-registro");
+    exigir(/bloquead/i.test(texto("#reg-mensaje")) && $("#form-reg-identidad").prop("hidden"), "no bloqueó el registro tras 5 intentos");
+    window.localStorage.removeItem("ciudadanoActivo.limites");
   });
 
   caso("HU-002", "Inicio de sesión y bloqueo tras 5 intentos", async function () {

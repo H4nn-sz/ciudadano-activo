@@ -85,6 +85,7 @@ CA.sesion = (function () {
     Object.keys(VISTAS).forEach(function (k) { $("#acceso-" + k).prop("hidden", k !== vista); });
     $("#titulo-acceso").text(VISTAS[vista]);
     if (vista === "autoridad") { reiniciarAutoridad(); }
+    if (vista === "registro") { reiniciarRegistro(); }
   }
 
   /* ---------- Límite de intentos por navegador (cuentas inexistentes y autoridades) ---------- */
@@ -125,26 +126,97 @@ CA.sesion = (function () {
   }
 
   /* ---------- HU-001: registro ---------- */
+  var facialRegistro = false;
+
+  function reiniciarRegistro() {
+    pendiente = null;
+    facialRegistro = false;
+    $("#form-registro").prop("hidden", false);
+    $("#form-reg-identidad, #form-otp").prop("hidden", true);
+    $("#form-reg-identidad").each(function () { this.reset(); });
+    $("#btn-reg-facial").prop("disabled", true).text("Iniciar");
+    $("#reg-facial-estado").text("Pendiente: sube primero la foto de tu DNI.");
+    $("#reg-mensaje, #reg-identidad-mensaje").text("");
+  }
+
+  function edad(fecha) {
+    var n = new Date(fecha + "T00:00:00"), h = new Date();
+    var a = h.getFullYear() - n.getFullYear();
+    if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) { a--; }
+    return a;
+  }
+
+  function errorFoto(archivo) {
+    if (!archivo) { return "Sube una foto del frente de tu DNI."; }
+    if (["image/jpeg", "image/png"].indexOf(archivo.type) === -1) { return "La foto debe ser JPG o PNG."; }
+    if (!archivo.size) { return "El archivo está vacío."; }
+    if (archivo.size > CA.config.maximoMB * 1048576) { return "El archivo supera el límite máximo de " + CA.config.maximoMB + " MB."; }
+    return "";
+  }
+
+  function cambiarFoto() {
+    var problema = errorFoto(this.files && this.files[0]);
+    U.marcarError("reg-foto", problema);
+    facialRegistro = false;
+    $("#btn-reg-facial").prop("disabled", !!problema).text("Iniciar");
+    $("#reg-facial-estado").text(problema ? "Pendiente: sube primero la foto de tu DNI." : "Pendiente: prueba de vida y comparación con la foto.");
+  }
+
+  function facialDeRegistro() {
+    if (!pendiente || facialRegistro) { return; }
+    $("#btn-reg-facial").prop("disabled", true);
+    $("#reg-facial-estado").text("Analizando rostro y prueba de vida…");
+    window.setTimeout(function () {
+      if (!pendiente) { return; }
+      facialRegistro = true;
+      $("#reg-facial-estado").text("Rostro verificado (simulación): coincide con la foto del DNI.");
+      $("#btn-reg-facial").text("Verificado");
+    }, DEMORA_VERIFICACION);
+  }
+
+  function confirmarRegistro(e) {
+    e.preventDefault();
+    if (!pendiente) { return; }
+    $("#reg-identidad-mensaje").text("");
+    if (!U.marcarError("reg-foto", errorFoto($("#reg-foto")[0].files[0]))) { return; }
+    if (!facialRegistro) { $("#reg-identidad-mensaje").text("Completa la verificación facial para continuar."); return; }
+    if (!$("#reg-declaro").prop("checked")) { $("#reg-identidad-mensaje").text("Marca la declaración de que el DNI es tuyo."); return; }
+    $("#reg-foto").val("");                        // la foto no se conserva
+    pendiente.codigo = U.codigo();
+    pendiente.intentos = 0;
+    $("#form-reg-identidad").prop("hidden", true);
+    $("#form-otp").prop("hidden", false);
+    $("#otp-correo").html("<strong>Identidad verificada.</strong> Correo simulado enviado a " + U.esc(pendiente.cuenta.correo) +
+      ": tu código de activación es <strong id='otp-valor'>" + pendiente.codigo + "</strong>.");
+    $("#otp-codigo").val("").trigger("focus");
+  }
   function registrar(e) {
     e.preventDefault();
     var $f = $(this);
     U.limpiarErrores($f);
     var d = {
-      dni: $.trim($("#reg-dni").val()), digito: $.trim($("#reg-digito").val()), emision: $("#reg-emision").val(),
+      dni: $.trim($("#reg-dni").val()), digito: $.trim($("#reg-digito").val()), emision: $("#reg-emision").val(), nacimiento: $("#reg-nacimiento").val(),
       correo: $.trim($("#reg-correo").val()).toLowerCase(), clave: $("#reg-clave").val()
     };
     var ok = [
       U.marcarError("reg-dni", V.dni(d.dni)),
       U.marcarError("reg-digito", V.digito(d.digito)),
       U.marcarError("reg-emision", d.emision ? "" : "Selecciona la fecha de emisión de tu DNI."),
+      U.marcarError("reg-nacimiento", d.nacimiento ? "" : "Selecciona tu fecha de nacimiento."),
       U.marcarError("reg-correo", V.correo(d.correo)),
       U.marcarError("reg-clave", V.clave(d.clave))
     ].every(Boolean);
     if (!ok) { $f.find("[aria-invalid='true']").first().trigger("focus"); return; }
 
+    var min = minutosBloqueo("registro");
+    if (min) { $("#reg-mensaje").text("Registro bloqueado por seguridad. Inténtalo en " + min + " min."); return; }
     var oficial = CA.padron[d.dni];
-    if (!oficial || oficial.digito !== d.digito || oficial.emision !== d.emision) {
-      $("#reg-mensaje").text("No pudimos verificar tu identidad: el DNI, el dígito verificador o la fecha de emisión no coinciden con el registro oficial. No se creó ninguna cuenta.");
+    if (!oficial || oficial.digito !== d.digito || oficial.emision !== d.emision || oficial.nacimiento !== d.nacimiento) {
+      $("#reg-mensaje").text(textoFallo(registrarFallo("registro"), "No pudimos verificar tu identidad: los datos del DNI no coinciden con el registro. No se creó ninguna cuenta."));
+      return;
+    }
+    if (edad(oficial.nacimiento) < CA.config.edadMinima) {
+      $("#reg-mensaje").text("Debes tener al menos " + CA.config.edadMinima + " años para crear una cuenta.");
       return;
     }
     Promise.all([U.resumir(d.dni), U.resumir(d.clave)]).then(function (r) {
@@ -158,7 +230,6 @@ CA.sesion = (function () {
         return;
       }
       pendiente = {
-        codigo: U.codigo(),
         cuenta: {
           id: U.identificador("u"), dni: r[0], clave: r[1], correo: d.correo, nombre: oficial.nombre,
           alias: CA.nombreAleatorio(), seudonimo: U.identificador("sd"),
@@ -166,11 +237,10 @@ CA.sesion = (function () {
           bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
         }
       };
+      limpiarFallos("registro");
       $("#form-registro").prop("hidden", true);
-      $("#form-otp").prop("hidden", false);
-      $("#otp-correo").html("<strong>Registro iniciado.</strong> Correo simulado enviado a " + U.esc(d.correo) +
-        ": tu código de activación es <strong id='otp-valor'>" + pendiente.codigo + "</strong>.");
-      $("#otp-codigo").val("").trigger("focus");
+      $("#form-reg-identidad").prop("hidden", false);
+      $("#reg-foto").trigger("focus");
     });
   }
 
@@ -178,7 +248,13 @@ CA.sesion = (function () {
     e.preventDefault();
     if (!pendiente) { return; }
     if ($.trim($("#otp-codigo").val()) !== pendiente.codigo) {
-      U.marcarError("otp-codigo", "El código no coincide. Revisa el correo e inténtalo otra vez.");
+      pendiente.intentos = (pendiente.intentos || 0) + 1;
+      if (pendiente.intentos >= CA.config.intentosCodigo) {
+        reiniciarRegistro();
+        $("#reg-mensaje").text("Demasiados códigos incorrectos. Por seguridad, vuelve a empezar el registro.");
+        return;
+      }
+      U.marcarError("otp-codigo", "El código no coincide. Intentos restantes: " + (CA.config.intentosCodigo - pendiente.intentos) + ".");
       return;
     }
     CA.bd.datos.usuarios.push(pendiente.cuenta);
@@ -401,6 +477,9 @@ CA.sesion = (function () {
     });
     $("#form-registro").on("submit", registrar);
     $("#form-otp").on("submit", activar);
+    $("#reg-foto").on("change", cambiarFoto);
+    $("#btn-reg-facial").on("click", facialDeRegistro);
+    $("#form-reg-identidad").on("submit", confirmarRegistro);
     $("#form-ingreso").on("submit", ingresar);
     $("#btn-2fa").on("click", pedirCodigo);
     $("#form-autoridad").on("submit", ingresarAutoridad);
