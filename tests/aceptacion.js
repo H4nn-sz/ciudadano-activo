@@ -554,6 +554,47 @@ window.CA_PRUEBAS = (function () {
     c.noUtiles = c.noUtiles.filter(function (x) { return x !== u.seudonimo; }); c.utiles = c.utiles.filter(function (x) { return x !== u.seudonimo; });
   });
 
+  caso("HU-009", "Directorio de municipalidades con ficha por distrito", async function () {
+    await ir("#/distritos");
+    exigir($("#lista-distritos .distrito").length === 44, "no lista los 43 distritos más Lima Metropolitana");
+    llenar({ "buscar-distrito": "surco" });
+    exigir($("#lista-distritos .distrito").length === 1 && /Santiago de Surco/.test(texto("#lista-distritos")), "la búsqueda no filtró");
+    llenar({ "buscar-distrito": "" });
+    await ir("#/distritos/santiago-de-surco");
+    var t = texto("#distrito-detalle");
+    exigir(/Municipalidad de Santiago de Surco/.test(t) && /Habitantes/.test(t) && /Alcaldía/.test(t) && /Representantes/.test(t) && /Foro de Santiago de Surco/.test(t), "la ficha no muestra municipalidad, población, alcaldía, representantes y foro");
+    exigir($("#distrito-detalle .distrito-cabecera img").length === 1 && $("#distrito-detalle a[href^='#/iniciativas/']").length >= 3, "falta la foto o las iniciativas del distrito");
+    await ir("#/distritos/lima-metropolitana");
+    exigir(/Municipalidad Metropolitana de Lima/.test(texto("#distrito-detalle")), "no abrió Lima Metropolitana");
+  });
+
+  caso("HU-045", "Foro del distrito con revisión previa del encargado", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    CA.bd.datos.foro = CA.bd.datos.foro.filter(function (r) { return r.autor !== u.seudonimo; }); CA.bd.guardar();
+    await ir("#/distritos/miraflores");
+    exigir($("#form-reporte").length === 0 && /lo publican sus vecinos/.test(texto("#distrito-detalle")), "dejó publicar en el foro de otro distrito");
+    await ir("#/distritos/santiago-de-surco");
+    llenar({ "rep-titulo": "Poste inclinado", "rep-categoria": "Seguridad", "rep-texto": "x" }); await enviar("#form-reporte");
+    exigir(/al menos 20/.test(texto("#rep-texto-error")), "aceptó un texto breve");
+    llenar({ "rep-titulo": "Poste inclinado en la avenida", "rep-categoria": "Seguridad", "rep-texto": "El poste frente a la bodega está inclinado y podría caer sobre la vereda." }); await enviar("#form-reporte");
+    var r = CA.bd.datos.foro.filter(function (x) { return x.autor === u.seudonimo; })[0];
+    exigir(r && r.estado === "En revisión" && /En revisión/.test(texto("#distrito-detalle .reportes")), "no quedó en revisión para su autor");
+    salir(); await espera(); await ir("#/distritos/santiago-de-surco");
+    exigir(!/Poste inclinado en la avenida/.test(texto("#distrito-detalle .reportes")), "un reporte sin revisar se ve públicamente");
+    await autoridad("moderacion@municipalidad-demo.gob.pe"); await ir("#/panel/moderacion");
+    exigir(/Poste inclinado en la avenida/.test(texto("#contenido-panel")), "el encargado no ve el reporte pendiente");
+    $("[data-aprobar='" + r.id + "']").trigger("click"); await espera();
+    exigir(r.estado === "Publicada" && r.revisadoPor, "no publicó el reporte");
+    salir(); await espera(); await ir("#/distritos/santiago-de-surco");
+    exigir(/Poste inclinado en la avenida/.test(texto("#distrito-detalle .reportes")), "el reporte aprobado no se publicó");
+    var rep2 = CA.bd.datos.foro.filter(function (x) { return x.estado === "En revisión"; })[0];
+    await autoridad("moderacion@municipalidad-demo.gob.pe"); await ir("#/panel/moderacion");
+    $("[data-rechazar='" + rep2.id + "']").trigger("click"); await espera();
+    exigir(rep2.estado === "Rechazada" && rep2.motivo, "no rechazó con motivo");
+    salir();
+    CA.bd.datos.foro = CA.bd.datos.foro.filter(function (x) { return x.autor !== u.seudonimo; }); CA.bd.guardar();
+  });
+
   async function ejecutar() {
     await CA.bd.restablecer();
     salir();

@@ -26,6 +26,7 @@ class Almacen {
 
   /* Añade las iniciativas distritales nuevas sin borrar cuentas ni posturas guardadas */
   migrar() {
+    if (!this.datos.foro) { this.datos.foro = CA.crearForo(); this.guardar(); }
     var ids = {};
     this.datos.iniciativas.forEach(function (i) { ids[i.id] = true; });
     var base = CA.crearIniciativasBase(), todas = CA.iniciativasDistritales(base);
@@ -58,6 +59,7 @@ class Almacen {
         iniciativas: CA.crearIniciativas(),
         comentarios: CA.crearComentarios(),
         propuestas: CA.crearPropuestas(),
+        foro: CA.crearForo(),
         posturas: [],
         notificaciones: [],
         correos: [],

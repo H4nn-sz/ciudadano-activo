@@ -11,6 +11,7 @@ CA.config = $.extend({
   minimoAnonimato: 30,         // HU-032
   maximoMB: 5,                 // HU-003 y HU-037
   diasEntrePropuestas: 7,      // una propuesta vecinal por semana
+  reportesPorDia: 2,           // reportes del foro por persona cada 24 horas
   diasCambioDistrito: 30       // el distrito de residencia solo se cambia una vez al mes
 }, CA.config || {});
 
@@ -69,7 +70,8 @@ CA.autoridades = [
   { id: "a4", nombre: "Alcaldía San Miguel (demo)", cargo: "Alcalde distrital", jurisdiccion: "San Miguel", comision: "", correo: "" },
   { id: "a5", nombre: "Despacho de Educación (demo)", cargo: "Senador", jurisdiccion: "Nacional", comision: "Comisión de Educación", correo: "" },
   { id: "a6", nombre: "Alcaldía Villa María del Triunfo (demo)", cargo: "Alcalde distrital", jurisdiccion: "Villa María del Triunfo", comision: "", correo: "" },
-  { id: "a7", nombre: "Alcaldía Barranco (demo)", cargo: "Alcalde distrital", jurisdiccion: "Barranco", comision: "", correo: "" }
+  { id: "a7", nombre: "Alcaldía Barranco (demo)", cargo: "Alcalde distrital", jurisdiccion: "Barranco", comision: "", correo: "" },
+  { id: "a8", nombre: "Equipo de moderación (demo)", cargo: "Moderador", jurisdiccion: "Lima Metropolitana", comision: "", correo: "moderacion@municipalidad-demo.gob.pe", dni: "50607080", nacimiento: "1990-04-12" }
 ];
 
 /* Genera una fecha ISO desplazada "dias" respecto de hoy */

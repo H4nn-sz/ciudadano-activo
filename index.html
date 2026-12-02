@@ -49,6 +49,7 @@
 
       <nav class="menu" id="menu-principal" aria-label="Principal">
         <ul>
+          <li><a href="#/distritos" data-ruta="distritos">Distritos</a></li>
           <li><a href="#/iniciativas" data-ruta="iniciativas">Iniciativas</a></li>
           <li><a href="#/muro" data-ruta="muro">Muro ciudadano</a></li>
           <li><a href="#/parlamentarios" data-ruta="parlamentarios">Parlamentarios</a></li>
@@ -170,6 +171,21 @@
     </section>
 
     <!-- ===================== PARLAMENTARIOS ===================== -->
+    <section class="vista contenedor bloque" id="vista-distritos" aria-label="Distritos de Lima" hidden>
+      <div id="distritos-lista-vista">
+        <h1 id="titulo-distritos">Distritos de Lima</h1>
+        <p class="subtitulo">Entra a la municipalidad de tu distrito: conoce su historia, a cuántas personas representa, quién la dirige y qué reportan hoy los vecinos.</p>
+        <form id="form-buscar-distrito" role="search" class="buscador" novalidate>
+          <label class="solo-lector" for="buscar-distrito">Buscar distrito</label>
+          <input type="search" id="buscar-distrito" placeholder="Busca tu distrito, ej.: Surco" autocomplete="off">
+        </form>
+        <p class="conteo" id="conteo-distritos" role="status"></p>
+        <div class="rejilla rejilla--tres" id="lista-distritos"></div>
+        <p class="nota" id="sin-distritos" hidden>No encontramos ese distrito. Revisa la ortografía.</p>
+      </div>
+      <div id="distrito-detalle" hidden></div>
+    </section>
+
     <section class="vista contenedor bloque" id="vista-parlamentarios" aria-labelledby="titulo-parlamentarios" hidden>
       <h1 id="titulo-parlamentarios">Parlamentarios y autoridades</h1>
       <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; esta plataforma no les atribuye iniciativas, opiniones ni respuestas. Aquí no se envían mensajes a parlamentarios: ellos observan los resultados de las consultas y las propuestas ciudadanas.</p>
@@ -535,6 +551,8 @@
   <script src="./js/data/datos.js"></script>
   <script src="./js/data/distritos.js"></script>
   <script src="./js/data/directorio.js"></script>
+  <script src="./js/data/distritos-info.js"></script>
+  <script src="./js/data/foro.js"></script>
   <script src="./js/core/util.js"></script>
   <script src="./js/core/almacen.js"></script>
   <script src="./js/core/validaciones.js"></script>
@@ -543,6 +561,7 @@
   <script src="./js/modules/muro.js"></script>
   <script src="./js/modules/panel.js"></script>
   <script src="./js/modules/contenido.js"></script>
+  <script src="./js/modules/distritos.js"></script>
   <script src="./js/modules/asistente.js"></script>
   <script src="./js/app.js"></script>
 </body>

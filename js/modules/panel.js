@@ -133,6 +133,8 @@ CA.panel = (function () {
     return pre + "-" + ("00000" + (mayor + 1)).slice(pre === "PL" ? -5 : -4);
   }
 
+  oficiales.moderacion = function (a) { return CA.distritos.moderacionHtml(a); };
+
   oficiales.resumen = function (a) {
     var metas = propuestasDe(a);
     var borradores = CA.bd.datos.borradores.filter(function (b) { return b.autoridad === a.id; });
@@ -262,7 +264,7 @@ CA.panel = (function () {
     var u = CA.sesion.usuario(), a = CA.sesion.autoridad();
     if (!u && !a) { return; }
     if (seleccion !== undefined) { preseleccion = seleccion; }
-    var menu = u ? CIUDADANO : AUTORIDAD;
+    var menu = u ? CIUDADANO : AUTORIDAD.concat(CA.distritos.puedeModerar(a) ? [["moderacion", "Moderación (" + CA.distritos.pendientesDe(a).length + ")"]] : []);
     if (nueva) { pestana = nueva; }
     if (!menu.some(function (m) { return m[0] === pestana; })) { pestana = "resumen"; }
     $("#titulo-panel").text(u ? "Mi panel" : "Panel de autoridad");

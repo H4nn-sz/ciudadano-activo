@@ -5,8 +5,8 @@
    ========================================================= */
 $(function () {
   var U = CA.util;
-  var VISTAS = ["inicio", "parlamentarios", "iniciativas", "muro", "aprendiendo", "nosotros", "panel"];
-  var TITULOS = { inicio: "Opina antes, no después", parlamentarios: "Parlamentarios", iniciativas: "Iniciativas", muro: "Muro ciudadano", aprendiendo: "Aprendiendo", nosotros: "Nosotros", panel: "Mi panel" };
+  var VISTAS = ["inicio", "distritos", "parlamentarios", "iniciativas", "muro", "aprendiendo", "nosotros", "panel"];
+  var TITULOS = { inicio: "Opina antes, no después", distritos: "Distritos", parlamentarios: "Parlamentarios", iniciativas: "Iniciativas", muro: "Muro ciudadano", aprendiendo: "Aprendiendo", nosotros: "Nosotros", panel: "Mi panel" };
   var vistaActual = "";
 
   /* ---------- Navegación: #/vista/parametro ---------- */
@@ -39,6 +39,7 @@ $(function () {
     $("#modal-mensaje").prop("hidden") || U.cerrarModal("modal-mensaje");
 
     if (vista === "inicio") { CA.contenido.inicio(); }
+    if (vista === "distritos") { CA.distritos.pintar(parametro); }
     if (vista === "parlamentarios") { CA.contenido.autoridades(); }
     if (vista === "iniciativas") { CA.iniciativas.pintar(); }
     if (vista === "muro") { CA.muro.pintar(); if (parametro) { CA.muro.mostrar(parametro); } }
@@ -120,6 +121,7 @@ $(function () {
     CA.muro.iniciarModulo();
     CA.panel.iniciarModulo();
     CA.contenido.iniciarModulo();
+    CA.distritos.iniciarModulo();
     CA.asistente.iniciarModulo();
     iniciarAccesibilidad();
 

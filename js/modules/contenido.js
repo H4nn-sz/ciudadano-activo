@@ -182,5 +182,5 @@ CA.contenido = (function () {
     });
   }
 
-  return { iniciarModulo: iniciarModulo, inicio: inicio, autoridades: autoridades, bancada: bancada, iniciales: iniciales };
+  return { iniciarModulo: iniciarModulo, inicio: inicio, autoridades: autoridades, bancada: bancada, iniciales: iniciales, referente: referente };
 })();
