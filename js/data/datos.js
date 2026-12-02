@@ -88,9 +88,12 @@ CA.repartirAportes = function (base, n, id) {
   var total = [0, 0, 0], semilla = 0, pesos = [], suma = 0, k, j;
   $.each(base || {}, function (d, v) { for (j = 0; j < 3; j++) { total[j] += v[j]; } });
   for (k = 0; k < id.length; k++) { semilla += id.charCodeAt(k); }
-  for (k = 0; k < n; k++) { pesos.push(((semilla * (k + 3)) % 5) + 2); suma += pesos[k]; }
-  return pesos.map(function (w) {
-    return total.map(function (t) { return Math.floor(t * 0.42 * w / suma); });
+  for (k = 0; k < n; k++) { pesos.push(((semilla * (k * k + 3) + k * 7) % 7) + 2); suma += pesos[k]; }
+  return pesos.map(function (w, a) {
+    return total.map(function (t, p) {
+      var sesgo = 0.65 + ((semilla + a * 13 + p * 5) % 8) / 10;      // cada artículo tiene su propio reparto de posturas
+      return Math.floor(t * 0.42 * w / suma * sesgo);
+    });
   });
 };
 

@@ -254,15 +254,26 @@ CA.iniciativas = (function () {
   }
 
   function panelTexto(i) {
-    var lista = comentariosDe(i.id);
     var ap = CA.bd.aportes(i.id);
-    return "<div class='acordeon'>" + i.articulos.map(function (a, k) {
-      var del = { length: ap.filas[k].valores[0] + ap.filas[k].valores[1] + ap.filas[k].valores[2] };
+    var totales = ap.filas.map(function (f) { return f.valores[0] + f.valores[1] + f.valores[2]; });
+    var maximo = Math.max.apply(null, totales);
+    var intro = "<div class='guia-texto'><h3>Esto es lo que dice la norma, artículo por artículo</h3>" +
+      "<p>Cada <strong>artículo</strong> es una regla concreta. Si la norma se aprueba, estas reglas son las que se aplicarían. " +
+      "Lee cada una y di si la <strong>respaldas, la observas o la rechazas</strong>: así las autoridades ven en qué artículos hay acuerdo y cuáles hay que cambiar.</p>" +
+      "<p class='meta'>Los argumentos y las fuentes que sustentan la norma no están aquí: están en «A favor y en contra».</p>" +
+      "<button type='button' class='btn btn--secundario' data-pestana='comparativo'>Ver argumentos y fuentes</button></div>";
+    return intro + "<div class='acordeon'>" + i.articulos.map(function (a, k) {
+      var valores = ap.filas[k].valores, n = totales[k], p = porcentajes(valores);
       var abierto = !!abierta.articulos[a.n];
+      var resumen = a.texto.length > 95 ? a.texto.slice(0, 92).replace(/\s+\S*$/, "") + "…" : a.texto;
+      var lider = n === maximo && maximo > 0 && i.articulos.length > 1;
       return "<section class='acordeon__item'><h3><button type='button' class='acordeon__titulo' data-articulo='" + a.n + "' aria-expanded='" + abierto + "' aria-controls='art-" + a.n + "'>" +
-        "<span>Artículo " + a.n + ". " + U.esc(a.titulo) + "</span><span class='acordeon__meta'>" + del.length + " comentarios</span>" + CA.icono("chevron") + "</button></h3>" +
-        "<div class='acordeon__cuerpo' id='art-" + a.n + "'" + (abierto ? "" : " hidden") + "><p>" + U.esc(a.texto) + "</p>" +
-        "<button type='button' class='btn btn--secundario' data-comentar='" + a.n + "'>Opinar sobre este artículo</button></div></section>";
+        "<span class='acordeon__texto'><span class='acordeon__nombre'>Artículo " + a.n + ". " + U.esc(a.titulo) + (lider ? " <span class='etiqueta etiqueta--externa'>Más debatido</span>" : "") + "</span>" +
+        "<span class='acordeon__resumen'>" + U.esc(resumen) + "</span></span>" +
+        "<span class='acordeon__meta'>" + U.numero(n) + " comentarios" + (n ? "<span class='acordeon__barra'>" + barra(p) + "</span>" : "") + "</span>" + CA.icono("chevron") + "</button></h3>" +
+        "<div class='acordeon__cuerpo' id='art-" + a.n + "'" + (abierto ? "" : " hidden") + "><p class='articulo__texto'>" + U.esc(a.texto) + "</p>" +
+        (n ? "<p class='meta'>Lo que opinan quienes comentaron este artículo:</p>" + barraPosturas(valores) : "<p class='meta'>Aún nadie opinó sobre este artículo. Sé la primera persona.</p>") +
+        "<button type='button' class='btn btn--principal' data-comentar='" + a.n + "'>Opinar sobre este artículo</button></div></section>";
     }).join("") + "</div>";
   }
 

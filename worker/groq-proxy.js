@@ -23,6 +23,7 @@ CÓMO FUNCIONA:
 - Autoridades: acceden con correo institucional (.gob.pe), contraseña, código 2FA y verificación de identidad; responden iniciativas y propuestas.
 - Accesibilidad: botón de accesibilidad (alto contraste, texto grande), modo oscuro y navegación con teclado.
 - Líder vecinal: en Mi panel › Líder vecinal se sube un acta o resolución (PDF, PNG o JPG, máx. 5 MB); revisión de hasta 48 horas hábiles.
+- Pestaña «Texto» de una iniciativa: es el texto de la norma dividido en artículos; cada artículo es una regla concreta que se aplicaría si se aprueba. Cada uno muestra cuánta gente comentó y cómo se reparten Respaldo, Observo y Rechazo, y permite opinar sobre ese artículo. Las fuentes y argumentos están en «A favor y en contra»; el expediente y el PDF oficial, en «Antecedentes».
 - Distritos: ficha de cada una de las 43 municipalidades de Lima y de Lima Metropolitana, con foto, reseña, habitantes, alcaldía (periodo 2023-2026, datos de Wikipedia), representantes en el Congreso, iniciativas del distrito y situaciones que más reportan los vecinos.
 - Foro del distrito: los vecinos del distrito cuentan lo que ven (con foto opcional, categoría y descripción de la foto). Un encargado de moderación revisa cada reporte antes de publicarlo y avisa si lo rechaza y por qué. Máximo 2 reportes cada 24 horas; no subir rostros de menores, placas legibles ni datos personales. «Yo también lo vivo» lo marcan solo los vecinos del distrito.
 - Aprendiendo: conceptos clave, preguntas frecuentes y un reto de 5 preguntas.`;

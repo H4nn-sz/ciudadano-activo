@@ -35,6 +35,7 @@ class Almacen {
     var imagenes = {};
     todas.forEach(function (i) { imagenes[i.id] = i; });
     this.datos.iniciativas.forEach(function (i) {
+      if (imagenes[i.id] && JSON.stringify(i.aportes) !== JSON.stringify(imagenes[i.id].aportes)) { i.aportes = imagenes[i.id].aportes; i.cambioImagen = true; }
       if (imagenes[i.id] && i.imagen !== imagenes[i.id].imagen) { i.imagen = imagenes[i.id].imagen; i.imagenAlt = imagenes[i.id].imagenAlt; i.cambioImagen = true; }
     });
     if (nuevas.length || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
