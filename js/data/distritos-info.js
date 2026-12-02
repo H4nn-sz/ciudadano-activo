@@ -33,7 +33,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023-2026",
   "imagen": "./assets/images/distritos/ate.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Franco_Vidal"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Franco_Vidal",
+  "fotoAlcalde": "./assets/images/alcaldes/ate.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/muniate/funcionarios"
  },
  "Barranco": {
   "slug": "barranco",
@@ -62,7 +64,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/brena.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Luis_de_la_Mata"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Luis_de_la_Mata",
+  "fotoAlcalde": "./assets/images/alcaldes/brena.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munibrena/funcionarios"
  },
  "Carabayllo": {
   "slug": "carabayllo",
@@ -94,7 +98,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/chaclacayo.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Sergio_Baigorria"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Sergio_Baigorria",
+  "fotoAlcalde": "./assets/images/alcaldes/chaclacayo.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munichaclacayo/funcionarios"
  },
  "Chorrillos": {
   "slug": "chorrillos",
@@ -107,7 +113,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2025-2026",
   "imagen": "./assets/images/distritos/chorrillos.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/chorrillos.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munichorrillos/funcionarios"
  },
  "Cieneguilla": {
   "slug": "cieneguilla",
@@ -121,7 +129,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/cieneguilla.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Emilio_Ch%C3%A1vez_Huaringa"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Emilio_Ch%C3%A1vez_Huaringa",
+  "fotoAlcalde": "./assets/images/alcaldes/cieneguilla.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/municieneguilla/funcionarios"
  },
  "Comas": {
   "slug": "comas",
@@ -134,7 +144,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Somos Perú",
   "periodoAlcalde": "2025 - 2026",
   "imagen": "./assets/images/distritos/comas.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/comas.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/municomas-lima/funcionarios"
  },
  "El Agustino": {
   "slug": "el-agustino",
@@ -147,7 +159,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/el-agustino.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/el-agustino.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munielagustino/funcionarios"
  },
  "Independencia": {
   "slug": "independencia",
@@ -160,7 +174,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Somos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/independencia.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/independencia.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/muniindependencia-lima/funcionarios"
  },
  "Jesús María": {
   "slug": "jesus-maria",
@@ -173,7 +189,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/jesus-maria.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/jesus-maria.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munijesusmaria/funcionarios"
  },
  "La Molina": {
   "slug": "la-molina",
@@ -187,7 +205,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/la-molina.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Diego_Uceda"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Diego_Uceda",
+  "fotoAlcalde": "./assets/images/alcaldes/la-molina.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munilamolina/funcionarios"
  },
  "La Victoria": {
   "slug": "la-victoria",
@@ -215,7 +235,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/lince.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/lince.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munilince/funcionarios"
  },
  "Los Olivos": {
   "slug": "los-olivos",
@@ -228,7 +250,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023-2026",
   "imagen": "./assets/images/distritos/los-olivos.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/los-olivos.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munilosolivos/funcionarios"
  },
  "Lurigancho-Chosica": {
   "slug": "lurigancho-chosica",
@@ -312,7 +336,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "PARTIDO DEMOCRATICO SOMOS PERU",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/pucusana.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fotoAlcalde": "./assets/images/alcaldes/pucusana.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munipucusana/funcionarios"
  },
  "Pueblo Libre": {
   "slug": "pueblo-libre",
@@ -325,7 +351,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/pueblo-libre.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/pueblo-libre.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munipueblolibre-lima/funcionarios"
  },
  "Puente Piedra": {
   "slug": "puente-piedra",
@@ -353,7 +381,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Avanza País",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/punta-hermosa.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fotoAlcalde": "./assets/images/alcaldes/punta-hermosa.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munipuntahermosa/funcionarios"
  },
  "Punta Negra": {
   "slug": "punta-negra",
@@ -366,7 +396,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/punta-negra.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fotoAlcalde": "./assets/images/alcaldes/punta-negra.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munipuntanegra/funcionarios"
  },
  "Rímac": {
   "slug": "rimac",
@@ -380,7 +412,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/rimac.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/N%C3%A9stor_de_la_Rosa"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/N%C3%A9stor_de_la_Rosa",
+  "fotoAlcalde": "./assets/images/alcaldes/rimac.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munirimac/funcionarios"
  },
  "San Bartolo": {
   "slug": "san-bartolo",
@@ -394,7 +428,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-bartolo.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/August_Carbajal"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/August_Carbajal",
+  "fotoAlcalde": "./assets/images/alcaldes/san-bartolo.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munisanbartolo/funcionarios"
  },
  "San Borja": {
   "slug": "san-borja",
@@ -451,7 +487,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-juan-de-miraflores.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/san-juan-de-miraflores.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munisjm/funcionarios"
  },
  "San Luis": {
   "slug": "san-luis",
@@ -478,7 +516,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-martin-de-porres.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hern%C3%A1n_Sifuentes"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hern%C3%A1n_Sifuentes",
+  "fotoAlcalde": "./assets/images/alcaldes/san-martin-de-porres.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munisanmartindeporres/funcionarios"
  },
  "San Miguel": {
   "slug": "san-miguel",
@@ -532,7 +572,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/santa-rosa.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/santa-rosa.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munisantarosa-lima/funcionarios"
  },
  "Santiago de Surco": {
   "slug": "santiago-de-surco",
