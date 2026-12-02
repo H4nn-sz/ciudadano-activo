@@ -510,16 +510,16 @@ window.CA_PRUEBAS = (function () {
     await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
     await ir("#/panel/perfil");
     exigir($("#perfil-vista .avatar--silueta").length === 1, "no muestra la silueta de «sin foto»");
-    llenar({ "perfil-ocupacion": "Estudiante de Ingeniería de Sistemas", "perfil-resumen": "Vivo en el distrito desde hace diez años." });
+    llenar({ "perfil-categoria": "Estudiante", "perfil-detalle": "Ingeniería de Sistemas", "perfil-resumen": "Vivo en el distrito desde hace diez años." });
     $("#perfil-publico").prop("checked", true); await enviar("#form-perfil");
-    exigir(u.perfil && u.perfil.publico && u.perfil.ocupacion === "Estudiante de Ingeniería de Sistemas", "no guardó el perfil");
+    exigir(u.perfil && u.perfil.publico && u.perfil.ocupacion === "Estudiante · Ingeniería de Sistemas", "no guardó el perfil");
     await detalle("ORD-0142", "debate");
     await comentar("Propongo que cada parque tenga un cartel con el responsable de su mantenimiento.");
     var t = texto("#panel-detalle .comentarios");
-    exigir(/Estudiante de Ingeniería de Sistemas/.test(t) && /Vecino de Santiago de Surco/.test(t), "el aporte no muestra ocupación y distrito");
+    exigir(/Estudiante · Ingeniería de Sistemas/.test(t) && /Vecino de Santiago de Surco/.test(t), "el aporte no muestra ocupación y distrito");
     u.perfil.publico = false; CA.bd.guardar();
     await detalle("ORD-0142", "debate");
-    exigir(!/Estudiante de Ingeniería de Sistemas/.test(texto("#panel-detalle .comentarios")), "mostró el perfil sin autorización");
+    exigir(!/Estudiante · Ingeniería de Sistemas/.test(texto("#panel-detalle .comentarios")), "mostró el perfil sin autorización");
     u.perfil = null; CA.bd.guardar();
   });
 
@@ -534,7 +534,7 @@ window.CA_PRUEBAS = (function () {
     u.distrito = "Santiago de Surco"; u.distritoCambiado = null; CA.bd.guardar();
   });
 
-  caso("HU-029", "Me gusta, no me gusta y respuestas en el debate", async function () {
+  caso("HU-029", "Útil, no útil y respuestas en el debate", async function () {
     await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
     await detalle("ORD-0142", "debate");
     var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === "c1"; })[0], antes = (c.noUtiles || []).length, utilesAntes = c.utiles.length;

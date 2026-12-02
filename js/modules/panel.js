@@ -48,6 +48,8 @@ CA.panel = (function () {
       "<h2>Mis seguimientos</h2><div class='rejilla'>" + (seguidas.length ? seguidas.map(CA.iniciativas.tarjeta).join("") : "<p class='nota'>Usa «Seguir iniciativa» para guardarlas aquí.</p>") + "</div>";
   };
 
+  var OCUPACIONES = ["Estudiante", "Docente o educación", "Salud (medicina, enfermería, obstetricia)", "Ingeniería y tecnología", "Derecho y administración", "Comercio o emprendimiento", "Transporte", "Construcción, obrero o técnico", "Seguridad y servicios", "Trabajo del hogar o cuidado familiar", "Persona jubilada", "Trabajo independiente", "Busco trabajo", "Otro"];
+
   vistas.perfil = function (u) {
     var pf = u.perfil || {};
     return "<form class='tarjeta formulario formulario--medio' id='form-perfil' novalidate><h2>Mi perfil</h2>" +
@@ -56,7 +58,9 @@ CA.panel = (function () {
       "<label class='btn btn--secundario' for='perfil-archivo'>" + CA.icono("image") + "Subir foto</label><input type='file' id='perfil-archivo' accept='image/jpeg,image/png,image/webp' class='solo-lector'>" +
       (pf.foto ? " <button type='button' class='btn btn--texto' id='perfil-quitar-foto'>Quitar foto</button>" : "") +
       "<p class='ayuda'>JPG, PNG o WebP de hasta " + CA.config.maximoMB + " MB. Se recorta en cuadrado.</p><p class='error' id='perfil-archivo-error'></p></div></div>" +
-      "<div class='campo'><label for='perfil-ocupacion'>¿A qué te dedicas?</label><input type='text' id='perfil-ocupacion' maxlength='60' value='" + U.esc(pf.ocupacion || "") + "' placeholder='Ej.: Estudiante de Ingeniería de Sistemas'></div>" +
+      "<div class='campos-dos'><div class='campo'><label for='perfil-categoria'>¿A qué te dedicas?</label><select id='perfil-categoria'><option value=''>Prefiero no decirlo</option>" +
+      OCUPACIONES.map(function (o) { return "<option" + (pf.categoria === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></div>" +
+      "<div class='campo'><label for='perfil-detalle'>Detalle (opcional)</label><input type='text' id='perfil-detalle' maxlength='50' value='" + U.esc(pf.detalle || "") + "' placeholder='Ej.: Ingeniería de Sistemas, UPC'></div></div>" +
       "<div class='campo'><label for='perfil-resumen'>Sobre ti (máximo 140 caracteres)</label><textarea id='perfil-resumen' rows='2' maxlength='140' placeholder='Ej.: Vivo en el distrito desde hace 12 años y uso el transporte público a diario.'>" + U.esc(pf.resumen || "") + "</textarea></div>" +
       "<p class='ayuda'>Distrito: <strong>" + U.esc(u.distrito || "sin registrar") + "</strong> (se muestra junto a tus aportes como «Vecino de…»).</p>" +
       "<label class='opcion'><input type='checkbox' id='perfil-publico'" + (pf.publico ? " checked" : "") + "> Mostrar mi foto y resumen junto a mis aportes y propuestas</label>" +
@@ -437,9 +441,10 @@ CA.panel = (function () {
     $p.on("submit", "#form-perfil", function (e) {
       e.preventDefault();
       var u = CA.sesion.usuario(), pf = u.perfil || {};
-      var ocupacion = $.trim($("#perfil-ocupacion").val()), resumen = $.trim($("#perfil-resumen").val());
-      if (CA.moderador.esOfensivo(ocupacion + " " + resumen)) { $("#perfil-mensaje").text("Revisa el texto: contiene expresiones ofensivas."); return; }
-      u.perfil = { foto: fotoPerfil === null || fotoPerfil === undefined ? pf.foto || "" : fotoPerfil, ocupacion: ocupacion, resumen: resumen, publico: $("#perfil-publico").prop("checked") };
+      var categoria = $("#perfil-categoria").val() || "", detalle = $.trim($("#perfil-detalle").val()), resumen = $.trim($("#perfil-resumen").val());
+      var ocupacion = [categoria, detalle].filter(Boolean).join(" · ");
+      if (CA.moderador.esOfensivo(detalle + " " + resumen)) { $("#perfil-mensaje").text("Revisa el texto: contiene expresiones ofensivas."); return; }
+      u.perfil = { foto: fotoPerfil === null || fotoPerfil === undefined ? pf.foto || "" : fotoPerfil, categoria: categoria, detalle: detalle, ocupacion: ocupacion, resumen: resumen, publico: $("#perfil-publico").prop("checked") };
       fotoPerfil = null;
       CA.bd.guardar();
       $(document).trigger("sesion:cambio");

@@ -502,7 +502,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-luis.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/san-luis.jpg",
+  "fotoPagina": "https://www.munisanluis.gob.pe/portal/"
  },
  "San Martín de Porres": {
   "slug": "san-martin-de-porres",

@@ -2203,5 +2203,47 @@ CA.creditos = [
   "autor": "Johnattan R",
   "licencia": "CC BY-SA 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Sesi%C3%B3n_de_inclusi%C3%B3n_digital_para_adultos_mayores_%22Escuela_Digital%22.jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-fachada.jpg",
+  "titulo": "Palacio del congreso de la República del Perú.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Herwarth_Morales\" title=\"User:Herwarth Morales\"",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Palacio_del_congreso_de_la_Rep%C3%BAblica_del_Per%C3%BA.jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-plaza.jpg",
+  "titulo": "Lima Peru city - Congress Building.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Protontorniyo&action=edit&",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lima_Peru_city_-_Congress_Building.jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-hemiciclo.jpg",
+  "titulo": "Vista panorámica del Hemiciclo de sesiones del Congreso del Peru.jpg",
+  "autor": "Autoría en la fuente",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vista_panor%C3%A1mica_del_Hemiciclo_de_sesiones_del_Congreso_del_Peru.jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-sala.jpg",
+  "titulo": "MINISTRO DE DEFENSA SE PRESENTA ANTE EL CONGRESO DE LA REPÚBLICA.jpg",
+  "autor": "Ministerio de Defensa del Perú",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:MINISTRO_DE_DEFENSA_SE_PRESENTA_ANTE_EL_CONGRESO_DE_LA_REP%C3%9ABLICA.jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-cupula.jpg",
+  "titulo": "Congreso aprobó ley en favor de trabajadores del sistema CAS (7027336841).jpg",
+  "autor": "Autoría en la fuente",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Congreso_aprob%C3%B3_ley_en_favor_de_trabajadores_del_sistema_CAS_(7027336841).jpg"
+ },
+ {
+  "archivo": "assets/images/hero/congreso-pleno.jpg",
+  "titulo": "Congreso de la República del Perú en 2018.jpg",
+  "autor": "Ministerio Publico",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Congreso_de_la_Rep%C3%BAblica_del_Per%C3%BA_en_2018.jpg"
  }
 ];

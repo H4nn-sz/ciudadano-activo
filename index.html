@@ -112,7 +112,6 @@
       <div class="portada">
         <div class="contenedor portada__rejilla">
           <div>
-            <p class="antetitulo" data-icono="landmark">Deliberación ciudadano-legislativa</p>
             <h1 id="titulo-inicio">Opina antes,<br><span>no después.</span></h1>
             <p class="portada__texto">Lee en lenguaje claro lo que se está por aprobar, da tu postura y recibe una respuesta de tus representantes.</p>
             <div class="grupo-botones">
@@ -122,7 +121,15 @@
             <dl class="indicadores" id="indicadores-inicio"></dl>
           </div>
           <div class="portada__visual">
-            <img class="portada__foto" src="./assets/images/lugares/congreso.jpg" alt="Fachada del Palacio Legislativo del Perú en Lima" width="1600" height="1200">
+            <div class="portada__carrusel" id="portada-carrusel">
+            <img class="portada__foto activa" src="./assets/images/hero/congreso-fachada.jpg" alt="Fachada del Palacio Legislativo del Perú en Lima" width="1600" height="1200">
+            <img class="portada__foto" src="./assets/images/hero/congreso-plaza.jpg" alt="Palacio Legislativo del Perú visto desde la Plaza Bolívar, en Lima" width="1600" height="1200" loading="lazy" aria-hidden="true">
+            <img class="portada__foto" src="./assets/images/hero/congreso-hemiciclo.jpg" alt="Vista panorámica del hemiciclo de sesiones del Congreso" width="1600" height="1200" loading="lazy" aria-hidden="true">
+            <img class="portada__foto" src="./assets/images/hero/congreso-sala.jpg" alt="Sala de sesiones del Congreso de la República" width="1600" height="1200" loading="lazy" aria-hidden="true">
+            <img class="portada__foto" src="./assets/images/hero/congreso-cupula.jpg" alt="Hemiciclo del Congreso bajo su cúpula" width="1600" height="1200" loading="lazy" aria-hidden="true">
+            <img class="portada__foto" src="./assets/images/hero/congreso-pleno.jpg" alt="Pleno del Congreso de la República reunido en sesión" width="1600" height="1200" loading="lazy" aria-hidden="true">
+              <button type="button" class="carrusel__pausa" id="carrusel-pausa" aria-pressed="false">Pausar fotos</button>
+            </div>
             <a class="destacada" id="destacada-inicio" href="#/iniciativas"></a>
           </div>
         </div>

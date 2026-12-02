@@ -228,6 +228,10 @@ CA.util = (function () {
   /* Nombre público inventado (nombre y apellido): protege la identidad real de cada persona */
   var NOMBRES = ["Carlos", "Luis", "Jorge", "Diego", "Miguel", "Andrés", "Javier", "Ricardo", "Mateo", "Sergio", "María", "Lucía", "Carmen", "Rosa", "Camila", "Valeria", "Sofía", "Patricia", "Andrea", "Daniela", "Gabriela", "Elena", "Milagros", "Karen"];
   var APELLIDOS = ["Quispe", "Ramos", "Flores", "Huamán", "Rojas", "Castro", "Mendoza", "Vega", "Salas", "Paredes", "Núñez", "Cruz", "Torres", "Gutiérrez", "Díaz", "Vargas", "Mamani", "Chávez", "Aguilar", "Soto", "Campos", "Delgado", "Ríos", "Medina"];
+  CA.nombreDemo = function (mujer, n) {
+    var nombres = mujer ? NOMBRES.slice(10) : NOMBRES.slice(0, 10);
+    return nombres[n % nombres.length] + " " + APELLIDOS[(n * 7) % APELLIDOS.length];
+  };
   CA.nombreAleatorio = function () {
     return NOMBRES[Math.floor(Math.random() * NOMBRES.length)] + " " + APELLIDOS[Math.floor(Math.random() * APELLIDOS.length)];
   };

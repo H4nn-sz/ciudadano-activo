@@ -30,15 +30,26 @@ class Almacen {
     var ids = {};
     this.datos.iniciativas.forEach(function (i) { ids[i.id] = true; });
     var base = CA.crearIniciativasBase(), todas = CA.iniciativasDistritales(base);
-    var nuevas = todas.filter(function (i) { return !ids[i.id]; });
     todas = base.concat(todas);
+    var nuevas = todas.filter(function (i) { return !ids[i.id]; });
     var imagenes = {};
     todas.forEach(function (i) { imagenes[i.id] = i; });
     this.datos.iniciativas.forEach(function (i) {
       if (imagenes[i.id] && JSON.stringify(i.aportes) !== JSON.stringify(imagenes[i.id].aportes)) { i.aportes = imagenes[i.id].aportes; i.cambioImagen = true; }
       if (imagenes[i.id] && i.imagen !== imagenes[i.id].imagen) { i.imagen = imagenes[i.id].imagen; i.imagenAlt = imagenes[i.id].imagenAlt; i.cambioImagen = true; }
     });
-    if (nuevas.length || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
+    /* Nombres de demostración antiguos («Vecino 1234») pasan a nombre y apellido */
+    var cambioNombres = false;
+    function nuevoNombre(a) {
+      var m = /^(Vecino|Vecina) (\d{4})$/.exec(a || "");
+      if (!m) { return a; }
+      cambioNombres = true;
+      return CA.nombreDemo(m[1] === "Vecina", Number(m[2]));
+    }
+    this.datos.comentarios.forEach(function (c) { c.alias = nuevoNombre(c.alias); (c.respuestas || []).forEach(function (r) { r.alias = nuevoNombre(r.alias); }); });
+    this.datos.usuarios.forEach(function (u) { u.alias = nuevoNombre(u.alias); });
+    this.datos.propuestas.forEach(function (p) { p.autor = nuevoNombre(p.autor); (p.comentarios || []).forEach(function (c) { c.alias = nuevoNombre(c.alias); }); });
+    if (nuevas.length || cambioNombres || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
       this.datos.iniciativas.forEach(function (i) { delete i.cambioImagen; });
       this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
       this.datos.version = 4;

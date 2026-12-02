@@ -180,6 +180,34 @@ CA.crearIniciativas = function () {
       base: { "Santiago de Surco": [260, 120, 60], "San Miguel": [210, 95, 50], "San Borja": [120, 40, 30], "Lince": [14, 6, 4] }
     }),
     iniciativa({
+      id: "PL-05340", titulo: "Protección del transporte público contra la extorsión", tema: "Seguridad Ciudadana",
+      foto: "metropolitano", alt: "Bus del transporte público en un corredor de Lima", autoridad: "a2", inicio: -12, cierra: 21, pdf: "./assets/docs/ORD-0142.pdf",
+      ficha: [
+        "Crear un canal de denuncia reservada para choferes, cobradores y empresas de transporte que sufren cobros ilegales, con protección para quien denuncia y sanciones más severas para quienes extorsionan.",
+        "A choferes, cobradores y empresas de transporte, a las personas que usan el servicio cada día, a los comercios de los paraderos y a la Policía y la Fiscalía que atienden las denuncias.",
+        "Se financia con el presupuesto del sector Interior y no crea nuevos impuestos. Las cifras de esta consulta son de demostración."
+      ],
+      cifras: [["24 h", "respuesta a cada denuncia"], ["Reservada", "identidad de quien denuncia"], ["Trimestral", "reporte público de casos"]],
+      articulos: [
+        ["Objeto", "La ley protege a las personas y empresas del transporte público que son víctimas de extorsión y facilita que denuncien sin temor."],
+        ["Canal de denuncia reservada", "Se habilita una línea y un formulario en línea con identidad reservada. Cada denuncia recibe un código de seguimiento y una primera respuesta en 24 horas."],
+        ["Protección a quien denuncia", "Los choferes y cobradores que denuncian pueden acceder a medidas de protección, como reubicación temporal de ruta y acompañamiento policial."],
+        ["Sanciones", "La extorsión contra el transporte público se sanciona con una pena mayor cuando pone en riesgo a pasajeros o paraliza el servicio."],
+        ["Rendición de cuentas", "Cada trimestre se publica el número de denuncias recibidas, atendidas y derivadas, sin revelar datos personales."]
+      ],
+      favor: [
+        ["Un canal reservado reduce el miedo a denunciar y permite identificar a las bandas.", "Gremio de transportistas"],
+        ["La protección a choferes y cobradores evita que dejen de trabajar por amenazas.", "Defensoría del Pueblo"],
+        ["Publicar cifras trimestrales permite exigir resultados a la Policía y la Fiscalía.", "Observatorio ciudadano"]
+      ],
+      riesgo: [
+        ["Sin presupuesto suficiente, la protección de testigos podría quedarse en el papel.", "Revisión presupuestal"],
+        ["Una pena mayor por sí sola no basta si la Fiscalía no investiga con rapidez.", "Especialistas en seguridad"],
+        ["El canal debe resguardar los datos de quien denuncia para no exponerlo.", "Colectivo de protección de datos"]
+      ],
+      base: { "San Juan de Lurigancho": [1450, 160, 90], "Comas": [980, 120, 70], "Ate": [860, 110, 60], "Villa El Salvador": [790, 90, 55], "San Martín de Porres": [920, 100, 65], "Los Olivos": [720, 80, 45], "Santiago de Surco": [610, 70, 40], "Lima": [540, 60, 35] }
+    }),
+    iniciativa({
       id: "ORD-0087", titulo: "Agua y sombra en parques y malecones", tema: "Salud",
       foto: "malecon-miraflores", alt: "Malecón de Miraflores frente al mar", distrito: "Miraflores", autoridad: "a3", inicio: -5, cierra: 18,
       ficha: [
@@ -442,6 +470,9 @@ CA.crearComentarios = function () {
     c("ORD-0087", 2, "Respaldo", "Carlos Mendoza", 2, 17, "En verano el malecón no tiene casi sombra; los puntos de agua serían muy usados."),
     c("ORD-0087", 3, "Observo", "Valeria Castro", 1, 9, "Propongo que el resultado del control de los filtros tenga un código QR en cada bebedero."),
     c("PL-03310", 2, "Respaldo", "Rosa Huamán", 1, 12, "Sin paneles solares muchas escuelas no podrán usar la conexión, así que este artículo es clave."),
+    c("PL-05340", 2, "Respaldo", "Jorge Ramírez", 2, 38, "Manejo una combi y llevo meses pagando cupos por miedo. Poder denunciar sin dar mi nombre sería un alivio para toda mi ruta."),
+    c("PL-05340", 3, "Observo", "Rosa Huamán", 1, 24, "La protección está bien, pero debe decir quién la da y por cuánto tiempo; si no, el chofer denuncia y queda expuesto."),
+    c("PL-05340", 4, "Respaldo", "Luis Quispe", 1, 17, "Una pena mayor ayuda, siempre que las denuncias terminen en investigaciones y no se archiven."),
     c("PL-05102", 2, "Observo", "Pedro Castillo", 4, 25, "El plazo de quince días debería ser menor para adolescentes derivados desde el colegio."),
     c("ORD-0160", 4, "Observo", "Natalia Soto", 3, 13, "Las obras deberían hacerse por pasillos para que ningún comerciante deje de vender."),
     c("ORD-0175", 2, "Respaldo", "Gustavo Medina", 1, 6, "Tener una meta pública ayuda a saber si el servicio está mejorando."),
