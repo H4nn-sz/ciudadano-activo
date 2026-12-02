@@ -104,7 +104,7 @@ CA.asistente = (function () {
       return { de: "bot", texto: "No tengo una respuesta exacta para eso. Puedo ayudarte con el registro, el acceso, las posturas y comentarios, el Muro ciudadano, tus datos y la accesibilidad. Si necesitas otra ayuda, escríbenos desde Nosotros › Contáctanos.",
         enlaces: [["Ir a Nosotros", "#/nosotros"]] };
     }
-    return { de: "bot", texto: mejor.r, enlaces: mejor.ir || [] };
+    return { de: "bot", texto: mejor.r, enlaces: mejor.ir || [], kb: true };
   }
 
   function enlace(e) {
@@ -142,7 +142,7 @@ CA.asistente = (function () {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mensajes: mensajes }), signal: ctl ? ctl.signal : undefined
     }).then(function (r) { if (!r.ok) { throw new Error("ia"); } return r.json(); })
-      .then(function (d) { window.clearTimeout(corte); if (!d.respuesta) { throw new Error("vacia"); } return { de: "bot", texto: d.respuesta, ia: true }; });
+      .then(function (d) { window.clearTimeout(corte); if (!d.respuesta) { throw new Error("vacia"); } return { de: "bot", texto: d.respuesta.replace(/\*+/g, "").replace(/^#+\s*/gm, ""), ia: true }; });
   }
 
   function preguntar(texto) {
@@ -153,7 +153,9 @@ CA.asistente = (function () {
     pensando(true);
     var local = responder(texto);
     if (CA.config && CA.config.asistenteURL) {
-      consultarIA(texto).catch(function () { return local; }).then(function (m) { pensando(false); historial.push(m); pintar(); });
+      /* Si el modelo se niega a algo que la base del equipo sí responde, se usa la respuesta de la base */
+      consultarIA(texto).then(function (m) { return local.kb && /^(lo siento|no puedo|disculpa)/i.test(m.texto) ? local : m; })
+        .catch(function () { return local; }).then(function (m) { pensando(false); historial.push(m); pintar(); });
     } else {
       window.setTimeout(function () { pensando(false); historial.push(local); pintar(); }, 600);
     }
