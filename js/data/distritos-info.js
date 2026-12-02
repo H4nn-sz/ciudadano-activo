@@ -18,7 +18,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/ancon.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Samuel_Daza"
  },
  "Ate": {
   "slug": "ate",
@@ -31,7 +32,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Avanza País",
   "periodoAlcalde": "2023-2026",
   "imagen": "./assets/images/distritos/ate.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Franco_Vidal"
  },
  "Barranco": {
   "slug": "barranco",
@@ -44,7 +46,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/barranco.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Jessica_Vargas",
+  "fotoAlcalde": "./assets/images/alcaldes/barranco.jpg"
  },
  "Breña": {
   "slug": "brena",
@@ -57,7 +61,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/brena.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Luis_de_la_Mata"
  },
  "Carabayllo": {
   "slug": "carabayllo",
@@ -88,7 +93,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/chaclacayo.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Sergio_Baigorria"
  },
  "Chorrillos": {
   "slug": "chorrillos",
@@ -114,7 +120,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/cieneguilla.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Emilio_Ch%C3%A1vez_Huaringa"
  },
  "Comas": {
   "slug": "comas",
@@ -179,7 +186,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/la-molina.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Diego_Uceda"
  },
  "La Victoria": {
   "slug": "la-victoria",
@@ -192,7 +200,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/la-victoria.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Rub%C3%A9n_Cano_Altez",
+  "fotoAlcalde": "./assets/images/alcaldes/la-victoria.jpg"
  },
  "Lince": {
   "slug": "lince",
@@ -231,7 +241,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Juntos por el Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/lurigancho-chosica.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Oswaldo_Vargas_Cu%C3%A9llar"
  },
  "Lurín": {
   "slug": "lurin",
@@ -244,7 +255,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/lurin.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Juan_Ra%C3%BAl_Marticorena"
  },
  "Magdalena del Mar": {
   "slug": "magdalena-del-mar",
@@ -257,7 +269,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/magdalena-del-mar.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Francis_Allison",
+  "fotoAlcalde": "./assets/images/alcaldes/magdalena-del-mar.jpg"
  },
  "Miraflores": {
   "slug": "miraflores",
@@ -270,7 +284,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/miraflores.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Carlos_Canales_Anchorena",
+  "fotoAlcalde": "./assets/images/alcaldes/miraflores.jpg"
  },
  "Pachacámac": {
   "slug": "pachacamac",
@@ -322,7 +338,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Somos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/puente-piedra.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Renn%C3%A1n_Espinoza",
+  "fotoAlcalde": "./assets/images/alcaldes/puente-piedra.jpg"
  },
  "Punta Hermosa": {
   "slug": "punta-hermosa",
@@ -361,7 +379,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/rimac.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/N%C3%A9stor_de_la_Rosa"
  },
  "San Bartolo": {
   "slug": "san-bartolo",
@@ -374,7 +393,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Avanza País",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-bartolo.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/August_Carbajal"
  },
  "San Borja": {
   "slug": "san-borja",
@@ -387,7 +407,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-borja.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Marco_%C3%81lvarez_Vargas",
+  "fotoAlcalde": "./assets/images/alcaldes/san-borja.jpg"
  },
  "San Isidro": {
   "slug": "san-isidro",
@@ -400,7 +422,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-isidro.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Nancy_Vizurraga",
+  "fotoAlcalde": "./assets/images/alcaldes/san-isidro.jpg"
  },
  "San Juan de Lurigancho": {
   "slug": "san-juan-de-lurigancho",
@@ -413,7 +437,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Somos Perú",
   "periodoAlcalde": "2023-2026",
   "imagen": "./assets/images/distritos/san-juan-de-lurigancho.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Jes%C3%BAs_Maldonado"
  },
  "San Juan de Miraflores": {
   "slug": "san-juan-de-miraflores",
@@ -452,7 +477,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Podemos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-martin-de-porres.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hern%C3%A1n_Sifuentes"
  },
  "San Miguel": {
   "slug": "san-miguel",
@@ -465,7 +491,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Avanza País",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-miguel.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Eduardo_Bless"
  },
  "Santa Anita": {
   "slug": "santa-anita",
@@ -491,7 +518,8 @@ CA.distritosInfo = {
   "partidoAlcalde": "Acción Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/santa-maria-del-mar.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hugo_Monteverde"
  },
  "Santa Rosa": {
   "slug": "santa-rosa",
@@ -517,7 +545,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Avanza País",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/santiago-de-surco.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Carlos_Bruce",
+  "fotoAlcalde": "./assets/images/alcaldes/santiago-de-surco.jpg"
  },
  "Surquillo": {
   "slug": "surquillo",
@@ -530,7 +560,9 @@ CA.distritosInfo = {
   "partidoAlcalde": "Renovación Popular",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/surquillo.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Cintia_Loayza",
+  "fotoAlcalde": "./assets/images/alcaldes/surquillo.jpg"
  },
  "Villa El Salvador": {
   "slug": "villa-el-salvador",

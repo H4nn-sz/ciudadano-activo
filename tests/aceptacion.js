@@ -562,7 +562,7 @@ window.CA_PRUEBAS = (function () {
     llenar({ "buscar-distrito": "" });
     await ir("#/distritos/santiago-de-surco");
     var t = texto("#distrito-detalle");
-    exigir(/Municipalidad de Santiago de Surco/.test(t) && /Habitantes/.test(t) && /Alcaldía/.test(t) && /Representantes/.test(t) && /Foro de Santiago de Surco/.test(t), "la ficha no muestra municipalidad, población, alcaldía, representantes y foro");
+    exigir(/Municipalidad de Santiago de Surco/.test(t) && /Habitantes/.test(t) && /Alcaldía/.test(t) && /Autoridad del distrito/.test(t) && /Foro de Santiago de Surco/.test(t), "la ficha no muestra municipalidad, población, alcaldía, autoridad y foro");
     exigir($("#distrito-detalle .distrito-cabecera img").length === 1 && $("#distrito-detalle a[href^='#/iniciativas/']").length >= 3, "falta la foto o las iniciativas del distrito");
     await ir("#/distritos/lima-metropolitana");
     exigir(/Municipalidad Metropolitana de Lima/.test(texto("#distrito-detalle")), "no abrió Lima Metropolitana");

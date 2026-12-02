@@ -711,3 +711,10 @@ html.modo-oscuro .etiqueta--externa { background: #4a3a10; color: #f3dca0; }
 .acordeon__barra .barra-posturas { height: 6px; }
 .articulo__texto { font-size: 1.0625rem; line-height: 1.55; border-left: 3px solid var(--dorado); padding-left: .9rem; }
 html.modo-oscuro .guia-texto { background: #16283a; }
+
+.alcalde { display: flex; gap: 1.1rem; align-items: flex-start; margin-bottom: .75rem; }
+.alcalde p { margin: 0 0 .35rem; }
+.alcalde__cargo { font-size: .8125rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dorado-texto); }
+.alcalde__nombre { font-size: 1.25rem; font-weight: 700; }
+.avatar--alcalde { width: 96px; height: 96px; flex: none; }
+@media (max-width: 480px) { .alcalde { flex-direction: column; } }

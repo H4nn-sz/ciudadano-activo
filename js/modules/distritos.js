@@ -110,14 +110,20 @@ CA.distritos = (function () {
     }).join("") + (propuestas.length ? "<li><strong>Propuestas reuniendo apoyos</strong><span>" + propuestas.length + " en el Muro ciudadano: " + propuestas.slice(0, 2).map(function (p) { return "<a href='#/muro/" + p.id + "'>" + U.esc(p.titulo) + "</a>"; }).join(", ") + "</span></li>" : "") + "</ul>";
   }
 
-  function representantes(nombre) {
-    var lima = CA.legisladores.filter(function (l) { return l.distrito === "Lima"; });
-    var diputados = lima.filter(function (l) { return l.camara === "Diputados"; }), senadores = lima.filter(function (l) { return l.camara === "Senado"; });
-    function chip(x) {
-      return "<li><button type='button' class='rep' data-referente-d='" + x.id + "'>" + (x.foto ? "<img src='" + x.foto + "' alt='' loading='lazy'>" : "<span class='sin-foto' aria-hidden='true'>" + U.esc(CA.contenido.iniciales(x.nombre)) + "</span>") + "<span>" + U.esc(x.nombre) + "</span></button></li>";
-    }
-    return "<p class='meta'>Los congresistas no se eligen por distrito: " + diputados.length + " diputados y " + senadores.length + " senadores representan a Lima en el Congreso 2026–2031. <a href='#/parlamentarios'>Ver todos por bancada</a>.</p>" +
-      "<ul class='reps'>" + senadores.concat(diputados).slice(0, 12).map(chip).join("") + "</ul>";
+  /* Tarjeta de la autoridad del distrito: el alcalde o la alcaldesa */
+  function tarjetaAlcaldia(nombre, i, alcaldia) {
+    if (!alcaldia) { return "<p class='nota'>Aún no tenemos el dato de la alcaldía de este distrito.</p>"; }
+    var metro = nombre === METRO || nombre === "Cercado de Lima";
+    var foto = metro ? CA.gobierno[CA.gobierno.length - 1].foto : i.fotoAlcalde;
+    var fuente = metro ? CA.gobierno[CA.gobierno.length - 1].fuente : i.fuenteAlcalde;
+    var funcion = metro ? "Preside la Municipalidad Metropolitana de Lima, que gobierna el Cercado y coordina los servicios de toda la ciudad." :
+      "Dirige la municipalidad del distrito. Las propuestas vecinales que alcanzan su meta de apoyos llegan a la bandeja de esta alcaldía para que responda.";
+    return "<div class='alcalde'>" + U.avatar(foto, "avatar--grande avatar--alcalde") + "<div><p class='alcalde__cargo'>" + U.esc(alcaldia.cargo) + "</p>" +
+      "<p class='alcalde__nombre'>" + U.esc(alcaldia.nombre) + "</p>" +
+      "<p class='meta'>" + (alcaldia.partido ? U.esc(alcaldia.partido) + " · " : "") + (alcaldia.periodo ? "periodo " + U.esc(alcaldia.periodo) : "") + "</p>" +
+      "<p>" + U.esc(funcion) + "</p>" +
+      (fuente ? "<p class='meta'><a href='" + U.esc(fuente) + "' data-externo='Wikipedia'>Más sobre " + U.esc(alcaldia.nombre) + " en Wikipedia</a></p>" : "") + "</div></div>" +
+      "<p class='meta'>Esta plataforma no le atribuye opiniones ni propuestas: la alcaldía solo observa las consultas y responde a las propuestas vecinales.</p>";
   }
 
   function detalle(s) {
@@ -144,7 +150,7 @@ CA.distritos = (function () {
       "<div class='distrito-columnas'><div>" +
       "<section class='tarjeta'><h2>Sobre el distrito</h2><p>" + U.esc(resena) + "</p>" +
       (i.fuente && !metro ? "<p class='meta'><a href='" + U.esc(i.fuente) + "' data-externo='Wikipedia'>Fuente: Wikipedia</a>" + (i.anioPoblacion ? " · población " + U.esc(i.anioPoblacion) : "") + (alcaldia && alcaldia.periodo ? " · alcaldía " + U.esc(alcaldia.periodo) : "") + "</p>" : "") + "</section>" +
-      "<section class='tarjeta'><h2>Representantes</h2>" + (alcaldia ? "<p><strong>" + U.esc(alcaldia.cargo) + ":</strong> " + U.esc(alcaldia.nombre) + (alcaldia.partido ? " (" + U.esc(alcaldia.partido) + ")" : "") + "</p>" : "") + representantes(nombre) + "</section>" +
+      "<section class='tarjeta'><h2>Autoridad del distrito</h2>" + tarjetaAlcaldia(nombre, i, alcaldia) + "</section>" +
       "<section class='tarjeta'><h2>Situaciones que más reportan los vecinos</h2>" + criticas(nombre) + "<p class='meta'>Se calcula con los reportes publicados en este foro y las propuestas del Muro. Son datos de demostración.</p></section>" +
       "</div><div><section class='tarjeta'><h2>" + (metro ? "Iniciativas nacionales" : "Iniciativas del distrito") + "</h2><ul class='lista-enlaces'>" + (iniciativas.length ? iniciativas.slice(0, 6).map(function (x) {
         return "<li><a href='#/iniciativas/" + x.id + "'><strong>" + U.esc(x.titulo) + "</strong><span class='meta'>" + U.esc(x.id) + " · " + U.esc(x.tema) + "</span></a></li>";
@@ -261,7 +267,6 @@ CA.distritos = (function () {
     var $d = $("#distrito-detalle");
     $d.on("submit", "#form-reporte", enviarReporte);
     $d.on("click", "[data-abrir-acceso]", function () { CA.sesion.abrir("tipo"); });
-    $d.on("click", "[data-referente-d]", function () { CA.contenido.referente($(this).data("referente-d")); });
     $d.on("change", "#rep-foto", function () {
       var a = this.files && this.files[0];
       U.marcarError("rep-foto", "");
