@@ -60,6 +60,7 @@ Luego abre http://localhost:8000. Se recomienda un servidor local (o Live Server
 | Ciudadano | DNI `11111111` · contraseña `Demo1234` |
 | Registro nuevo | DNI `22222222`, dígito `2`, emisión `10/05/2021`, nacimiento `25/07/1998` |
 | Registro nuevo | DNI `33333333`, dígito `3`, emisión `22/08/2019`, nacimiento `03/11/1990` |
+| Registro nuevo | DNI `55555555`, dígito `5`, emisión `18/01/2023`, nacimiento `09/09/2001` |
 | Menor de edad (se rechaza) | DNI `44444444`, dígito `4`, emisión `03/11/2022`, nacimiento `20/05/2012` |
 | Alcaldía | `alcaldia@surco.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `10203040`, nacimiento `18/06/1974` + verificación facial y videoconfirmación simuladas |
 | Parlamento | `despacho@congreso.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `40302010`, nacimiento `02/09/1971` + verificación facial y videoconfirmación simuladas |
