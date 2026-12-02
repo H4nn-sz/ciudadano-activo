@@ -160,22 +160,16 @@ CA.contenido = (function () {
     });
   }
 
-  /* Fotos del Congreso que rotan en la portada (con botón de pausa) */
+  /* Fotos del Congreso que rotan en la portada (cada 4,5 s; quietas si la persona prefiere menos movimiento) */
   function carrusel() {
-    var $c = $("#portada-carrusel"), $fotos = $c.find(".portada__foto"), k = 0, reloj = null;
+    var $fotos = $("#portada-carrusel .portada__foto"), k = 0;
     var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function mostrar(n) {
-      k = (n + $fotos.length) % $fotos.length;
+    if (quieto || $fotos.length < 2) { return; }
+    window.setInterval(function () {
+      if (document.hidden) { return; }
+      k = (k + 1) % $fotos.length;
       $fotos.removeClass("activa").attr("aria-hidden", "true").eq(k).addClass("activa").removeAttr("aria-hidden");
-    }
-    function empezar() { window.clearInterval(reloj); reloj = window.setInterval(function () { if (!document.hidden) { mostrar(k + 1); } }, 6000); }
-    function parar() { window.clearInterval(reloj); reloj = null; }
-    $("#carrusel-pausa").on("click", function () {
-      var pausado = $(this).attr("aria-pressed") === "true";
-      $(this).attr("aria-pressed", String(!pausado)).text(pausado ? "Pausar fotos" : "Reanudar fotos");
-      if (pausado) { empezar(); } else { parar(); }
-    });
-    if (quieto) { $("#carrusel-pausa").attr("aria-pressed", "true").text("Reanudar fotos"); } else { empezar(); }
+    }, 4500);
   }
 
   function iniciarModulo() {

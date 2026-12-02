@@ -144,9 +144,12 @@ CA.iniciativasDistritales = function (existentes) {
       var inicio = -(3 + (resumenSemilla(d + n) % 18));
       var cierra = 6 + (resumenSemilla(d + t.titulo) % 35);
       contador++;
+      var propia = (CA.fotosIniciativas || {})["ORD-" + contador];
       salida.push({
-        id: "ORD-" + contador, tipo: "Ordenanza", titulo: llenar(t.titulo, d), tema: t.tema,
-        imagen: CA.foto(Array.isArray(t.foto) ? t.foto[resumenSemilla(d + k) % t.foto.length] : t.foto), imagenAlt: "Imagen ilustrativa del tema, para " + d, departamento: "Lima", provincia: "Lima", distrito: d,
+        id: "ORD-" + contador, tipo: "Ordenanza", titulo: llenar(t.titulo, d), tema: t.tema, plantilla: k,
+        imagen: propia ? propia.archivo : CA.foto(Array.isArray(t.foto) ? t.foto[resumenSemilla(d + k) % t.foto.length] : t.foto),
+        imagenAlt: propia ? "Fotografía de " + d + ": " + propia.titulo.replace(/\.jpe?g$/i, "").replace(/_/g, " ") : "Imagen ilustrativa del tema, para " + d,
+        imagenCredito: propia || null, departamento: "Lima", provincia: "Lima", distrito: d,
         autoridad: autoridad.id, cierre: CA.fecha(cierra),
         etapas: { publicada: CA.fecha(inicio), consulta: CA.fecha(inicio + 1), revision: null, respuesta: null, final: null },
         respuesta: null, pdf: "./assets/docs/ORD-0142.pdf",

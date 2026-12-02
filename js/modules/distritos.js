@@ -305,5 +305,5 @@ CA.distritos = (function () {
     $(document).on("sesion:cambio", function () { if (!$("#vista-distritos").prop("hidden")) { pintar(abiertoSlug); } });
   }
 
-  return { iniciarModulo: iniciarModulo, pintar: pintar, slug: slug, nombreDe: nombreDeSlug, puedeModerar: puedeModerar, moderacionHtml: moderacionHtml, pendientesDe: pendientesDe };
+  return { iniciarModulo: iniciarModulo, pintar: pintar, slug: slug, nombreDe: nombreDeSlug, info: info, todos: todos, metro: METRO, publicados: publicados, puedeModerar: puedeModerar, moderacionHtml: moderacionHtml, pendientesDe: pendientesDe };
 })();

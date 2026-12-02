@@ -136,6 +136,158 @@ CA.asistente = (function () {
     return t.join("\n");
   }
 
+  /* ---------- Conocimiento de TODA la plataforma (datos reales de la web) ---------- */
+  var ALIAS_DISTRITOS = { "surco": "Santiago de Surco", "sjl": "San Juan de Lurigancho", "sjm": "San Juan de Miraflores", "vmt": "Villa María del Triunfo", "ves": "Villa El Salvador", "smp": "San Martín de Porres", "chosica": "Lurigancho-Chosica", "lurigancho": "Lurigancho-Chosica", "cercado": "Cercado de Lima", "la molina": "La Molina" };
+  var VACIAS = ["quien", "quienes", "cual", "cuales", "como", "cuando", "donde", "cuanto", "cuantos", "cuantas", "este", "esta", "esto", "esos", "esas", "para", "pero", "sobre", "entre", "desde", "hasta", "tiene", "tienen", "hace", "hacen", "dime", "dame", "puedes", "saber", "hola", "senador", "senadora", "diputado", "diputada", "congresista", "alcalde", "alcaldesa", "presidente", "presidenta", "bancada", "partido", "distrito", "municipalidad", "congreso", "peru", "lima", "que", "del", "los", "las", "una", "uno", "por", "con", "son", "fue", "era"];
+
+  function palabras(t) { return U.normalizar(t).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; }); }
+
+  function distritoMencionado(texto) {
+    var t = " " + U.normalizar(texto).replace(/[^a-z0-9]+/g, " ") + " ", mejor = "", largo = 0;
+    CA.distritos.todos().concat(Object.keys(ALIAS_DISTRITOS)).forEach(function (d) {
+      var n = " " + U.normalizar(d).replace(/[^a-z0-9]+/g, " ") + " ";
+      if (t.indexOf(n) !== -1 && n.length > largo) { largo = n.length; mejor = ALIAS_DISTRITOS[d] || ALIAS_DISTRITOS[U.normalizar(d)] || d; }
+    });
+    return mejor;
+  }
+
+  function gobierno() {
+    return CA.gobierno.map(function (g) { return g.ref ? CA.legisladores.filter(function (l) { return l.id === g.ref; })[0] : g; }).filter(Boolean);
+  }
+
+  function nombreBancada(id) { var b = CA.bancadas.filter(function (x) { return x.id === id; })[0]; return b ? b.nombre : ""; }
+
+  function personasMencionadas(texto) {
+    var q = palabras(texto).filter(function (w) { return VACIAS.indexOf(w) === -1; });
+    if (!q.length) { return []; }
+    var todos = CA.legisladores.concat(CA.gobierno.filter(function (g) { return !g.ref; }));
+    var puntos = todos.map(function (x) {
+      var nt = palabras(x.nombre + " " + (x.id || "").replace(/-/g, " ")), coinc = q.filter(function (w) { return nt.indexOf(w) !== -1; });
+      var p = coinc.length >= 2 ? coinc.length * 3 : (coinc.length === 1 && coinc[0].length >= 6 ? 1 : 0);
+      return { x: x, p: p };
+    }).filter(function (r) { return r.p > 0; }).sort(function (a, b) { return b.p - a.p; });
+    if (!puntos.length) { return []; }
+    var tope = puntos[0].p;
+    return puntos.filter(function (r) { return r.p === tope; }).slice(0, 3).map(function (r) { return r.x; });
+  }
+
+  function lineaPersona(x) {
+    var cam = x.camara === "Senado" ? "senador(a)" : x.camara === "Diputados" ? "diputado(a)" : "";
+    return x.nombre + (x.cargo ? " — " + x.cargo : "") + (cam ? " (" + cam + " 2026–2031" + (x.distrito && x.distrito !== "Distrito nacional" ? " por " + x.distrito : x.distrito ? ", distrito nacional" : "") + ")" : "") +
+      (x.bancada ? ", bancada " + nombreBancada(x.bancada) : x.partido ? ", partido " + nombreBancada(x.partido) : "") + (x.resena ? ". " + x.resena : "");
+  }
+
+  function alcaldeDe(nombre) {
+    var i = CA.distritos.info(nombre);
+    if (nombre === CA.distritos.metro || nombre === "Cercado de Lima") {
+      var g = CA.gobierno[CA.gobierno.length - 1];
+      return { nombre: g.nombre, extra: "alcalde metropolitano de Lima desde octubre de 2025" + (nombre === "Cercado de Lima" ? " (gobierna el Cercado de Lima)" : "") };
+    }
+    return i.alcalde ? { nombre: i.alcalde, extra: (i.partidoAlcalde ? i.partidoAlcalde + ", " : "") + "periodo " + (i.periodoAlcalde || "2023 - 2026") } : null;
+  }
+
+  function lineaDistrito(nombre) {
+    var i = CA.distritos.info(nombre), a = alcaldeDe(nombre);
+    var ini = CA.bd.datos.iniciativas.filter(function (x) { return x.distrito === nombre; });
+    var rep = CA.distritos.publicados(nombre === CA.distritos.metro ? "" : nombre).length;
+    return nombre + ": " + (a ? "alcaldía a cargo de " + a.nombre + " (" + a.extra + "). " : "") + (i.poblacion ? "≈ " + U.numero(i.poblacion) + " habitantes. " : "") + (i.superficie ? i.superficie + " km². " : "") +
+      (i.resena ? i.resena + " " : "") + (ini.length ? "Iniciativas del distrito: " + ini.slice(0, 4).map(function (x) { return x.id + " «" + x.titulo + "»"; }).join("; ") + ". " : "") + "Reportes publicados en su foro: " + rep + ".";
+  }
+
+  function iniciativaPorTexto(texto) {
+    var m = /\b(pl|ord)[ -]?0*(\d{3,5})\b/i.exec(texto);
+    if (m) {
+      var id = m[1].toUpperCase() + "-" + ("0000" + m[2]).slice(-(m[1].toUpperCase() === "PL" ? 5 : 4));
+      var hallada = CA.bd.iniciativa(id) || CA.bd.datos.iniciativas.filter(function (x) { return x.id.replace(/\D/g, "") === m[2].replace(/^0+/, "") || x.id.replace(/\D/g, "").replace(/^0+/, "") === m[2].replace(/^0+/, ""); })[0];
+      if (hallada) { return hallada; }
+    }
+    var q = palabras(texto).filter(function (w) { return VACIAS.indexOf(w) === -1; });
+    var mejor = null, punto = 0;
+    CA.bd.datos.iniciativas.forEach(function (x) {
+      var tt = palabras(x.titulo), p = q.filter(function (w) { return tt.indexOf(w) !== -1; }).length;
+      if (p > punto) { punto = p; mejor = x; }
+    });
+    return punto >= 3 ? mejor : null;
+  }
+
+  function lineaIniciativa(i) {
+    var r = CA.bd.resultados(i.id), n = r.total[0] + r.total[1] + r.total[2], p = CA.iniciativas.porcentajes(r.total);
+    return i.id + " «" + i.titulo + "» — " + (i.distrito ? "ordenanza de " + i.distrito : "proyecto de ley nacional") + ", tema " + i.tema + ", " + (CA.iniciativas.enConsulta(i) ? "en consulta hasta el " + U.formatoFecha(i.cierre) : "consulta cerrada") +
+      ", " + U.numero(n) + " posturas (" + p[0] + " % respaldo, " + p[1] + " % observo, " + p[2] + " % rechazo). Propone: " + i.ficha.propone + " Artículos: " + i.articulos.map(function (a) { return a.n + ") " + a.titulo; }).join("; ") + ".";
+  }
+
+  function tendencias() {
+    var d = CA.bd.datos;
+    var top = d.iniciativas.filter(CA.iniciativas.enConsulta).sort(function (a, b) { return CA.bd.resultados(b.id).participantes - CA.bd.resultados(a.id).participantes; }).slice(0, 3);
+    var reportes = (d.foro || []).filter(function (r) { return r.estado === "Publicada"; }).sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); }).slice(0, 3);
+    var comentarios = d.comentarios.slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); }).slice(0, 2);
+    var propuestas = d.propuestas.filter(function (p) { return p.estado === "Reuniendo apoyos"; }).sort(function (a, b) { return b.apoyos / b.meta - a.apoyos / a.meta; }).slice(0, 2);
+    return "LO MÁS COMENTADO Y RECIENTE AHORA: Iniciativas con más participación: " + top.map(function (i) { return i.id + " «" + i.titulo + "» (" + U.numero(CA.bd.resultados(i.id).participantes) + " posturas)"; }).join("; ") + ". " +
+      (propuestas.length ? "Propuestas del Muro más cerca de su meta: " + propuestas.map(function (p) { return p.id + " «" + p.titulo + "» en " + p.distrito + " (" + p.apoyos + " de " + p.meta + " apoyos)"; }).join("; ") + ". " : "") +
+      (reportes.length ? "Últimos reportes del foro: " + reportes.map(function (r) { return "«" + r.titulo + "» en " + r.distrito; }).join("; ") + ". " : "") +
+      (comentarios.length ? "Últimos comentarios en debates: " + comentarios.map(function (c) { return c.alias + " en " + c.iniciativaId; }).join("; ") + "." : "");
+  }
+
+  function resumenPlataforma() {
+    var d = CA.bd.datos, sen = CA.legisladores.filter(function (l) { return l.camara === "Senado"; }).length, dip = CA.legisladores.length - sen;
+    return "DATOS GENERALES DE LA PLATAFORMA: " + d.iniciativas.length + " iniciativas (" + d.iniciativas.filter(CA.iniciativas.enConsulta).length + " en consulta), " + d.propuestas.length + " propuestas vecinales en el Muro, " + CA.distritos.todos().length + " distritos de Lima Metropolitana con ficha y foro. Congreso 2026–2031: " + sen + " senadores y " + dip + " diputados en " + CA.bancadas.length + " bancadas (" +
+      CA.bancadas.map(function (b) { return b.nombre + " " + CA.legisladores.filter(function (l) { return l.bancada === b.id; }).length; }).join(", ") + "). Gobierno: " + gobierno().map(function (g) { return g.nombre + " (" + g.cargo + ")"; }).join("; ") + ".";
+  }
+
+  /* Respuestas exactas sacadas de los datos: no pasan por la IA para que nunca inventen */
+  function respuestaDirecta(texto) {
+    var t = U.normalizar(texto), d = distritoMencionado(texto);
+    var enlaces = [];
+    if (/alcald/.test(t) && (d || /\blima\b|metropolitan/.test(t))) {
+      var nombre = d || CA.distritos.metro, a = alcaldeDe(nombre);
+      if (a) {
+        enlaces.push(["Ver ficha de " + nombre, "#/distritos/" + CA.distritos.slug(nombre)]);
+        return { de: "bot", kb: true, enlaces: enlaces, texto: "El alcalde" + (nombre === CA.distritos.metro ? " metropolitano de Lima" : " de " + nombre) + " es " + a.nombre + " (" + a.extra + ")." + (nombre !== CA.distritos.metro && nombre !== "Cercado de Lima" ? " Dato de Wikipedia; las elecciones municipales de octubre de 2026 renuevan las alcaldías desde enero de 2027." : "") };
+      }
+    }
+    if (d && /(cuantos|cuantas|poblacion|habitantes|viven)/.test(t)) {
+      var i = CA.distritos.info(d);
+      if (i.poblacion) { return { de: "bot", kb: true, enlaces: [["Ver ficha de " + d, "#/distritos/" + CA.distritos.slug(d)]], texto: d + " tiene aproximadamente " + U.numero(i.poblacion) + " habitantes" + (i.anioPoblacion ? " (dato de " + i.anioPoblacion + ")" : "") + (i.superficie ? " y " + i.superficie + " km²" : "") + "." }; }
+    }
+    var cargos = gobierno().filter(function (x) { return x.cargo; }), hit = null;
+    if (/vicepresiden/.test(t)) { hit = cargos.filter(function (x) { return /vicepresiden/i.test(x.cargo); }); }
+    else if (/consejo de ministros|premier|primer ministro/.test(t)) { hit = cargos.filter(function (x) { return /Consejo de Ministros/i.test(x.cargo); }); }
+    else if (/presiden/.test(t) && /senado/.test(t)) { hit = cargos.filter(function (x) { return /Presidente del Senado/i.test(x.cargo); }); }
+    else if (/presiden/.test(t) && /(diputados|camara)/.test(t)) { hit = cargos.filter(function (x) { return /Diputados/i.test(x.cargo); }); }
+    else if (/presiden/.test(t) && /(republica|peru|pais|gobierno|quien)/.test(t)) { hit = cargos.filter(function (x) { return /^Presiden.* de la Rep/i.test(x.cargo); }); }
+    if (hit && hit.length) { return { de: "bot", kb: true, enlaces: [["Ver Parlamentarios y autoridades", "#/parlamentarios"]], texto: hit.map(function (x) { return x.nombre + " — " + x.cargo + (x.resena ? ". " + x.resena : ""); }).join("\n") }; }
+    if (/cuantos (senadores|diputados|congresistas|parlamentarios)|cuantas bancadas|cuantos integrantes/.test(t) && !CA.bancadas.some(function (x) { return t.indexOf(U.normalizar(x.nombre)) !== -1; })) {
+      var s = CA.legisladores.filter(function (l) { return l.camara === "Senado"; }).length;
+      return { de: "bot", kb: true, enlaces: [["Ver Parlamentarios", "#/parlamentarios"]], texto: "El Congreso 2026–2031 tiene " + CA.legisladores.length + " integrantes: " + s + " senadores y " + (CA.legisladores.length - s) + " diputados, en " + CA.bancadas.length + " bancadas: " + CA.bancadas.map(function (b) { return b.nombre + " (" + CA.legisladores.filter(function (l) { return l.bancada === b.id; }).length + ")"; }).join(", ") + "." };
+    }
+    var b = CA.bancadas.filter(function (x) { return t.indexOf(U.normalizar(x.nombre)) !== -1; })[0];
+    if (b && /bancada|integrantes|cuantos|quienes|partido|grupo/.test(t)) {
+      var m = CA.legisladores.filter(function (l) { return l.bancada === b.id; }), voz = m.filter(function (l) { return l.portavoz; });
+      return { de: "bot", kb: true, enlaces: [["Ver Parlamentarios", "#/parlamentarios"]], texto: b.nombre + " tiene " + m.length + " congresistas (" + m.filter(function (l) { return l.camara === "Senado"; }).length + " senadores y " + m.filter(function (l) { return l.camara !== "Senado"; }).length + " diputados)." + (voz.length ? " Voceros: " + voz.map(function (l) { return l.nombre; }).join(", ") + "." : "") };
+    }
+    var ps = personasMencionadas(texto);
+    if (ps.length && ps.length <= 2 && (/quien es|quien|senador|diputad|congresista|parlamentari|bancada|biograf|informacion|datos|que hace|de que partido/.test(t) || palabras(texto).length <= 4)) {
+      return { de: "bot", kb: true, enlaces: [["Ver Parlamentarios", "#/parlamentarios"]], texto: ps.map(lineaPersona).join("\n") };
+    }
+    var ini = iniciativaPorTexto(texto);
+    if (ini && /(iniciativa|ordenanza|proyecto|pl-|ord-|que propone|de que trata|estado|cuantas posturas|cuanto apoyo|articulos)/.test(t)) {
+      return { de: "bot", kb: true, enlaces: [["Abrir " + ini.id, "#/iniciativas/" + ini.id]], texto: lineaIniciativa(ini) };
+    }
+    if (/(ultimo|reciente|tendencia|mas comentad|mas popular|se esta hablando|se habla|que hay de nuevo|novedades|lo mas)/.test(t)) {
+      return { de: "bot", kb: true, enlaces: [["Ver iniciativas", "#/iniciativas"]], texto: tendencias().replace(/^LO MÁS COMENTADO Y RECIENTE AHORA: /, "Esto es lo más comentado y reciente ahora: ") };
+    }
+    return null;
+  }
+
+  /* Contexto de entidades que se envía a la IA junto a la pregunta */
+  function contextoEntidades(texto) {
+    var partes = [], d = distritoMencionado(texto), ps = personasMencionadas(texto), ini = iniciativaPorTexto(texto);
+    if (d) { partes.push("DISTRITO MENCIONADO — " + lineaDistrito(d)); }
+    if (ps.length) { partes.push("PERSONAS DE LA PLATAFORMA MENCIONADAS — " + ps.map(lineaPersona).join(" | ")); }
+    if (ini) { partes.push("INICIATIVA MENCIONADA — " + lineaIniciativa(ini)); }
+    return partes.join("\n");
+  }
+
   function relevantes(texto) {
     var t = U.normalizar(texto);
     return BASE.map(function (e) {
@@ -146,8 +298,11 @@ CA.asistente = (function () {
   }
 
   function contextoIA(texto) {
-    var rel = relevantes(texto);
-    return (contextoPagina() + (rel.length ? "\n\nRESPUESTAS OFICIALES DEL EQUIPO RELACIONADAS CON LA PREGUNTA (basa tu respuesta en ellas):\n- " + rel.join("\n- ") : "")).slice(0, 4200);
+    var rel = relevantes(texto), ent = contextoEntidades(texto);
+    var reglas = "REGLA ESTRICTA: usa solo los datos de este contexto y de tus instrucciones. Nunca inventes nombres de personas, cifras ni fechas; si el dato no está aquí, di «No tengo ese dato en la plataforma» y sugiere dónde mirar.";
+    var texto1 = [reglas, contextoPagina(), ent, resumenPlataforma(), tendencias()].filter(Boolean).join("\n\n");
+    var cierre = rel.length ? "\n\nRESPUESTAS OFICIALES DEL EQUIPO RELACIONADAS (basa tu respuesta en ellas):\n- " + rel.join("\n- ") : "";
+    return (texto1.slice(0, 4500 - Math.min(cierre.length, 1000)) + cierre).slice(0, 4500);
   }
 
   function sugerenciasPagina() {
@@ -229,6 +384,8 @@ CA.asistente = (function () {
     historial.push({ de: "yo", texto: texto });
     pintar();
     pensando(true);
+    var directa = respuestaDirecta(texto);
+    if (directa) { window.setTimeout(function () { pensando(false); historial.push(directa); pintar(); }, 450); return; }
     var local = responder(texto);
     if (CA.config && CA.config.asistenteURL) {
       /* Si el modelo se niega a algo que la base del equipo sí responde, se usa la respuesta de la base */

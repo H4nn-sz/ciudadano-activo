@@ -726,3 +726,6 @@ html.modo-oscuro .guia-texto { background: #16283a; }
 .carrusel__pausa { position: absolute; right: .75rem; top: .75rem; min-height: 44px; padding: .4rem .9rem; border-radius: 999px; border: 0; background: rgba(8, 43, 71, .78); color: #fff; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .carrusel__pausa:hover { background: rgba(8, 43, 71, .95); }
 @media (prefers-reduced-motion: reduce) { .portada__carrusel .portada__foto { transition: none; } }
+
+.foto-credito { margin: .35rem 0 0; padding: 0 1rem; font-size: .75rem; color: var(--texto-suave); }
+.foto-credito a { color: inherit; }

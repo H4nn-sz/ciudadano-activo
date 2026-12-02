@@ -103,6 +103,12 @@ CA.iniciativas = (function () {
     });
   }
 
+  function creditoFoto(i) {
+    var c = i.imagenCredito;
+    if (!c) { return ""; }
+    return "<p class='foto-credito'>Foto: <a href='" + U.esc(c.url) + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo.replace(/\.jpe?g$/i, "")) + "</a>" + (c.autor ? " · " + U.esc(c.autor) : "") + (c.licencia ? " · " + U.esc(c.licencia) : "") + "</p>";
+  }
+
   function foto(i, clase) {
     return i.imagen ? "<img" + (clase ? " class='" + clase + "'" : "") + " src='" + i.imagen + "' alt='" + U.esc(i.imagenAlt || "") + "' loading='lazy'>" : "";
   }
@@ -112,11 +118,10 @@ CA.iniciativas = (function () {
     return "<article class='iniciativa'>" +
       "<div class='iniciativa__foto'>" + foto(i) + "<span class='lugar'>" + CA.icono("map-pin") + U.esc(ambito(i)) + "</span><div class='etiquetas'>" +
       (urgente(i) ? "<span class='etiqueta etiqueta--urgente'>" + CA.icono("clock") + textoCierre(i) + "</span>" :
-        "<span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span>") + "</div></div>" +
+        e.clase === "consulta" ? "" : "<span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span>") + "</div></div>" +
       "<div class='iniciativa__cuerpo'>" +
-      "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tema) + " · " + U.esc(ambito(i)) + "</p>" +
+      "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tema) + "</p>" +
       "<h3><a href='#/iniciativas/" + i.id + "'>" + U.esc(i.titulo) + "</a></h3>" +
-      "<p class='iniciativa__resumen'>" + U.esc(i.ficha.propone) + "</p>" +
       "<div class='iniciativa__pie'>" + barra(p) +
       "<p class='meta meta--fila'><span><strong>" + p[0] + " %</strong> respalda · " + U.numero(r.participantes) + " posturas</span><span>" + (enConsulta(i) ? textoCierre(i) : "Cerrada") + "</span></p>" +
       "</div></div></article>";
@@ -381,7 +386,7 @@ CA.iniciativas = (function () {
     var siguiendo = u && u.siguiendo.indexOf(id) !== -1;
     var paneles = { resumen: panelResumen, comparativo: panelComparativo, texto: panelTexto, debate: panelDebate, resultados: panelResultados, antecedentes: panelAntecedentes };
     $("#contenido-detalle").html(
-      foto(i, "detalle__foto") + "<div class='detalle'>" +
+      foto(i, "detalle__foto") + creditoFoto(i) + "<div class='detalle'>" +
       "<header class='detalle__cabecera'><div class='etiquetas'><span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span><span class='etiqueta'>" + CA.icono("map-pin") + U.esc(ambito(i)) + "</span><span class='etiqueta'>" + CA.icono("clock") + textoCierre(i) + "</span></div>" +
       "<h2 id='titulo-detalle'>" + U.esc(i.titulo) + "</h2><p class='meta'>" + i.id + " · " + U.esc(a.nombre) + " · " + U.esc(a.cargo) + "</p></header>" +
       "<aside class='detalle__lado'>" + bloquePostura(i) + lineaTiempo(i) +
