@@ -19,7 +19,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/ancon.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Samuel_Daza"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Samuel_Daza",
+  "fotoAlcalde": "./assets/images/alcaldes/ancon.jpg",
+  "fotoFuente": "imagen aportada por el equipo del proyecto"
  },
  "Ate": {
   "slug": "ate",
@@ -286,7 +288,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/lurin.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Juan_Ra%C3%BAl_Marticorena"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Juan_Ra%C3%BAl_Marticorena",
+  "fotoAlcalde": "./assets/images/alcaldes/lurin.jpg",
+  "fotoFuente": "imagen aportada por el equipo del proyecto"
  },
  "Magdalena del Mar": {
   "slug": "magdalena-del-mar",
@@ -558,11 +562,13 @@ CA.distritosInfo = {
   "poblacion": 232739,
   "anioPoblacion": "2023",
   "superficie": "10.69",
-  "alcalde": "Olimpio Alegría",
-  "partidoAlcalde": "Alianza para el Progreso",
-  "periodoAlcalde": "2023-2026",
+  "alcalde": "Ruth Cuno Chura",
+  "partidoAlcalde": "",
+  "periodoAlcalde": "2023 - 2026 (en funciones)",
   "imagen": "./assets/images/distritos/santa-anita.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/santa-anita.jpg",
+  "fotoFuente": "imagen aportada por el equipo del proyecto"
  },
  "Santa María del Mar": {
   "slug": "santa-maria-del-mar",
@@ -576,7 +582,9 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/santa-maria-del-mar.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hugo_Monteverde"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Hugo_Monteverde",
+  "fotoAlcalde": "./assets/images/alcaldes/santa-maria-del-mar.jpg",
+  "fotoFuente": "imagen aportada por el equipo del proyecto"
  },
  "Santa Rosa": {
   "slug": "santa-rosa",
@@ -630,11 +638,13 @@ CA.distritosInfo = {
   "poblacion": 441794,
   "anioPoblacion": "2023",
   "superficie": "35.46",
-  "alcalde": "Guido Iñigo Peralta",
-  "partidoAlcalde": "",
+  "alcalde": "Marcelino Huamán",
+  "partidoAlcalde": "Alianza para el Progreso",
   "imagen": "./assets/images/distritos/villa-el-salvador.jpg",
   "tipoImagen": "distrito",
-  "periodoAlcalde": "2023 - 2026"
+  "periodoAlcalde": "2027 - 2030 (electo en octubre de 2026)",
+  "fotoAlcalde": "./assets/images/alcaldes/villa-el-salvador.jpg",
+  "fotoFuente": "imagen aportada por el equipo del proyecto"
  },
  "Villa María del Triunfo": {
   "slug": "villa-maria-del-triunfo",

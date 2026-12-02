@@ -123,7 +123,7 @@ CA.distritos = (function () {
       "<p class='meta'>" + (alcaldia.partido ? U.esc(alcaldia.partido) + " · " : "") + (alcaldia.periodo ? "periodo " + U.esc(alcaldia.periodo) : "") + "</p>" +
       "<p>" + U.esc(funcion) + "</p>" +
       (fuente ? "<p class='meta'><a href='" + U.esc(fuente) + "' data-externo='Wikipedia'>Más sobre " + U.esc(alcaldia.nombre) + " en Wikipedia</a></p>" : "") +
-      (!metro && i.fotoPagina ? "<p class='meta'>Foto: <a href='" + U.esc(i.fotoPagina) + "' data-externo='" + U.esc(i.fotoFuente || "gob.pe (portal del Estado peruano)") + "'>" + U.esc(i.fotoFuente || "gob.pe") + "</a></p>" : "") + "</div></div>" +
+      (!metro && i.fotoFuente ? "<p class='meta'>Foto: " + (i.fotoPagina ? "<a href='" + U.esc(i.fotoPagina) + "' data-externo='" + U.esc(i.fotoFuente) + "'>" + U.esc(i.fotoFuente) + "</a>" : U.esc(i.fotoFuente)) + "</p>" : (!metro && i.fotoPagina ? "<p class='meta'>Foto: <a href='" + U.esc(i.fotoPagina) + "' data-externo='gob.pe (portal del Estado peruano)'>gob.pe</a></p>" : "")) + "</div></div>" +
       "<p class='meta'>Esta plataforma no le atribuye opiniones ni propuestas: la alcaldía solo observa las consultas y responde a las propuestas vecinales.</p>";
   }
 
