@@ -835,3 +835,15 @@ html.modo-oscuro .articulo-argumentos > div + div { background: #3a2f10; }
 @media (max-width: 900px) { .articulo-columnas, .articulo-argumentos, .articulo-nav { grid-template-columns: 1fr; } .articulo-lateral { position: static; } }
 
 .articulo-parrafo { line-height: 1.75; }
+
+/* ---------- Textos escritos por las personas: nunca se salen de su caja ---------- */
+.comentarios li { grid-template-columns: 36px minmax(0, 1fr); }
+.comentarios li > div, .respuestas li > div, .reporte__cuerpo, .propuesta__cuerpo, .detalle-propuesta { min-width: 0; }
+.comentarios p, .comentarios strong, .respuestas p, .reporte p, .reporte h4, .propuesta h3, .propuesta p, .detalle-propuesta p, .detalle-propuesta h2,
+.respuesta-oficial p, .burbuja p, .lista-avisos li, .lista-enlaces strong, .criticas li, .perfil__foto p { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Eliminar lo propio: papelera discreta en la cabecera */
+.comentario__cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.comentario__borrar { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 50%; background: transparent; color: var(--texto-suave); cursor: pointer; }
+.comentario__borrar:hover, .comentario__borrar:focus-visible { background: var(--error-fondo); color: var(--error); }
+.comentario__borrar .icono { width: 18px; height: 18px; }

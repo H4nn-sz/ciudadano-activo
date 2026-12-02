@@ -44,6 +44,9 @@ class Moderador {
     return false;
   }
 
+  /* Relleno sin sentido: palabras larguísimas o la misma letra repetida muchas veces */
+  sinSentido(texto) { return /\S{41,}/.test(texto) || /([^\s\d.\-_])\1{7,}/i.test(texto); }
+
   esPublicidad(texto) {
     var t = CA.util.normalizar(texto);
     if (/(https?:\/\/|www\.|\.(com|net|xyz|ru|top)\b)/.test(t)) { return true; }
@@ -74,6 +77,9 @@ class Moderador {
     }
     if (this.esPublicidad(texto)) {
       return { motivo: "enlace o publicidad", mensaje: "No se publicó: se detectó un enlace o publicidad no relacionada con la norma." };
+    }
+    if (this.sinSentido(texto)) {
+      return { motivo: "texto sin sentido", mensaje: "No se publicó: hay letras repetidas o palabras sin espacios. Escribe tu aporte con palabras." };
     }
     var igual = CA.util.normalizar(texto);
     for (var i = 0; i < yaPublicados.length; i++) {

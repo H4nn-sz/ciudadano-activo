@@ -560,6 +560,23 @@ window.CA_PRUEBAS = (function () {
     u.distrito = "Santiago de Surco"; u.distritoCambiado = null; CA.bd.guardar();
   });
 
+  caso("HU-030", "Texto de relleno rechazado y sin desbordar la pantalla", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await detalle("ORD-0142", "debate");
+    var relleno = new Array(12).join("sdfsdffffffffffff");
+    var antes = CA.bd.datos.comentarios.length;
+    await comentar(relleno);
+    exigir(CA.bd.datos.comentarios.length === antes && /sin espacios/.test(texto("#com-mensaje")), "publicó texto de relleno");
+    CA.bd.datos.comentarios.push({ id: "largo-1", iniciativaId: "ORD-0142", articulo: 1, postura: "Respaldo", alias: "Prueba Larga", autor: u.seudonimo, fecha: new Date().toISOString(), utiles: [], noUtiles: [], respuestas: [], texto: relleno, distrito: "Santiago de Surco" });
+    await detalle("ORD-0142", "resumen"); await detalle("ORD-0142", "debate");
+    $("#com-orden").val("recientes").trigger("change"); await espera();
+    var caja = $("[data-eliminar-comentario='largo-1']").closest("li")[0];
+    exigir(caja && caja.scrollWidth <= caja.clientWidth + 1, "el texto largo se sale de su caja");
+    $("[data-eliminar-comentario='largo-1']").trigger("click"); await espera();
+    $("[data-confirmar-borrado]").trigger("click"); await espera();
+    exigir(!CA.bd.datos.comentarios.some(function (c) { return c.id === "largo-1"; }), "no eliminó tras confirmar");
+  });
+
   caso("HU-029", "Útil, no útil y respuestas en el debate", async function () {
     await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
     await detalle("ORD-0142", "debate");
@@ -575,6 +592,8 @@ window.CA_PRUEBAS = (function () {
     llenar({ "resp-texto": "Estoy de acuerdo, y propongo revisar también el mantenimiento." }); await enviar("[data-form-respuesta='c1']");
     exigir(c.respuestas.length === n + 1 && /Estoy de acuerdo/.test(texto("#panel-detalle .respuestas")), "la respuesta no se publicó");
     $("[data-eliminar-respuesta]").first().trigger("click"); await espera();
+    exigir(/no se puede deshacer/.test(texto("#cuerpo-mensaje")) && c.respuestas.length === n + 1, "eliminó sin pedir confirmación");
+    $("[data-confirmar-borrado]").trigger("click"); await espera();
     exigir(c.respuestas.length === n, "no eliminó la respuesta propia");
     exigir(!/^Vecin[oa] \d+/.test(c.alias) && /^\S+ \S+/.test(c.alias), "los nombres de demostración no son nombre y apellido");
     c.noUtiles = c.noUtiles.filter(function (x) { return x !== u.seudonimo; }); c.utiles = c.utiles.filter(function (x) { return x !== u.seudonimo; });
