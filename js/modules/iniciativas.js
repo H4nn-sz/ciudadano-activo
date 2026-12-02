@@ -462,7 +462,9 @@ CA.iniciativas = (function () {
       "<div class='articulo-columnas'><div class='articulo-cuerpo'>" +
       "<section class='articulo-simple'><h2>En palabras simples</h2><p>" + U.esc(x.simple) + "</p></section>" +
       "<h2>Texto completo del artículo</h2><ol class='articulo-incisos'>" + x.incisos.map(function (t, m) { return "<li" + (m === 0 ? " class='articulo-incisos__base'" : "") + "><span>" + a.n + "." + (m + 1) + "</span><p>" + U.esc(t) + "</p></li>"; }).join("") + "</ol>" +
-      "<p class='meta'>El numeral " + a.n + ".1 es el texto de la consulta; los demás lo desarrollan con fines explicativos. Documento de demostración, sin valor oficial.</p>" +
+      "<p class='meta'>El numeral " + a.n + ".1 es el texto de la consulta; los demás lo desarrollan con fines explicativos.</p>" +
+      "<h2>Cómo se aplica</h2>" + x.aplicacion.map(function (t) { return "<p class='articulo-parrafo'>" + U.esc(t) + "</p>"; }).join("") +
+      lista("Cómo se verifica su cumplimiento", x.verificacion) +
       lista("Qué cambia en la práctica", x.cambia) +
       "<h2>Argumentos sobre la iniciativa</h2><div class='articulo-argumentos'><div><h3>A favor</h3><ul>" + i.comparativo.respaldo.map(function (c) { return "<li>" + U.esc(c.texto) + "<small>Fuente: " + U.esc(c.fuente) + "</small></li>"; }).join("") + "</ul></div>" +
       "<div><h3>Observaciones y riesgos</h3><ul>" + i.comparativo.observacion.map(function (c) { return "<li>" + U.esc(c.texto) + "<small>Fuente: " + U.esc(c.fuente) + "</small></li>"; }).join("") + "</ul></div></div>" +

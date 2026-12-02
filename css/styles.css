@@ -833,3 +833,5 @@ html.modo-oscuro .articulo-simple { background: #3a2f10; }
 html.modo-oscuro .articulo-argumentos > div { background: #12301b; }
 html.modo-oscuro .articulo-argumentos > div + div { background: #3a2f10; }
 @media (max-width: 900px) { .articulo-columnas, .articulo-argumentos, .articulo-nav { grid-template-columns: 1fr; } .articulo-lateral { position: static; } }
+
+.articulo-parrafo { line-height: 1.75; }

@@ -49,7 +49,22 @@ CA.articuloExtenso = function (i, a) {
     var s = t.replace(/\{responsable\}/g, responsable).replace(/\{ambito\}/g, ambito).replace(/\{propone\}/g, i.ficha.propone).replace(/\{costo\}/g, i.ficha.costo);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
+  var tema = CA.temasExtensos[i.tema] || CA.temasExtensos["Presupuesto"];
+  var nombre = a.titulo.toLowerCase();
+  var aplicacion = [
+    "Para aplicar el artículo sobre " + nombre + ", " + responsable + " designa un área responsable dentro de los quince días siguientes a su aprobación y publica el nombre de quien la dirige, su medio de contacto y el horario de atención. Esa área reúne la información de partida de " + ambito + ", identifica los recursos disponibles y propone un calendario de trabajo que pueda ser revisado por la ciudadanía antes de iniciar.",
+    "La puesta en marcha se hace por etapas. En la primera se levanta el diagnóstico y se recogen aportes de las personas directamente afectadas; en la segunda se ejecutan las acciones prioritarias; en la tercera se corrigen las dificultades detectadas y se amplía la cobertura. En todas las etapas se documentan las decisiones tomadas y las razones que las sustentan.",
+    "En materia de " + i.tema.toLowerCase() + ", la aplicación considera " + tema.enfoque + " Cuando existan situaciones no previstas en el texto, se resuelven atendiendo a la finalidad de la iniciativa y al interés de la población, dejando constancia escrita del criterio utilizado."
+  ];
+  var verificacion = [
+    "Existe un responsable designado y publicado, con datos de contacto vigentes.",
+    "El cronograma se publicó antes de iniciar y cada cambio tiene su justificación.",
+    "Hay al menos un indicador medible, con línea de base y meta: " + tema.indicador + ".",
+    "Las observaciones ciudadanas recibidas sobre este artículo tienen respuesta registrada.",
+    "El informe periódico incluye el avance de este artículo, sus dificultades y las medidas correctivas."
+  ];
   return {
+    aplicacion: aplicacion, verificacion: verificacion,
     breve: a.texto.length > 120 ? a.texto.slice(0, 117).replace(/\s+\S*$/, "") + "…" : a.texto,
     incisos: [a.texto].concat(tipo.incisos.map(llenar)),
     simple: tipo.simple,
@@ -67,4 +82,56 @@ CA.autoridadDelAmbito = function (i) {
   }
   var mesa = CA.gobierno.map(function (g) { return g.ref ? CA.legisladores.filter(function (l) { return l.id === g.ref; })[0] : g; }).filter(function (g) { return g && /Presidente del Senado|Diputados/i.test(g.cargo || ""); });
   return { cargo: "Congreso de la República", nombre: mesa.map(function (m) { return m.nombre; }).join(" y ") || "Congreso de la República", detalle: mesa.map(function (m) { return (m.cargo || "").split("·")[0].trim(); }).join(" · "), foto: mesa[0] && mesa[0].foto || "", info: {} };
+};
+
+/* Textos de contexto por tema, usados en el expediente y en la página de cada artículo */
+CA.temasExtensos = {
+  "Seguridad Ciudadana": {
+    problema: "La percepción de inseguridad modifica la forma en que las personas usan su ciudad. Calles sin iluminación, tiempos de respuesta desconocidos y la falta de canales confiables de aviso hacen que muchas familias eviten parques y paraderos, que comercios cierren antes y que parte de los hechos no llegue a denunciarse.",
+    justificacion: "Intervenir con información pública, infraestructura y coordinación permite actuar sobre las condiciones que facilitan el delito, no solo sobre sus consecuencias. La experiencia de gestión local muestra que lo que se mide y se publica se atiende mejor.",
+    enfoque: "la prevención, la atención oportuna a las víctimas, el respeto de los derechos fundamentales y la protección de la identidad de quien reporta.",
+    indicador: "tiempo de respuesta ante una alerta y número de incidencias registradas por zona",
+    marco: ["Ley N.° 27933, del Sistema Nacional de Seguridad Ciudadana."],
+    glosario: [["Serenazgo", "Servicio municipal de vigilancia y apoyo a la seguridad ciudadana."], ["Incidencia", "Hecho reportado que afecta la seguridad o la convivencia en un lugar determinado."]]
+  },
+  "Transporte": {
+    problema: "Moverse por la ciudad consume tiempo, dinero y salud. Paraderos sin señalización, veredas interrumpidas y unidades sin accesibilidad afectan con mayor fuerza a quienes tienen menos alternativas: escolares, personas adultas mayores, personas con discapacidad y trabajadores que viajan de noche.",
+    justificacion: "Ordenar y hacer accesible la movilidad mejora el acceso al estudio, al trabajo y a los servicios. Las intervenciones graduales, con metas visibles, permiten corregir a tiempo y repartir la inversión.",
+    enfoque: "la seguridad vial, la accesibilidad universal, la prioridad de peatones y ciclistas y la coordinación entre municipalidades y operadores.",
+    indicador: "porcentaje de paraderos o tramos accesibles y número de incidentes de tránsito",
+    marco: ["Ley N.° 27181, General de Transporte y Tránsito Terrestre."],
+    glosario: [["Paradero", "Punto autorizado para el ascenso y descenso de pasajeros."], ["Accesibilidad universal", "Condición que permite el uso de un espacio o servicio por todas las personas."]]
+  },
+  "Ambiente": {
+    problema: "La acumulación de residuos, la pérdida de áreas verdes y el calor en las calles deterioran la salud y el uso del espacio público. Sin horarios claros, puntos de acopio ni responsables de mantenimiento, las mejoras duran poco.",
+    justificacion: "La gestión ambiental cercana al vecino reduce riesgos sanitarios, ahorra recursos y crea hábitos sostenibles. Medir y publicar resultados ayuda a mantener el compromiso en el tiempo.",
+    enfoque: "la reducción en la fuente, el uso eficiente del agua, la participación de recicladores formalizados y la educación ambiental.",
+    indicador: "toneladas recuperadas, superficie de áreas verdes mantenidas y consumo de agua de riego",
+    marco: ["Ley N.° 28611, General del Ambiente.", "Decreto Legislativo N.° 1278, Ley de Gestión Integral de Residuos Sólidos."],
+    glosario: [["Residuos sólidos", "Materiales desechados que requieren manejo adecuado."], ["Especie nativa", "Planta propia de la región, adaptada a su clima."]]
+  },
+  "Salud": {
+    problema: "Muchas personas postergan la atención por distancia, horarios o desconocimiento. La falta de controles preventivos y de espacios saludables hace que problemas tratables lleguen tarde a los establecimientos de salud.",
+    justificacion: "La prevención y la promoción de la salud tienen mayor alcance cuando se realizan donde la gente vive y trabaja, coordinadas con el establecimiento más cercano y con derivación efectiva.",
+    enfoque: "la prevención, la confidencialidad de la información de salud, la atención sin discriminación y la continuidad del cuidado.",
+    indicador: "número de atenciones preventivas, derivaciones efectivas y cobertura por grupo de edad",
+    marco: ["Ley N.° 26842, General de Salud."],
+    glosario: [["Prevención", "Acciones para evitar una enfermedad o detectarla a tiempo."], ["Derivación", "Traslado de la atención de una persona a un establecimiento con mayor capacidad."]]
+  },
+  "Educación": {
+    problema: "Las brechas de aprendizaje y de conectividad limitan oportunidades. No todos los estudiantes cuentan con un lugar para estudiar, acompañamiento o acceso estable a internet fuera del aula.",
+    justificacion: "Habilitar espacios y servicios complementarios en el entorno del estudiante fortalece la permanencia escolar y reduce desigualdades, con costos moderados cuando se aprovechan locales existentes.",
+    enfoque: "la protección de niñas, niños y adolescentes, la equidad, la calidad medible y el voluntariado con capacitación.",
+    indicador: "asistencia, horas de uso y mejora en resultados de aprendizaje",
+    marco: ["Ley N.° 28044, General de Educación."],
+    glosario: [["Brecha digital", "Diferencia en el acceso y uso de tecnologías entre grupos de personas."], ["Reforzamiento", "Apoyo adicional para consolidar aprendizajes."]]
+  },
+  "Presupuesto": {
+    problema: "Cuando el gasto público se informa tarde, en lenguaje técnico o de forma incompleta, la ciudadanía no puede saber qué obras avanzan, cuáles se detuvieron ni por qué.",
+    justificacion: "La transparencia activa y el presupuesto participativo permiten priorizar con la gente, detectar retrasos y fortalecer la confianza en las instituciones.",
+    enfoque: "la transparencia, el uso de datos abiertos, la rendición de cuentas y la participación informada.",
+    indicador: "porcentaje de proyectos con ficha actualizada y plazo promedio de respuesta a consultas",
+    marco: ["Ley N.° 28056, Marco del Presupuesto Participativo."],
+    glosario: [["Presupuesto participativo", "Proceso en que la población interviene en la priorización de proyectos."], ["Dato abierto", "Información publicada en un formato que puede descargarse y reutilizarse."]]
+  }
 };
