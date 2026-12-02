@@ -97,12 +97,16 @@ $(function () {
     $("html").toggleClass(clase, activa);
     $(boton).attr("aria-pressed", String(activa));
     preferencia(clave, activa);
-    U.aviso((clave === "contraste" ? "Alto contraste " : "Texto grande ") + (activa ? "activado." : "desactivado."), "info");
+    /* El modo oscuro y el alto contraste no se combinan: activar uno apaga el otro */
+    var opuesto = { oscuro: ["#btn-contraste", "alto-contraste", "contraste"], contraste: ["#btn-oscuro", "modo-oscuro", "oscuro"] }[clave];
+    if (activa && opuesto) { $("html").removeClass(opuesto[1]); $(opuesto[0]).attr("aria-pressed", "false"); preferencia(opuesto[2], false); }
+    var nombres = { contraste: "Alto contraste ", oscuro: "Modo oscuro ", texto: "Texto grande " };
+    U.aviso(nombres[clave] + (activa ? "activado." : "desactivado."), "info");
   }
 
   function iniciarAccesibilidad() {
-    [["#btn-contraste", "alto-contraste", "contraste"], ["#btn-texto", "texto-grande", "texto"]].forEach(function (x) {
-      if (preferencia(x[2])) { $("html").addClass(x[1]); $(x[0]).attr("aria-pressed", "true"); }
+    [["#btn-contraste", "alto-contraste", "contraste"], ["#btn-oscuro", "modo-oscuro", "oscuro"], ["#btn-texto", "texto-grande", "texto"]].forEach(function (x) {
+      if (preferencia(x[2]) && !(x[2] === "oscuro" && preferencia("contraste"))) { $("html").addClass(x[1]); $(x[0]).attr("aria-pressed", "true"); }
       $(x[0]).on("click", function () { alternar(this, x[1], x[2]); });
     });
     $(".saltar").on("click", function (e) { e.preventDefault(); $("#contenido").trigger("focus")[0].scrollIntoView(); });

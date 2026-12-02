@@ -109,10 +109,10 @@ CA.contenido = (function () {
     var b = a.bancada ? bancada(a.bancada) : a.partido ? bancada(a.partido) : null;
     var cargo = a.cargo || (a.camara === "Senado" ? "Integrante del Senado (2026–2031)" : "Integrante de la Cámara de Diputados (2026–2031)");
     var datos = (b ? "<dt>Bancada</dt><dd><span class='punto-bancada' style='--color:" + b.color + "' aria-hidden='true'></span> " + b.nombre + (a.portavoz ? " · ejerce la vocería" : "") + "</dd>" : "") +
-      (a.distrito ? "<dt>Representa a</dt><dd>" + U.esc(a.distrito) + "</dd>" : "");
+      (a.distrito && a.distrito !== "Distrito nacional" && !a.cargo ? "<dt>Representa a</dt><dd>" + U.esc(a.distrito) + "</dd>" : "");
     U.mensaje(a.nombre, "<div class='ficha-persona'>" + retrato(a, "ficha-persona__foto") + "<div><p><strong>" + U.esc(cargo) + "</strong></p>" + (a.resena ? "<p>" + U.esc(a.resena) + "</p>" : "") + "</div></div>" +
       (datos ? "<dl class='datos'>" + datos + "</dl>" : "") +
-      "<p><a href='" + (a.fuente || CA.fuenteListas) + "' target='_blank' rel='noopener'>Fuente: Wikipedia (se abre en otra pestaña)</a></p>" +
+      "<p><a href='" + (a.fuente || CA.fuenteListas) + "' data-externo='Wikipedia'>Fuente: Wikipedia</a></p>" +
       "<p class='meta'>Perfil informativo. Esta persona no participa en la plataforma ni se le atribuyen iniciativas u opiniones.</p>");
   }
 
@@ -130,7 +130,7 @@ CA.contenido = (function () {
       U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>proyecto académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
     } else if (tipo === "creditos") {
       U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web.</p><ul class='creditos'>" + CA.creditos.map(function (c) {
-        return "<li><a href='" + c.url + "' target='_blank' rel='noopener'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
+        return "<li><a href='" + c.url + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
       }).join("") + "</ul>");
     } else {
       U.mensaje("Declaración de accesibilidad", "<p>El diseño toma como referencia WCAG 2.1 nivel AA:</p><ul><li>Navegación completa con teclado y foco visible.</li><li>Enlace para saltar al contenido.</li><li>Etiquetas y mensajes de error asociados a cada campo.</li><li>Estados con texto, no solo color.</li><li>Opciones de alto contraste y texto grande.</li><li>Áreas táctiles de al menos 44 × 44 px.</li></ul>");

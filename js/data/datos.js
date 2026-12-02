@@ -452,6 +452,7 @@ CA.faq = [
   { p: "¿Mi postura es un voto?", r: "No. Es una opinión ciudadana no vinculante que ayuda a la autoridad a decidir con evidencia." },
   { p: "¿Quién puede ver qué opiné?", r: "Nadie ve tu postura individual. Se guarda con un seudónimo separado de tu DNI y solo se publican totales." },
   { p: "¿Quién redacta los pros y contras?", r: "Un equipo editorial cívico independiente. La autoridad que propone la norma no puede editarlos." },
+  { p: "¿Puedo escribirle a un parlamentario?", r: "No hay mensajes directos: se saturarían y se prestarían a abusos. Tu respaldo, observación o rechazo en cada iniciativa y propuesta es la forma de hacerte oír; alcaldes y parlamentarios observan esos resultados para debatir qué agregar, modificar o eliminar." },
   { p: "¿Qué pasa cuando una propuesta alcanza la meta?", r: "Pasa a la bandeja de la autoridad con el estado «Meta alcanzada – Pendiente de respuesta»." }
 ];
 

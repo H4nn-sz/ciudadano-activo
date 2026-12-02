@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ciudadano Activo: plataforma de deliberación ciudadano-legislativa. Proyecto del curso HCI for UX Design (UPC).">
   <meta name="theme-color" content="#0b3b60">
+  <script>try { if (localStorage.getItem("ca.oscuro") === "si" && localStorage.getItem("ca.contraste") !== "si") { document.documentElement.classList.add("modo-oscuro"); } } catch (e) { /* sin almacenamiento */ }</script>
   <!-- GitHub Pages no permite configurar cabeceras HTTP propias. La directiva CSP
        frame-ancestors solo surte efecto si llega como cabecera real: los navegadores
        la ignoran si se declara en <meta> (hallazgo CA-2026-03). Por eso la mitigación
@@ -64,6 +65,7 @@
           </button>
           <div class="desplegable__panel" id="panel-accesibilidad" hidden>
             <h2 class="desplegable__titulo">Accesibilidad</h2>
+            <button type="button" id="btn-oscuro" aria-pressed="false">Modo oscuro</button>
             <button type="button" id="btn-contraste" aria-pressed="false">Alto contraste</button>
             <button type="button" id="btn-texto" aria-pressed="false">Texto más grande</button>
           </div>
@@ -167,7 +169,7 @@
     <!-- ===================== PARLAMENTARIOS ===================== -->
     <section class="vista contenedor bloque" id="vista-parlamentarios" aria-labelledby="titulo-parlamentarios" hidden>
       <h1 id="titulo-parlamentarios">Parlamentarios y autoridades</h1>
-      <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; esta plataforma no les atribuye iniciativas, opiniones ni respuestas.</p>
+      <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; esta plataforma no les atribuye iniciativas, opiniones ni respuestas. Aquí no se envían mensajes a parlamentarios: ellos observan los resultados de las consultas y las propuestas ciudadanas.</p>
 
       <h2>Gobierno y presidencias</h2>
       <div class="directorio" id="lista-gobierno"></div>
@@ -184,7 +186,7 @@
       <div class="chips" id="chips-cargo" role="group" aria-label="Filtrar por bancada"></div>
       <p class="conteo" id="conteo-autoridades" role="status"></p>
       <div id="lista-autoridades"></div>
-      <p class="meta">Grupos ordenados por número de escaños. <a id="fuente-listas" target="_blank" rel="noopener">Fuente de las listas (se abre en otra pestaña)</a></p>
+      <p class="meta">Grupos ordenados por número de escaños. <a id="fuente-listas" data-externo="Wikipedia">Fuente de las listas: Wikipedia</a></p>
 
       <div class="seccion__cabecera seccion__cabecera--aparte"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de ejemplo.</p></div></div>
       <div class="directorio" id="lista-despachos"></div>
@@ -304,6 +306,7 @@
     <section class="vista contenedor bloque" id="vista-nosotros" aria-labelledby="titulo-nosotros" hidden>
       <h1 id="titulo-nosotros">Nosotros</h1>
       <p class="subtitulo">Somos una startup de tecnología cívica creada por estudiantes de Ingeniería de Sistemas de Información de la UPC (Grupo 03).</p>
+      <p class="subtitulo">Ciudadano Activo es una guía de lo que la ciudadanía quiere: cada postura a favor, en observación o en contra muestra qué iniciativas tienen respaldo. Con ese respaldo, alcaldes y parlamentarios pueden debatir qué agregar, modificar o eliminar. No hay mensajes directos a las autoridades: ellas solo observan las consultas y las propuestas ciudadanas.</p>
       <div class="rejilla rejilla--tres">
         <article class="tarjeta"><h2>Misión</h2><p>Acercar a los ciudadanos a sus representantes mediante soluciones digitales que hagan de la participación cívica una experiencia accesible, transparente y con impacto real.</p></article>
         <article class="tarjeta"><h2>Visión</h2><p>Ser la plataforma de referencia en deliberación democrática digital en América Latina, garantizando que cada propuesta tenga visibilidad, trazabilidad y respuesta.</p></article>
@@ -497,6 +500,18 @@
         <button type="submit" class="btn btn--principal" aria-label="Enviar pregunta" data-icono="send"></button>
       </form>
       <p class="ayuda asistente__nota">No ofrece asesoría legal ni política. Para otros temas, usa la sección Nosotros.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-externo" role="dialog" aria-modal="true" aria-labelledby="titulo-externo" hidden>
+    <div class="modal__caja">
+      <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
+      <h2 id="titulo-externo">Vas a salir de Ciudadano Activo</h2>
+      <p>Esta información proviene de <strong id="externo-nombre"></strong> (<span id="externo-sitio"></span>). Se abrirá en otra pestaña.</p>
+      <div class="grupo-botones">
+        <a class="btn btn--principal" id="externo-continuar" target="_blank" rel="noopener noreferrer">Continuar</a>
+        <button type="button" class="btn btn--secundario" data-cerrar>Cancelar</button>
+      </div>
     </div>
   </div>
 

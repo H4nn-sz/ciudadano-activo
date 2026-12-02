@@ -152,6 +152,19 @@ CA.util = (function () {
     }
   });
 
+  /* Enlaces a sitios externos: primero se informa de dónde viene la información */
+  $(document).on("click", "a[data-externo]", function (e) {
+    e.preventDefault();
+    var url = this.href, nombre = $(this).data("externo");
+    var sitio = "";
+    try { sitio = new URL(url).hostname; } catch (error) { sitio = url; }
+    $("#externo-nombre").text(nombre);
+    $("#externo-sitio").text(sitio);
+    $("#externo-continuar").attr("href", url);
+    abrirModal("modal-externo");
+  });
+  $(document).on("click", "#externo-continuar", function () { cerrarModal("modal-externo"); });
+
   /* Descarga un archivo generado en el navegador */
   function descargarTexto(nombre, contenido) {
     var url = URL.createObjectURL(new Blob([contenido], { type: "text/plain;charset=utf-8" }));

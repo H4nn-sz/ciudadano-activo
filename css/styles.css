@@ -520,6 +520,7 @@ tr.total th, tr.total td { background: var(--azul-suave); font-weight: 700; }
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 5vh 1rem; background: rgba(8, 28, 46, .55); backdrop-filter: blur(3px); }
 #modal-consentimiento { z-index: 60; }
 #modal-mensaje { z-index: 70; }
+#modal-externo { z-index: 80; }
 #modal-asistente { z-index: 55; }
 .modal__caja { position: relative; width: min(480px, 100%); margin-bottom: auto; background: var(--superficie); border-radius: var(--radio-l); padding: 1.75rem; box-shadow: var(--sombra-alta); }
 .modal__caja--ancha { width: min(1000px, 100%); }
@@ -537,3 +538,58 @@ tr.total th, tr.total td { background: var(--azul-suave); font-weight: 700; }
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Modo oscuro (se activa desde el menú de accesibilidad) ---------- */
+html.modo-oscuro {
+  color-scheme: dark;
+  --azul: #82bbec;
+  --azul-oscuro: #eaf1f8;
+  --azul-suave: #17304a;
+  --dorado-texto: #e9c46a;
+  --dorado-suave: #2e2611;
+  --texto: #e6edf4;
+  --texto-suave: #aebccb;
+  --fondo: #0d1822;
+  --fondo-2: #122130;
+  --superficie: #172737;
+  --borde: #2b3d50;
+  --borde-control: #8394a8;
+  --exito: #6fcf8a;
+  --exito-fondo: #153021;
+  --alerta: #e8b655;
+  --alerta-fondo: #34290f;
+  --error: #ff8f82;
+  --error-fondo: #3b1a17;
+  --foco: #8ec5ff;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .25);
+  --sombra-alta: 0 18px 48px rgba(0, 0, 0, .6);
+}
+html.modo-oscuro .btn--principal, html.modo-oscuro .chip[aria-pressed="true"], html.modo-oscuro .burbuja--mia p,
+html.modo-oscuro .pasos-acceso li[aria-current="step"], html.modo-oscuro .saltar, html.modo-oscuro .boton-chat { background: #2c6a9f; border-color: #2c6a9f; color: #fff; }
+html.modo-oscuro .btn--principal:hover, html.modo-oscuro .boton-chat:hover { background: #3b7db5; }
+html.modo-oscuro .btn--secundario { border-color: #3d5268; }
+html.modo-oscuro .btn:disabled { background: #1c2d3d; border-color: #2b3d50; color: #93a5b8; }
+html.modo-oscuro .cabecera { background: rgba(13, 24, 34, .94); }
+html.modo-oscuro .portada { background: linear-gradient(180deg, #11273a, var(--fondo)); }
+html.modo-oscuro .llamada { background: #12324d; }
+html.modo-oscuro .aviso { background: #25405b; }
+html.modo-oscuro .contador { background: #d9483b; color: #fff; }
+html.modo-oscuro .etiqueta { background: #24374a; color: #d3deea; }
+html.modo-oscuro .etiqueta--consulta, html.modo-oscuro .etiqueta--p0 { background: var(--exito-fondo); color: var(--exito); }
+html.modo-oscuro .etiqueta--revision, html.modo-oscuro .etiqueta--urgente, html.modo-oscuro .etiqueta--p1 { background: var(--alerta-fondo); color: #f3d38c; }
+html.modo-oscuro .etiqueta--respondida { background: var(--azul-suave); color: var(--azul); }
+html.modo-oscuro .etiqueta--p2 { background: var(--error-fondo); color: #ffb9ae; }
+html.modo-oscuro .chip { border-color: #3d5268; }
+html.modo-oscuro .chip--activo { color: #f3d9a2; }
+html.modo-oscuro select:disabled { background: #142332; border-color: #2b3d50; }
+html.modo-oscuro .mensaje-formulario { color: #ffb9ae; }
+html.modo-oscuro .barra-posturas, html.modo-oscuro .progreso__pista { background: #26384a; }
+html.modo-oscuro .postura__opcion > span { border-color: #3d5268; }
+html.modo-oscuro .ficha p { color: #cbd8e4; }
+html.modo-oscuro .columna small { color: #b9c7d4; }
+html.modo-oscuro .linea-tiempo li::before { border-color: #5a6f85; background: var(--superficie); }
+html.modo-oscuro .barra-inferior { background: rgba(13, 24, 34, .97); }
+html.modo-oscuro .modal { background: rgba(2, 8, 14, .74); }
+html.modo-oscuro .pie, html.modo-oscuro .vacio { background: var(--fondo-2); }
+html.modo-oscuro .destacada { background: var(--superficie); }
+html.modo-oscuro tr.total th, html.modo-oscuro tr.total td { background: var(--azul-suave); }
