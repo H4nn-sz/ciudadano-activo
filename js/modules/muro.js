@@ -21,7 +21,7 @@ CA.muro = (function () {
     $.each(CA.ubigeo, function (dep, provincias) {
       $.each(provincias, function (prov, ds) { lista = lista.concat(ds); });
     });
-    return lista.sort();
+    return lista.sort(function (a, b) { return a.localeCompare(b, "es"); });
   }
 
   /* HU-035: cifra exacta, porcentaje y días restantes */
@@ -49,7 +49,8 @@ CA.muro = (function () {
     var apoyada = u && p.apoyadaPor.indexOf(u.seudonimo) !== -1;
     var abierta = p.estado === "Reuniendo apoyos";
     var cerrada = !abierta || U.diasRestantes(p.cierre) <= 0;
-    var boton = apoyada ? "<button type='button' class='btn btn--secundario' disabled>" + CA.icono("check") + "Propuesta apoyada</button>" :
+    var ajena = u && p.distrito && u.distrito !== p.distrito;
+    var boton = ajena && abierta ? "<p class='nota nota--vecinos'>" + CA.icono("map-pin") + "<span>Solo los vecinos de " + U.esc(p.distrito) + " pueden apoyar esta propuesta" + (u.distrito ? " (tú estás registrado en " + U.esc(u.distrito) + ")" : ". Registra tu distrito en Preferencias") + ".</span></p>" : apoyada ? "<button type='button' class='btn btn--secundario' disabled>" + CA.icono("check") + "Propuesta apoyada</button>" :
       cerrada ? "<button type='button' class='btn btn--secundario' disabled>Recolección cerrada</button>" :
         "<button type='button' class='btn btn--principal' data-apoyar='" + p.id + "'>" + CA.icono("thumb-up") + "Apoyar propuesta</button>";
     var principal = p.evidencias[0], resto = p.evidencias.slice(1);
@@ -57,8 +58,8 @@ CA.muro = (function () {
     var eliminar = mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar='" + p.id + "'>" + CA.icono("trash") + "Eliminar publicación<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></button>" : "";
     return "<article class='tarjeta propuesta' id='" + p.id + "' tabindex='-1'>" +
       (principal ? "<img class='propuesta__foto' src='" + principal.url + "' alt='" + U.esc(principal.alt) + "' loading='lazy'>" : "") +
-      "<div class='propuesta__cuerpo'><div class='propuesta__autor'><span class='avatar' aria-hidden='true'>" + U.esc(p.autor.slice(0, 2).toUpperCase()) + "</span>" +
-      "<p><strong>" + U.esc(p.autor) + "</strong><br><span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
+      "<div class='propuesta__cuerpo'><div class='propuesta__autor'>" + U.avatar((U.perfilDe(p.autorSeudonimo) || {}).foto) +
+      "<p><strong>" + U.esc(p.autor) + "</strong><br>" + ((U.perfilDe(p.autorSeudonimo) || {}).ocupacion ? "<span class='meta'>" + U.esc(U.perfilDe(p.autorSeudonimo).ocupacion) + "</span><br>" : "") + "<span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
       "<span class='etiqueta " + (abierta ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
       "<h3>" + U.esc(p.titulo) + "</h3><p>" + U.esc(p.problema) + "</p><p class='propuesta__solucion'><strong>Propuesta:</strong> " + U.esc(p.solucion) + "</p>" +
       (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) +
@@ -88,7 +89,13 @@ CA.muro = (function () {
     if (mostrar && !CA.sesion.exigirCiudadano()) { return; }
     $("#form-propuesta").prop("hidden", !mostrar);
     $("#btn-abrir-propuesta").attr("aria-expanded", String(mostrar));
-    if (mostrar) { $("#prop-titulo").trigger("focus"); }
+    if (mostrar) {
+      var u = CA.sesion.usuario(), proximo = u && proximaPropuesta(u);
+      if (u && u.distrito) { $("#prop-distrito").val(u.distrito).trigger("change"); }
+      $("#prop-distrito-error").text(u && u.distrito ? "Las propuestas se publican para tu distrito de residencia." : "");
+      if (proximo) { U.aviso("Podrás publicar otra propuesta desde el " + U.formatoFecha(proximo.toISOString()) + " (una cada " + CA.config.diasEntrePropuestas + " días).", "info"); }
+      $("#prop-titulo").trigger("focus");
+    }
   }
 
   function limpiarFormulario() {
@@ -156,6 +163,15 @@ CA.muro = (function () {
     $("#prop-pdf-estado").text("Documento listo: " + a.name);
   }
 
+  /* Fecha desde la que la persona puede volver a publicar (o null si ya puede) */
+  function proximaPropuesta(u) {
+    var ultima = CA.bd.datos.propuestas.filter(function (p) { return p.autorSeudonimo === u.seudonimo; })
+      .sort(function (a, b) { return new Date(b.creada) - new Date(a.creada); })[0];
+    if (!ultima) { return null; }
+    var libre = new Date(new Date(ultima.creada).getTime() + CA.config.diasEntrePropuestas * 86400000);
+    return libre > new Date() ? libre : null;
+  }
+
   function publicar(e) {
     e.preventDefault();
     if (!CA.sesion.exigirConsentimiento()) { return; }
@@ -173,6 +189,13 @@ CA.muro = (function () {
     if (!ok) { $("#form-propuesta [aria-invalid='true']").first().trigger("focus"); return; }
     if (CA.moderador.esOfensivo(d.titulo + " " + d.problema + " " + d.solucion)) { U.aviso("Revisa el texto: contiene expresiones ofensivas.", "error"); return; }
     var u = CA.sesion.usuario();
+    if (!u.distrito) { U.marcarError("prop-distrito", "Primero registra tu distrito en Mi panel › Preferencias."); return; }
+    if (d.distrito !== u.distrito) { U.marcarError("prop-distrito", "Solo puedes proponer para tu distrito de residencia: " + u.distrito + "."); $("#prop-distrito").trigger("focus"); return; }
+    var proximo = proximaPropuesta(u);
+    if (proximo) {
+      U.mensaje("Ya publicaste una propuesta hace poco", "<p>Para evitar la saturación de propuestas, cada vecino puede publicar <strong>una cada " + CA.config.diasEntrePropuestas + " días</strong>.</p><p>Podrás publicar otra a partir del <strong>" + U.formatoFecha(proximo.toISOString()) + "</strong>. Mientras tanto, puedes apoyar propuestas de tu distrito.</p>");
+      return;
+    }
     var id = "PV-" + ("00" + (CA.bd.datos.propuestas.length + 1)).slice(-3);
     CA.bd.datos.propuestas.push($.extend(d, {
       id: id, apoyos: 0, meta: umbral(d.distrito), creada: new Date().toISOString(), cierre: CA.fecha(30), autor: u.alias,
@@ -190,6 +213,7 @@ CA.muro = (function () {
   function apoyar(id) {
     if (!CA.sesion.exigirConsentimiento(function () { apoyar(id); })) { return; }
     var u = CA.sesion.usuario(), p = CA.bd.propuesta(id);
+    if (p.distrito && u.distrito !== p.distrito) { U.aviso("Solo los vecinos de " + p.distrito + " pueden apoyar esta propuesta.", "error"); return; }
     if (p.apoyadaPor.indexOf(u.seudonimo) !== -1 || p.estado !== "Reuniendo apoyos") { return; }
     p.apoyadaPor.push(u.seudonimo);
     p.apoyos++;
@@ -246,6 +270,6 @@ CA.muro = (function () {
   return {
     iniciarModulo: iniciarModulo, pintar: pintar, umbral: umbral, progreso: progreso,
     mostrar: function (id) { filtro = "Todas"; pintar(); window.setTimeout(function () { var n = document.getElementById(id); if (n) { n.scrollIntoView({ block: "center" }); n.focus(); } }, 50); },
-    limpiarFormulario: limpiarFormulario, META_ALCANZADA: META_ALCANZADA, RESPONDIDA: "Meta alcanzada – Respondida"
+    limpiarFormulario: limpiarFormulario, apoyar: apoyar, META_ALCANZADA: META_ALCANZADA, RESPONDIDA: "Meta alcanzada – Respondida"
   };
 })();

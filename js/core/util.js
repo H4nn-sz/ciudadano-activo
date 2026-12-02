@@ -213,7 +213,20 @@ CA.util = (function () {
     $("#" + idDist).val(u.distrito || "");
   }
 
+  /* Foto de perfil o la silueta clásica de «sin foto» */
+  function avatar(foto, clase) {
+    if (foto) { return "<span class='avatar avatar--foto " + (clase || "") + "'><img src='" + esc(foto) + "' alt=''></span>"; }
+    return "<span class='avatar avatar--silueta " + (clase || "") + "' aria-hidden='true'>" + CA.icono("silueta") + "</span>";
+  }
+
+  /* Perfil público opcional de una persona registrada (por seudónimo) */
+  function perfilDe(seudonimo) {
+    var u = (CA.bd.datos.usuarios || []).filter(function (x) { return x.seudonimo === seudonimo; })[0];
+    return u && u.perfil && u.perfil.publico ? u.perfil : null;
+  }
+
   return {
+    avatar: avatar, perfilDe: perfilDe,
     esc: esc, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
     diasRestantes: diasRestantes, diasHabiles: diasHabiles, numero: numero, codigo: codigo,
     identificador: identificador, resumir: resumir, aviso: aviso, marcarError: marcarError,

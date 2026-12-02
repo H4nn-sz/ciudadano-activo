@@ -4,13 +4,15 @@
    ========================================================= */
 var CA = window.CA || {};
 
-CA.config = {
+CA.config = $.extend({
   minutosInactividad: 20,      // HU-008
   minutosBloqueo: 15,          // HU-002
   intentosMaximos: 5,
   minimoAnonimato: 30,         // HU-032
-  maximoMB: 5                  // HU-003 y HU-037
-};
+  maximoMB: 5,                 // HU-003 y HU-037
+  diasEntrePropuestas: 7,      // una propuesta vecinal por semana
+  diasCambioDistrito: 30       // el distrito de residencia solo se cambia una vez al mes
+}, CA.config || {});
 
 CA.temas = ["Salud", "Educación", "Seguridad Ciudadana", "Transporte", "Ambiente", "Presupuesto"];
 
@@ -21,17 +23,34 @@ CA.iconosTema = {
 
 CA.foto = function (nombre) { return "./assets/images/lugares/" + nombre + ".jpg"; };
 
-/* Departamento > provincia > distrito (muestra) */
+/* Departamento > provincia > distritos de Lima Metropolitana (43) */
 CA.ubigeo = {
-  "Lima": { "Lima": ["Ate", "Barranco", "Chorrillos", "Comas", "Jesús María", "La Molina", "Lince", "Los Olivos", "Magdalena del Mar", "Miraflores", "Pueblo Libre", "San Borja", "San Isidro", "San Juan de Lurigancho", "San Miguel", "Santiago de Surco", "Surquillo", "Villa María del Triunfo"] }
+  "Lima": { "Lima": [
+    "Ancón", "Ate", "Barranco", "Breña", "Carabayllo",
+    "Cercado de Lima", "Chaclacayo", "Chorrillos", "Cieneguilla", "Comas",
+    "El Agustino", "Independencia", "Jesús María", "La Molina", "La Victoria",
+    "Lince", "Los Olivos", "Lurigancho-Chosica", "Lurín", "Magdalena del Mar",
+    "Miraflores", "Pachacámac", "Pucusana", "Pueblo Libre", "Puente Piedra",
+    "Punta Hermosa", "Punta Negra", "Rímac", "San Bartolo", "San Borja",
+    "San Isidro", "San Juan de Lurigancho", "San Juan de Miraflores", "San Luis", "San Martín de Porres",
+    "San Miguel", "Santa Anita", "Santa María del Mar", "Santa Rosa", "Santiago de Surco",
+    "Surquillo", "Villa El Salvador", "Villa María del Triunfo"
+  ] }
 };
 
 /* Población referencial de demostración: define el umbral de apoyos (HU-033) */
 CA.poblacion = {
-  "Ate": 700000, "Barranco": 29000, "Chorrillos": 330000, "Comas": 520000, "Jesús María": 70000, "La Molina": 180000,
-  "Lince": 55000, "Los Olivos": 380000, "Magdalena del Mar": 55000, "Miraflores": 98000, "Pueblo Libre": 80000,
-  "San Borja": 112000, "San Isidro": 60000, "San Juan de Lurigancho": 1100000, "San Miguel": 160000,
-  "Santiago de Surco": 360000, "Surquillo": 90000, "Villa María del Triunfo": 440000
+  "Ancón": 43000, "Ate": 700000, "Barranco": 29000, "Breña": 82000,
+  "Carabayllo": 215000, "Cercado de Lima": 270000, "Chaclacayo": 43000, "Chorrillos": 330000,
+  "Cieneguilla": 40000, "Comas": 520000, "El Agustino": 190000, "Independencia": 210000,
+  "Jesús María": 70000, "La Molina": 180000, "La Victoria": 170000, "Lince": 55000,
+  "Los Olivos": 380000, "Lurigancho-Chosica": 240000, "Lurín": 85000, "Magdalena del Mar": 55000,
+  "Miraflores": 98000, "Pachacámac": 130000, "Pucusana": 15000, "Pueblo Libre": 80000,
+  "Puente Piedra": 350000, "Punta Hermosa": 7000, "Punta Negra": 8000, "Rímac": 165000,
+  "San Bartolo": 8000, "San Borja": 112000, "San Isidro": 60000, "San Juan de Lurigancho": 1100000,
+  "San Juan de Miraflores": 400000, "San Luis": 57000, "San Martín de Porres": 700000, "San Miguel": 160000,
+  "Santa Anita": 220000, "Santa María del Mar": 1500, "Santa Rosa": 20000, "Santiago de Surco": 360000,
+  "Surquillo": 90000, "Villa El Salvador": 400000, "Villa María del Triunfo": 440000
 };
 
 /* Padrón simulado del servicio oficial de identidad (HU-001) */
@@ -77,6 +96,9 @@ CA.crearIniciativas = function () {
   /* Constructor compacto de una iniciativa de demostración */
   function iniciativa(o) {
     var u = o.distrito ? ["Lima", "Lima"] : ["", ""];
+    /* Una ordenanza distrital solo cuenta posturas de vecinos de su propio distrito */
+    var base = o.base;
+    if (o.distrito && o.base[o.distrito]) { base = {}; base[o.distrito] = o.base[o.distrito]; }
     return {
       id: o.id, tipo: o.distrito ? "Ordenanza" : "Proyecto de ley", titulo: o.titulo, tema: o.tema,
       imagen: CA.foto(o.foto), imagenAlt: o.alt, departamento: u[0], provincia: u[1], distrito: o.distrito || "",
@@ -91,8 +113,8 @@ CA.crearIniciativas = function () {
         respaldo: o.favor.map(function (a) { return { texto: a[0], fuente: a[1] }; }),
         observacion: o.riesgo.map(function (a) { return { texto: a[0], fuente: a[1] }; })
       },
-      base: o.base,
-      aportes: CA.repartirAportes(o.base, o.articulos.length, o.id)
+      base: base,
+      aportes: CA.repartirAportes(base, o.articulos.length, o.id)
     };
   }
 
@@ -396,7 +418,10 @@ CA.crearComentarios = function () {
     var votos = [];
     for (var k = 0; k < utiles; k++) { votos.push("demo-" + k); }
     n++;
-    return { id: "c" + n, iniciativaId: iniciativa, articulo: articulo, postura: postura, alias: alias, autor: "demo-autor-" + n, fecha: CA.fecha(-dias), utiles: votos, texto: texto };
+    var roles = ["Estudiante de Ingeniería", "Docente de primaria", "Comerciante de mercado", "Enfermera", "Contador", "Madre de familia", "Jubilado", "Arquitecta", "Médico egresado de San Marcos", "Taxista", "Diseñadora gráfica", "Estudiante de Derecho"];
+    var lugares = { "ORD-0142": "Santiago de Surco", "ORD-0087": "Miraflores", "ORD-0160": "Santiago de Surco", "ORD-0175": "San Miguel", "ORD-0188": "Barranco", "ORD-0201": "San Miguel", "PL-04521": "Lince", "PL-03310": "Comas", "PL-05102": "San Juan de Lurigancho" };
+    return { id: "c" + n, iniciativaId: iniciativa, articulo: articulo, postura: postura, alias: alias, autor: "demo-autor-" + n, fecha: CA.fecha(-dias), utiles: votos, texto: texto,
+      distrito: lugares[iniciativa] || "Lima", resumen: roles[(n * 5) % roles.length] };
   }
   return [
     c("ORD-0142", 3, "Observo", "Vecina 4821", 4, 34, "De acuerdo con las cámaras, pero el plazo de conservación debería publicarse en cada parque junto con el nombre del área responsable."),
@@ -457,7 +482,9 @@ CA.faq = [
 ];
 
 CA.quiz = [
-  { p: "¿Cuáles son las tres posturas disponibles?", o: ["A favor, en contra y abstención", "Respaldo, Observo y Rechazo", "Me gusta y no me gusta"], c: 1 },
-  { p: "¿Desde cuántos participantes se detalla un distrito?", o: ["Desde 5", "Desde 30", "Desde 500"], c: 1 },
-  { p: "¿Qué ley protege tu opinión política como dato sensible?", o: ["Ley N.° 29733", "Ninguna", "Una ordenanza distrital"], c: 0 }
+  { p: "¿Cuáles son las tres posturas disponibles?", o: ["A favor, en contra y abstención", "Respaldo, Observo y Rechazo", "Me gusta y no me gusta"], c: 1, e: "Respaldo, Observo y Rechazo: expresan tu opinión sin reducirla a un voto." },
+  { p: "¿Desde cuántos participantes se detalla un distrito?", o: ["Desde 5", "Desde 30", "Desde 500"], c: 1, e: "Con menos de 30 participantes verificados el distrito se agrupa en «Otros distritos» para proteger tu privacidad." },
+  { p: "¿Qué ley protege tu opinión política como dato sensible?", o: ["Ley N.° 29733", "Ninguna", "Una ordenanza distrital"], c: 0, e: "La Ley N.° 29733 de Protección de Datos Personales." },
+  { p: "¿Puedes escribirle directamente a un parlamentario desde la plataforma?", o: ["Sí, por mensaje directo", "No: ellos solo observan las consultas y propuestas", "Solo si tu propuesta tiene más de 100 apoyos"], c: 1, e: "No hay mensajes directos: la plataforma es una guía y las autoridades solo observan." },
+  { p: "¿Qué ocurre cuando una propuesta vecinal alcanza su meta de apoyos?", o: ["Se elimina", "Pasa a la bandeja de la autoridad para responder", "Se convierte en ley automáticamente"], c: 1, e: "Pasa a la bandeja de la autoridad de su distrito, que debe responder públicamente." }
 ];

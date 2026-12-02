@@ -96,12 +96,6 @@ CA.contenido = (function () {
     }).join("");
     $("#conteo-autoridades").text(total + (total === 1 ? " legislador" : " legisladores"));
     $("#lista-autoridades").html(html || "<p class='vacio'>No hay legisladores con ese criterio.</p>");
-
-    $("#lista-despachos").html(CA.autoridades.map(function (a) {
-      return "<article class='persona persona--despacho'><div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + "</p><div class='persona__acciones'>" +
-        "<button type='button' class='btn btn--secundario' data-ficha='" + a.id + "'>Consultas<span class='solo-lector'> de " + U.esc(a.nombre) + "</span></button>" +
-        "</div></div></article>";
-    }).join(""));
   }
 
   function referente(id) {
@@ -116,20 +110,11 @@ CA.contenido = (function () {
       "<p class='meta'>Perfil informativo. Esta persona no participa en la plataforma ni se le atribuyen iniciativas u opiniones.</p>");
   }
 
-  function ficha(id) {
-    var a = CA.bd.autoridad(id);
-    var lista = CA.bd.datos.iniciativas.filter(function (i) { return i.autoridad === id; });
-    var respondidas = lista.filter(function (i) { return i.respuesta; }).length;
-    U.mensaje(a.nombre, "<p>" + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + (a.comision ? " · " + U.esc(a.comision) : "") + "</p><p class='meta'>Despacho ficticio de demostración.</p>" +
-      "<h3>Iniciativas publicadas (" + lista.length + ")</h3><ul>" + (lista.length ? lista.map(function (i) { return "<li><a href='#/iniciativas/" + i.id + "'>" + i.id + " · " + U.esc(i.titulo) + "</a> — " + CA.iniciativas.estado(i).texto + "</li>"; }).join("") : "<li>Sin iniciativas.</li>") + "</ul>" +
-      "<p>Respuestas oficiales emitidas: <strong>" + respondidas + "</strong></p>");
-  }
-
   function informacion(tipo) {
     if (tipo === "terminos") {
       U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>proyecto académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
     } else if (tipo === "creditos") {
-      U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web.</p><ul class='creditos'>" + CA.creditos.map(function (c) {
+      U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web. Las fotos de integrantes del Congreso provienen del artículo de Wikipedia de cada persona (enlace «Fuente» en su ficha), donde figuran la autoría y la licencia de cada archivo.</p><ul class='creditos'>" + CA.creditos.map(function (c) {
         return "<li><a href='" + c.url + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
       }).join("") + "</ul>");
     } else {
@@ -137,11 +122,42 @@ CA.contenido = (function () {
     }
   }
 
+  var GLOSARIO = [
+    ["Postura", "Tu opinión sobre una iniciativa: Respaldo, Observo o Rechazo."],
+    ["Meta de apoyos", "Número de adhesiones que una propuesta vecinal necesita; depende de la población del distrito."],
+    ["Bancada", "Grupo de congresistas de un mismo partido o alianza."],
+    ["Senado y Diputados", "Las dos cámaras del Congreso 2026–2031: 60 senadores y 130 diputados."],
+    ["Ordenanza", "Norma municipal que aprueba el concejo de un distrito."],
+    ["Proyecto de ley", "Propuesta que presenta un parlamentario para debatir en el Congreso."]
+  ];
+
   function aprendiendo() {
+    $("#glosario").html(GLOSARIO.map(function (g) { return "<article class='tarjeta termino'><h3>" + U.esc(g[0]) + "</h3><p>" + U.esc(g[1]) + "</p></article>"; }).join(""));
     $("#preguntas-frecuentes").html(CA.faq.map(function (f) { return "<details class='pregunta'><summary>" + U.esc(f.p) + "</summary><p>" + U.esc(f.r) + "</p></details>"; }).join(""));
-    $("#preguntas-quiz").html(CA.quiz.map(function (q, n) {
-      return "<fieldset><legend>" + (n + 1) + ". " + U.esc(q.p) + "</legend>" + q.o.map(function (o, k) { return "<label class='opcion'><input type='radio' name='q" + n + "' value='" + k + "'> " + U.esc(o) + "</label>"; }).join("") + "</fieldset>";
-    }).join(""));
+    reto(0, 0);
+  }
+
+  /* Reto: una pregunta por pantalla con retroalimentación inmediata */
+  function reto(n, aciertos) {
+    var total = CA.quiz.length, $c = $("#reto-cuerpo");
+    if (n >= total) {
+      $("#reto-progreso").text("Reto terminado");
+      $c.html("<p class='reto__puntaje'>" + aciertos + " de " + total + "</p><p role='status'>" + (aciertos === total ? "¡Excelente! Conoces bien cómo funciona tu voz." : aciertos >= total / 2 ? "Vas bien. Repasa los conceptos clave y vuelve a intentarlo." : "Lee los conceptos clave y las preguntas frecuentes, y prueba otra vez.") + "</p><button type='button' class='btn btn--secundario' id='reto-reiniciar'>Intentar de nuevo</button>");
+      $("#reto-reiniciar").on("click", function () { reto(0, 0); $("#reto-cuerpo .opcion-reto").first().trigger("focus"); });
+      return;
+    }
+    var q = CA.quiz[n];
+    $("#reto-progreso").text("Pregunta " + (n + 1) + " de " + total);
+    $c.html("<p class='reto__pregunta' id='reto-pregunta'>" + U.esc(q.p) + "</p><div class='reto__opciones' role='group' aria-labelledby='reto-pregunta'>" +
+      q.o.map(function (o, k) { return "<button type='button' class='opcion-reto' data-k='" + k + "'>" + U.esc(o) + "</button>"; }).join("") +
+      "</div><p class='reto__feedback' role='status' id='reto-feedback'></p><button type='button' class='btn btn--principal' id='reto-siguiente' hidden>" + (n + 1 === total ? "Ver resultado" : "Siguiente") + "</button>");
+    $c.find(".opcion-reto").on("click", function () {
+      var k = Number($(this).data("k")), ok = k === q.c;
+      $c.find(".opcion-reto").prop("disabled", true).eq(q.c).addClass("opcion-reto--correcta");
+      if (!ok) { $(this).addClass("opcion-reto--incorrecta"); }
+      $("#reto-feedback").text((ok ? "Correcto. " : "No exactamente. ") + q.e);
+      $("#reto-siguiente").prop("hidden", false).trigger("focus").one("click", function () { reto(n + 1, aciertos + (ok ? 1 : 0)); $("#reto-cuerpo .opcion-reto").first().trigger("focus"); });
+    });
   }
 
   function iniciarModulo() {
@@ -150,18 +166,8 @@ CA.contenido = (function () {
     $("#pestanas-camara").on("click", "[data-camara]", function () { camara = $(this).data("camara"); autoridades(); $("#pestanas-camara [data-camara='" + camara + "']").trigger("focus"); });
     $("#lista-autoridades").on("click", "[data-expandir]", function () { var id = $(this).data("expandir"); expandidas[camara + id] = !expandidas[camara + id]; autoridades(); $("#lista-autoridades [data-expandir='" + id + "']").trigger("focus"); });
     $("#buscar-autoridad").on("input", autoridades);
-    $("#lista-despachos").on("click", "[data-ficha]", function () { ficha($(this).data("ficha")); });
     $("#lista-autoridades, #lista-gobierno, #rostros-inicio, #presidencia-inicio").on("click", "[data-referente]", function () { referente($(this).data("referente")); });
     $("[data-informacion]").on("click", function () { informacion($(this).data("informacion")); });
-    $("#form-quiz").on("submit", function (e) {
-      e.preventDefault();
-      var aciertos = 0, respondidas = 0;
-      for (var n = 0; n < CA.quiz.length; n++) {
-        var v = $("input[name='q" + n + "']:checked").val();
-        if (v !== undefined) { respondidas++; if (Number(v) === CA.quiz[n].c) { aciertos++; } }
-      }
-      $("#resultado-quiz").text(respondidas < CA.quiz.length ? "Responde las " + CA.quiz.length + " preguntas para ver tu resultado." : "Acertaste " + aciertos + " de " + CA.quiz.length + ".");
-    });
     $("#form-contacto").on("submit", function (e) {
       e.preventDefault();
       $("#resultado-contacto").text("");

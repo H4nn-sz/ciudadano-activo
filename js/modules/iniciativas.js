@@ -20,6 +20,17 @@ CA.iniciativas = (function () {
 
   function enConsulta(i) { return estado(i).clase === "consulta"; }
 
+  /* Una ordenanza distrital la valoran los vecinos de ese distrito; las leyes nacionales, todas las personas.
+     Así nadie de otro distrito puede inclinar a favor o en contra una norma que no le aplica. */
+  function puedeParticipar(i, u) { return !i.distrito || !u || (!!u.distrito && u.distrito === i.distrito); }
+
+  function avisoVecinos(i, u, que) {
+    var texto = !u.distrito ?
+      "Registra tu distrito en Mi panel › Preferencias para " + que + "." :
+      "Esta ordenanza es de <strong>" + U.esc(i.distrito) + "</strong>. Solo sus vecinos pueden " + que + ", para evitar votos de otros distritos que la favorezcan o perjudiquen. Tú estás registrado en " + U.esc(u.distrito) + ": puedes leerla, seguirla y compartirla.";
+    return "<p class='nota nota--vecinos'>" + CA.icono("map-pin") + "<span>" + texto + "</span></p>";
+  }
+
   function ambito(i) { return i.distrito || "Nacional"; }
 
   function textoCierre(i) {
@@ -99,7 +110,7 @@ CA.iniciativas = (function () {
   function tarjeta(i) {
     var r = CA.bd.resultados(i.id), e = estado(i), p = porcentajes(r.total);
     return "<article class='iniciativa'>" +
-      "<div class='iniciativa__foto'>" + foto(i) + "<div class='etiquetas'>" +
+      "<div class='iniciativa__foto'>" + foto(i) + "<span class='lugar'>" + CA.icono("map-pin") + U.esc(ambito(i)) + "</span><div class='etiquetas'>" +
       (urgente(i) ? "<span class='etiqueta etiqueta--urgente'>" + CA.icono("clock") + textoCierre(i) + "</span>" :
         "<span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span>") + "</div></div>" +
       "<div class='iniciativa__cuerpo'>" +
@@ -131,6 +142,8 @@ CA.iniciativas = (function () {
   function pintarChips() {
     var base = filtrar(true);
     var $c = $("#chips-tema").empty();
+    $("<button type='button' class='chip'>").attr({ "aria-pressed": String(!filtros.temas.length), "data-tema-todos": "1" })
+      .html("Todos <span class='chip__numero'>" + base.length + "</span>").appendTo($c);
     CA.temas.forEach(function (tema) {
       var n = base.filter(function (i) { return i.tema === tema; }).length;
       var activo = filtros.temas.indexOf(tema) !== -1;
@@ -258,25 +271,33 @@ CA.iniciativas = (function () {
     var orden = abierta.orden || "utiles", filtro = abierta.filtro || "Todos";
     var lista = comentariosDe(i.id).filter(function (c) { return filtro === "Todos" || c.postura === filtro; })
       .sort(function (a, b) { return orden === "utiles" ? b.utiles.length - a.utiles.length : new Date(b.fecha) - new Date(a.fecha); });
-    var formulario = enConsulta(i) ?
-      "<form id='form-comentario' class='formulario tarjeta' novalidate><h3>Publica tu aporte</h3><div class='campos-dos'>" +
-      "<div class='campo'><label for='com-articulo'>Artículo</label><select id='com-articulo'><option value=''>Selecciona</option>" +
+    var porque = abierta.porque && u && enConsulta(i) ? abierta.porque : null;
+    var banner = porque ? "<section class='tarjeta porque' aria-labelledby='titulo-porque'><h3 id='titulo-porque'>¿Por qué elegiste «" + porque + "»?</h3>" +
+      "<p>Cuéntalo en pocas palabras: así otros vecinos pueden leer tu razón y debatirla contigo. Elige el artículo que más pesó en tu decisión o «General».</p>" +
+      "<button type='button' class='btn btn--texto' data-omitir-porque>Ahora no</button></section>" : "";
+    var formulario = banner + (enConsulta(i) && u && !puedeParticipar(i, u) ? avisoVecinos(i, u, "aportar en el debate") : enConsulta(i) ?
+      "<form id='form-comentario' class='formulario tarjeta' novalidate><h3>" + (porque ? "Tu razón" : "Publica tu aporte") + "</h3><div class='campos-dos'>" +
+      "<div class='campo'><label for='com-articulo'>Artículo</label><select id='com-articulo'><option value=''>Selecciona</option><option value='G'" + (abierta.articulo === 0 ? " selected" : "") + ">General (toda la iniciativa)</option>" +
       i.articulos.map(function (a) { return "<option value='" + a.n + "'" + (abierta.articulo === a.n ? " selected" : "") + ">Artículo " + a.n + ". " + U.esc(a.titulo) + "</option>"; }).join("") +
       "</select><p class='error' id='com-articulo-error'></p></div>" +
       "<div class='campo'><label for='com-postura'>Postura</label><select id='com-postura'><option value=''>Selecciona</option>" +
-      POSTURAS.map(function (p) { return "<option>" + p + "</option>"; }).join("") + "</select><p class='error' id='com-postura-error'></p></div></div>" +
-      "<div class='campo'><label for='com-texto'>Fundamento (20 a 600 caracteres)</label><textarea id='com-texto' rows='3' maxlength='600' aria-describedby='com-contador'></textarea>" +
+      POSTURAS.map(function (p) { return "<option" + (porque === p ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select><p class='error' id='com-postura-error'></p></div></div>" +
+      "<div class='campo'><label for='com-texto'>" + (porque ? "¿Por qué? (20 a 600 caracteres)" : "Fundamento (20 a 600 caracteres)") + "</label><textarea id='com-texto' rows='3' maxlength='600' aria-describedby='com-contador'></textarea>" +
       "<p class='ayuda' id='com-contador'>0 / 600 caracteres</p><p class='error' id='com-texto-error'></p></div>" +
       "<label class='opcion'><input type='checkbox' id='com-nombre'> Autorizo mostrar mi nombre (si no, se publica con mi alias" + (u ? " «" + U.esc(u.alias) + "»" : "") + ")</label>" +
       "<p class='mensaje-formulario' id='com-mensaje' role='alert'></p><button type='submit' class='btn btn--principal' id='btn-publicar'>Publicar aporte</button></form>" :
-      "<p class='nota'>La consulta está cerrada: ya no se reciben aportes.</p>";
+      "<p class='nota'>La consulta está cerrada: ya no se reciben aportes.</p>");
     var totalAportes = CA.bd.aportes(i.id).aportes;
     return formulario + "<p class='conteo'>Mostrando " + lista.length + " de " + U.numero(Math.max(totalAportes, lista.length)) + " comentarios (los más útiles o recientes).</p><div class='barra-orden'><div class='chips' role='group' aria-label='Filtrar por postura'>" +
       ["Todos"].concat(POSTURAS).map(function (p) { return "<button type='button' class='chip' data-filtro-com='" + p + "' aria-pressed='" + (p === filtro) + "'>" + p + "</button>"; }).join("") +
       "</div><div class='campo campo--linea'><label for='com-orden'>Ordenar</label><select id='com-orden'><option value='utiles'" + (orden === "utiles" ? " selected" : "") + ">Más útiles</option><option value='recientes'" + (orden === "recientes" ? " selected" : "") + ">Más recientes</option></select></div></div>" +
       "<ul class='comentarios'>" + (lista.length ? lista.map(function (c) {
         var mio = u && c.autor === u.seudonimo, marcado = u && c.utiles.indexOf(u.seudonimo) !== -1;
-        return "<li><span class='avatar' aria-hidden='true'>" + U.esc(c.alias.slice(0, 2).toUpperCase()) + "</span><div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta etiqueta--p" + POSTURAS.indexOf(c.postura) + "'>" + c.postura + "</span><span class='meta'>Artículo " + c.articulo + " · " + U.formatoFecha(c.fecha) + "</span></p><p>" + U.esc(c.texto) + "</p>" +
+        var perfil = U.perfilDe(c.autor) || (c.resumen ? { ocupacion: c.resumen } : null);
+        var rol = perfil ? (perfil.ocupacion || "") : "";
+        var quien = [rol, c.distrito ? "Vecino de " + c.distrito : ""].filter(Boolean).join(" · ");
+        return "<li>" + U.avatar(perfil && perfil.foto) + "<div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta etiqueta--p" + POSTURAS.indexOf(c.postura) + "'>" + c.postura + "</span><span class='meta'>" + (c.articulo ? "Artículo " + c.articulo : "General") + " · " + U.formatoFecha(c.fecha) + "</span></p>" +
+          (quien ? "<p class='comentario__perfil'>" + U.esc(quien) + "</p>" : "") + (perfil && perfil.resumen ? "<p class='comentario__perfil comentario__perfil--resumen'>" + U.esc(perfil.resumen) + "</p>" : "") + "<p>" + U.esc(c.texto) + "</p>" +
           "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button>" +
           (mio ? " <button type='button' class='btn btn--texto btn--peligro' data-eliminar-comentario='" + c.id + "'>" + CA.icono("trash") + "Eliminar mi comentario</button>" : "") + "</div></li>";
       }).join("") : "<li class='nota'>Aún no hay aportes con este filtro.</li>") + "</ul>";
@@ -301,6 +322,7 @@ CA.iniciativas = (function () {
   function bloquePostura(i) {
     if (!enConsulta(i)) { return "<p class='nota'>La consulta está cerrada: las posturas ya no se pueden modificar.</p>"; }
     var u = CA.sesion.usuario();
+    if (u && !puedeParticipar(i, u)) { return "<div class='postura'><h3>Tu postura</h3>" + avisoVecinos(i, u, "dar su postura") + "</div>"; }
     var mia = u && CA.bd.datos.posturas.filter(function (p) { return p.iniciativaId === i.id && p.seudonimo === u.seudonimo; })[0];
     return "<form id='form-postura' class='postura' novalidate><fieldset><legend>Tu postura</legend><div class='postura__opciones'>" +
       POSTURAS.map(function (p, k) {
@@ -378,13 +400,16 @@ CA.iniciativas = (function () {
     if (!valor) { $("#postura-estado").text("Elige Respaldo, Observo o Rechazo antes de confirmar."); return; }
     if (!CA.sesion.exigirConsentimiento(function () { detalle(id); $("input[name='postura'][value='" + valor + "']").prop("checked", true); confirmarPostura(); })) { return; }
     var u = CA.sesion.usuario();
+    if (!puedeParticipar(CA.bd.iniciativa(id), u)) { U.aviso("Solo los vecinos de " + CA.bd.iniciativa(id).distrito + " pueden dar su postura en esta ordenanza.", "error"); return; }
     var previa = CA.bd.datos.posturas.filter(function (p) { return p.iniciativaId === id && p.seudonimo === u.seudonimo; })[0];
+    var cambio = !previa || previa.postura !== valor;
     if (previa) { previa.postura = valor; }
     else { CA.bd.datos.posturas.push({ iniciativaId: id, seudonimo: u.seudonimo, postura: valor, distrito: u.distrito || "Sin distrito" }); }
     CA.bd.guardar();
-    detalle(id);
+    if (cambio) { abierta.porque = valor; detalle(id, "debate"); } else { detalle(id); }
     pintar();
     U.aviso(previa ? "Tu postura cambió a «" + valor + "». No se contó dos veces." : "Postura «" + valor + "» registrada de forma anónima.");
+    if (cambio) { window.setTimeout(function () { $("#com-texto").trigger("focus"); }, 80); }
   }
 
   /* HU-026, HU-029, HU-030: comentario fundamentado y moderado */
@@ -392,9 +417,9 @@ CA.iniciativas = (function () {
     e.preventDefault();
     var id = abierta.id;
     U.limpiarErrores($("#form-comentario"));
-    var articulo = Number($("#com-articulo").val()), postura = $("#com-postura").val(), texto = $.trim($("#com-texto").val());
+    var valorArticulo = $("#com-articulo").val(), articulo = valorArticulo === "G" ? 0 : Number(valorArticulo), postura = $("#com-postura").val(), texto = $.trim($("#com-texto").val());
     var ok = [
-      U.marcarError("com-articulo", articulo ? "" : "Selecciona el artículo que comentas."),
+      U.marcarError("com-articulo", valorArticulo ? "" : "Selecciona el artículo que comentas o «General»."),
       U.marcarError("com-postura", postura ? "" : "Etiqueta tu aporte con una postura."),
       U.marcarError("com-texto", texto.length >= 20 ? (texto.length <= 600 ? "" : "El máximo es 600 caracteres.") : "Fundamenta tu aporte con al menos 20 caracteres.")
     ].every(Boolean);
@@ -405,6 +430,7 @@ CA.iniciativas = (function () {
       $("#com-postura").val(borrador.postura); $("#com-texto").val(borrador.texto).trigger("input"); $("#com-nombre").prop("checked", borrador.nombre);
     })) { return; }
     var u = CA.sesion.usuario();
+    if (!puedeParticipar(CA.bd.iniciativa(id), u)) { $("#com-mensaje").text("Solo los vecinos de " + CA.bd.iniciativa(id).distrito + " pueden aportar en el debate de esta ordenanza."); return; }
     var mios = comentariosDe(id).filter(function (c) { return c.autor === u.seudonimo; }).map(function (c) { return c.texto; });
     var problema = CA.moderador.revisar(texto, mios);
     if (problema) {
@@ -415,11 +441,11 @@ CA.iniciativas = (function () {
       return;
     }
     CA.moderador.registrarEnvio();
-    CA.bd.datos.comentarios.push({ id: U.identificador("c"), iniciativaId: id, articulo: articulo, postura: postura, alias: borrador.nombre ? u.nombre : u.alias, autor: u.seudonimo, fecha: new Date().toISOString(), utiles: [], texto: texto });
+    CA.bd.datos.comentarios.push({ id: U.identificador("c"), iniciativaId: id, articulo: articulo, postura: postura, alias: borrador.nombre ? u.nombre : u.alias, autor: u.seudonimo, fecha: new Date().toISOString(), utiles: [], texto: texto, distrito: u.distrito || "" });
     CA.bd.guardar();
-    abierta.articulo = articulo; abierta.orden = "recientes"; abierta.filtro = "Todos";
+    abierta.articulo = articulo; abierta.orden = "recientes"; abierta.filtro = "Todos"; abierta.porque = null;
     detalle(id, "debate");
-    U.aviso("Aporte publicado en el Artículo " + articulo + ".");
+    U.aviso(articulo ? "Aporte publicado en el Artículo " + articulo + "." : "Aporte publicado en el debate general.");
   }
 
   function temporizador(segundos) {
@@ -451,6 +477,11 @@ CA.iniciativas = (function () {
       window.location.hash = "#/iniciativas/" + $(this).data("sugerencia");
     });
     $(document).on("click", function (e) { if (!$(e.target).closest("#form-buscar").length) { cerrarSugerencias(); } });
+    $("#chips-tema").on("click", "[data-tema-todos]", function () {
+      filtros.temas = [];
+      pintar();
+      $("#chips-tema [data-tema-todos]").trigger("focus");
+    });
     $("#chips-tema").on("click", "[data-tema]", function () {
       var t = $(this).data("tema"), k = filtros.temas.indexOf(t);
       if (k === -1) { filtros.temas.push(t); } else { filtros.temas.splice(k, 1); }
@@ -483,6 +514,7 @@ CA.iniciativas = (function () {
     });
     $d.on("click", "[data-comentar]", function () { abierta.articulo = Number($(this).data("comentar")); detalle(abierta.id, "debate"); $("#com-postura").trigger("focus"); });
     $d.on("submit", "#form-postura", confirmarPostura);
+    $d.on("click", "[data-omitir-porque]", function () { abierta.porque = null; detalle(abierta.id, "debate"); });
     $d.on("submit", "#form-comentario", publicarComentario);
     $d.on("input", "#com-texto", function () { $("#com-contador").text(this.value.length + " / 600 caracteres"); });
     $d.on("click", "[data-filtro-com]", function () { abierta.filtro = $(this).data("filtro-com"); detalle(abierta.id); });

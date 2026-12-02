@@ -142,7 +142,7 @@ window.CA_PRUEBAS = (function () {
 
   caso("HU-007", "Consentimiento obligatorio antes de participar", async function () {
     await ciudadano(); CA.sesion.usuario().consentimiento = null;
-    await detalle("ORD-0087");
+    await detalle("ORD-0142");
     $("#modal-detalle input[value='Respaldo']").prop("checked", true); await enviar("#form-postura");
     exigir(!$("#modal-consentimiento").prop("hidden"), "no pidió consentimiento");
     await enviar("#form-consentimiento");
@@ -265,6 +265,7 @@ window.CA_PRUEBAS = (function () {
 
   caso("HU-025", "Postura única y modificable", async function () {
     await conConsentimiento(); await detalle("ORD-0142");
+    CA.bd.datos.posturas = CA.bd.datos.posturas.filter(function (p) { return !(p.iniciativaId === "ORD-0142" && p.seudonimo === CA.sesion.usuario().seudonimo); });
     var base = CA.bd.resultados("ORD-0142").participantes;
     $("#modal-detalle input[value='Observo']").prop("checked", true); await enviar("#form-postura");
     exigir(CA.bd.resultados("ORD-0142").participantes === base + 1, "no sumó");
@@ -313,10 +314,10 @@ window.CA_PRUEBAS = (function () {
   });
 
   caso("HU-032", "Totales agregados y k-anonimato", async function () {
-    await detalle("ORD-0142", "resultados");
+    await detalle("PL-04521", "resultados");
     var t = texto("#panel-detalle");
     exigir(/Santiago de Surco/.test(t) && /Muestra reservada/.test(t), "desglose incorrecto");
-    exigir($("#panel-detalle tbody th").filter(function () { return /San Isidro|Miraflores/.test(this.textContent); }).length === 0, "detalló un distrito con menos de 30");
+    exigir($("#panel-detalle tbody th").filter(function () { return /Lince/.test(this.textContent); }).length === 0, "detalló un distrito con menos de 30");
   });
 
   caso("HU-033", "Publicar propuesta y campos obligatorios", async function () {
@@ -337,12 +338,12 @@ window.CA_PRUEBAS = (function () {
 
   caso("HU-034", "Adhesión única", async function () {
     await conConsentimiento(); await ir("#/muro");
-    var antes = CA.bd.propuesta("PV-001").apoyos;
-    $("[data-apoyar='PV-001']").trigger("click"); await espera();
-    exigir(CA.bd.propuesta("PV-001").apoyos === antes + 1, "no sumó");
-    var b = $("#PV-001 button").first();
+    var antes = CA.bd.propuesta("PV-003").apoyos;
+    $("[data-apoyar='PV-003']").trigger("click"); await espera();
+    exigir(CA.bd.propuesta("PV-003").apoyos === antes + 1, "no sumó");
+    var b = $("#PV-003 button").first();
     exigir(b.prop("disabled") && /Propuesta apoyada/.test(b.text()), "permite doble apoyo");
-    salir(); await ir("#/muro"); $("[data-apoyar='PV-003']").trigger("click"); await espera();
+    salir(); await ir("#/muro"); $("[data-apoyar='PV-001']").trigger("click"); await espera();
     exigir(!$("#modal-acceso").prop("hidden"), "permitió apoyar sin sesión");
     salir();
   });
@@ -350,7 +351,9 @@ window.CA_PRUEBAS = (function () {
   caso("HU-035", "Barra de progreso y meta alcanzada", async function () {
     await CA.bd.restablecer(); salir(); await conConsentimiento(); await ir("#/muro");
     exigir(/375 de 500 apoyos/.test(texto("#PV-001")) && /75 %/.test(texto("#PV-001")) && /Quedan \d+ días/.test(texto("#PV-001")), "cifra, porcentaje o días");
+    CA.sesion.usuario().distrito = "Barranco"; CA.bd.guardar(); CA.muro.pintar();
     $("[data-apoyar='PV-002']").trigger("click"); await espera();
+    CA.sesion.usuario().distrito = "Santiago de Surco"; CA.bd.guardar();
     exigir(CA.bd.propuesta("PV-002").estado === "Meta alcanzada – Pendiente de respuesta", "no cambió el estado");
     await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/resumen");
     var bandeja = texto("#contenido-panel");
@@ -397,7 +400,7 @@ window.CA_PRUEBAS = (function () {
     await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/metricas");
     llenar({ "metrica-iniciativa": "ORD-0142" }); await espera();
     var t = texto("#contenido-panel");
-    exigir(/Participantes verificados/.test(t) && /Artículo 1/.test(t) && /Muestra reservada/.test(t), "faltan métricas");
+    exigir(/Participantes verificados/.test(t) && /Artículo 1/.test(t), "faltan métricas");
     var suma = 0; $("#tabla-aportes tbody tr:not(.total)").each(function () { suma += Number($(this).find("td").eq(0).text()); });
     exigir(suma === CA.bd.resultados("ORD-0142").participantes && /Postura general/.test(t), "el desglose por artículo no suma el total de participantes: " + suma);
   });
@@ -436,6 +439,93 @@ window.CA_PRUEBAS = (function () {
     await ir(a.first().attr("href")); await espera(250);
     exigir(!$("#modal-detalle").prop("hidden") && document.activeElement.id === "respuesta-oficial", "no fue al pronunciamiento");
     salir();
+  });
+
+
+  caso("HU-010", "Al menos 3 iniciativas por distrito, origen visible y tema «Todos»", async function () {
+    await ir("#/iniciativas");
+    var por = {};
+    CA.bd.datos.iniciativas.forEach(function (i) { if (i.distrito) { por[i.distrito] = (por[i.distrito] || 0) + 1; } });
+    var malos = CA.ubigeo.Lima.Lima.filter(function (d) { return !(por[d] >= 3); });
+    exigir(!malos.length, "distritos con menos de 3 iniciativas: " + malos.join(", "));
+    exigir($("#lista-iniciativas .iniciativa").length === $("#lista-iniciativas .lugar").length && /Santiago de Surco|Nacional/.test(texto("#lista-iniciativas .lugar")), "hay tarjetas sin lugar visible");
+    exigir($("#chips-tema [data-tema-todos]").attr("aria-pressed") === "true", "«Todos» no está activo al inicio");
+    var total = $("#lista-iniciativas .iniciativa").length;
+    $("#chips-tema [data-tema='Salud']").trigger("click");
+    exigir($("#lista-iniciativas .iniciativa").length < total && $("#chips-tema [data-tema-todos]").attr("aria-pressed") === "false", "el tema no filtró");
+    $("#chips-tema [data-tema-todos]").trigger("click");
+    exigir($("#lista-iniciativas .iniciativa").length === total, "«Todos» no quitó el filtro");
+  });
+
+  caso("HU-025", "Solo los vecinos del distrito votan, comentan y apoyan", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.bd.guardar();
+    await detalle("ORD-0087");
+    exigir($("#form-postura").length === 0 && /Solo sus vecinos/.test(texto("#modal-detalle")), "dejó votar a un vecino de otro distrito");
+    await detalle("ORD-0087", "debate");
+    exigir($("#form-comentario").length === 0, "dejó comentar a un vecino de otro distrito");
+    await detalle("PL-04521");
+    exigir($("#form-postura").length === 1, "no dejó votar una ley nacional");
+    await ir("#/muro");
+    exigir($("[data-apoyar='PV-001']").length === 0 && $("[data-apoyar='PV-003']").length === 1, "apoyo a propuestas de otro distrito");
+    var antes = CA.bd.propuesta("PV-001").apoyos; CA.muro.apoyar && CA.muro.apoyar("PV-001");
+    exigir(CA.bd.propuesta("PV-001").apoyos === antes, "sumó un apoyo de otro distrito");
+  });
+
+  caso("HU-026", "Tras la postura se pregunta «¿Por qué?» y se publica en el debate", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    CA.bd.datos.posturas = CA.bd.datos.posturas.filter(function (p) { return !(p.iniciativaId === "PL-05102" && p.seudonimo === u.seudonimo); });
+    await detalle("PL-05102");
+    $("#modal-detalle input[value='Respaldo']").prop("checked", true); await enviar("#form-postura");
+    exigir(/¿Por qué elegiste «Respaldo»\?/.test(texto("#titulo-porque")) && $("#com-postura").val() === "Respaldo", "no preguntó por qué");
+    llenar({ "com-articulo": "G", "com-texto": "Porque reduce los residuos plásticos y ahorra dinero a las entidades públicas." }); await enviar("#form-comentario");
+    var c = CA.bd.datos.comentarios.slice(-1)[0];
+    exigir(c.articulo === 0 && c.postura === "Respaldo" && c.distrito === "Santiago de Surco" && $("#titulo-porque").length === 0, "el fundamento no quedó en el debate general");
+    exigir(/General/.test(texto(".comentarios")), "el comentario general no se muestra");
+  });
+
+  caso("HU-033", "Una propuesta por semana y solo para el distrito propio", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco";
+    CA.bd.datos.propuestas = CA.bd.datos.propuestas.filter(function (p) { return p.autorSeudonimo !== u.seudonimo; }); CA.bd.guardar();
+    await ir("#/muro"); $("#btn-abrir-propuesta").trigger("click");
+    llenar({ "prop-titulo": "Veredas libres", "prop-problema": "Las veredas están bloqueadas.", "prop-solucion": "Retirar los obstáculos.", "prop-categoria": "Transporte", "prop-distrito": "Miraflores" });
+    await enviar("#form-propuesta");
+    exigir(/Solo puedes proponer para tu distrito/.test(texto("#prop-distrito-error")), "aceptó una propuesta para otro distrito");
+    llenar({ "prop-distrito": "Santiago de Surco" }); await enviar("#form-propuesta");
+    var n = CA.bd.datos.propuestas.length;
+    exigir(CA.bd.datos.propuestas.some(function (p) { return p.autorSeudonimo === u.seudonimo; }), "no publicó la primera propuesta");
+    $("#btn-abrir-propuesta").trigger("click");
+    llenar({ "prop-titulo": "Segunda propuesta", "prop-problema": "Otro problema distinto.", "prop-solucion": "Otra solución distinta.", "prop-categoria": "Ambiente", "prop-distrito": "Santiago de Surco" });
+    await enviar("#form-propuesta");
+    exigir(CA.bd.datos.propuestas.length === n && /una cada 7 días/.test(texto("#cuerpo-mensaje")), "no limitó a una propuesta por semana");
+    CA.bd.datos.propuestas = CA.bd.datos.propuestas.filter(function (p) { return p.autorSeudonimo !== u.seudonimo; }); CA.bd.guardar();
+  });
+
+  caso("HU-005", "Perfil con foto genérica, resumen y distrito junto a los aportes", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await ir("#/panel/perfil");
+    exigir($("#perfil-vista .avatar--silueta").length === 1, "no muestra la silueta de «sin foto»");
+    llenar({ "perfil-ocupacion": "Estudiante de Ingeniería de Sistemas", "perfil-resumen": "Vivo en el distrito desde hace diez años." });
+    $("#perfil-publico").prop("checked", true); await enviar("#form-perfil");
+    exigir(u.perfil && u.perfil.publico && u.perfil.ocupacion === "Estudiante de Ingeniería de Sistemas", "no guardó el perfil");
+    await detalle("ORD-0142", "debate");
+    await comentar("Propongo que cada parque tenga un cartel con el responsable de su mantenimiento.");
+    var t = texto("#panel-detalle .comentarios");
+    exigir(/Estudiante de Ingeniería de Sistemas/.test(t) && /Vecino de Santiago de Surco/.test(t), "el aporte no muestra ocupación y distrito");
+    u.perfil.publico = false; CA.bd.guardar();
+    await detalle("ORD-0142", "debate");
+    exigir(!/Estudiante de Ingeniería de Sistemas/.test(texto("#panel-detalle .comentarios")), "mostró el perfil sin autorización");
+    u.perfil = null; CA.bd.guardar();
+  });
+
+  caso("HU-005", "El distrito de residencia solo se cambia una vez al mes", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; u.distritoCambiado = null; CA.bd.guardar();
+    await ir("#/panel/preferencias");
+    llenar({ "pref-dep": "Lima" }); llenar({ "pref-prov": "Lima" }); llenar({ "pref-dist": "Miraflores" }); await enviar("#form-preferencias");
+    exigir(u.distrito === "Miraflores", "no permitió el primer cambio");
+    await ir("#/panel/preferencias");
+    llenar({ "pref-dep": "Lima" }); llenar({ "pref-prov": "Lima" }); llenar({ "pref-dist": "Barranco" }); await enviar("#form-preferencias");
+    exigir(u.distrito === "Miraflores" && /Cambiaste de distrito hace poco/.test(texto("#pref-mensaje")), "permitió cambiar de distrito dos veces seguidas");
+    u.distrito = "Santiago de Surco"; u.distritoCambiado = null; CA.bd.guardar();
   });
 
   async function ejecutar() {

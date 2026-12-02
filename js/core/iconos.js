@@ -46,7 +46,8 @@ CA.iconos = {
   "dot": "<circle cx='12' cy='12' r='7'/>",
   "trash": "<path d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5'/>",
   "bot": "<rect x='4' y='8' width='16' height='11' rx='3'/><path d='M12 8V5M9 13h.01M15 13h.01M9 16h6M2 13h2M20 13h2'/><circle cx='12' cy='4' r='1'/>",
-  "down": "<path d='M12 19 4 6h16z'/>"
+  "down": "<path d='M12 19 4 6h16z'/>",
+  "silueta": "<circle cx='12' cy='9' r='4.2' fill='currentColor' stroke='none'/><path d='M3.5 24c0-5.2 3.8-8.6 8.5-8.6s8.5 3.4 8.5 8.6z' fill='currentColor' stroke='none'/>"
 };
 
 CA.icono = function (nombre, clase) {

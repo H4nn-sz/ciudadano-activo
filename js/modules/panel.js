@@ -9,7 +9,7 @@ CA.panel = (function () {
   var metrica = "";
   var preseleccion = "";      // expediente que se abre ya elegido en «Responder»
 
-  var CIUDADANO = [["resumen", "Resumen"], ["preferencias", "Preferencias"], ["alertas", "Alertas"], ["notificaciones", "Notificaciones"], ["privacidad", "Privacidad"], ["liderazgo", "Líder vecinal"]];
+  var CIUDADANO = [["resumen", "Resumen"], ["perfil", "Mi perfil"], ["preferencias", "Preferencias"], ["alertas", "Alertas"], ["notificaciones", "Notificaciones"], ["privacidad", "Privacidad"], ["liderazgo", "Líder vecinal"]];
   var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"]];
 
   function mias() {
@@ -46,6 +46,21 @@ CA.panel = (function () {
       (u.distrito ? "<div class='rejilla'>" + (delDistrito.length ? delDistrito.map(CA.iniciativas.tarjeta).join("") : "<p class='nota'>No hay iniciativas locales por ahora.</p>") + "</div>" :
         "<p><a class='btn btn--principal' href='#/panel/preferencias'>Elegir distrito y temas</a></p>") +
       "<h2>Mis seguimientos</h2><div class='rejilla'>" + (seguidas.length ? seguidas.map(CA.iniciativas.tarjeta).join("") : "<p class='nota'>Usa «Seguir iniciativa» para guardarlas aquí.</p>") + "</div>";
+  };
+
+  vistas.perfil = function (u) {
+    var pf = u.perfil || {};
+    return "<form class='tarjeta formulario formulario--medio' id='form-perfil' novalidate><h2>Mi perfil</h2>" +
+      "<p class='ayuda'>Cuenta quién eres para que otros vecinos entiendan desde dónde opinas. Todo es opcional y solo se muestra si lo autorizas.</p>" +
+      "<div class='perfil__foto'><span id='perfil-vista'>" + U.avatar(pf.foto, "avatar--grande") + "</span><div>" +
+      "<label class='btn btn--secundario' for='perfil-archivo'>" + CA.icono("image") + "Subir foto</label><input type='file' id='perfil-archivo' accept='image/jpeg,image/png,image/webp' class='solo-lector'>" +
+      (pf.foto ? " <button type='button' class='btn btn--texto' id='perfil-quitar-foto'>Quitar foto</button>" : "") +
+      "<p class='ayuda'>JPG, PNG o WebP de hasta " + CA.config.maximoMB + " MB. Se recorta en cuadrado.</p><p class='error' id='perfil-archivo-error'></p></div></div>" +
+      "<div class='campo'><label for='perfil-ocupacion'>¿A qué te dedicas?</label><input type='text' id='perfil-ocupacion' maxlength='60' value='" + U.esc(pf.ocupacion || "") + "' placeholder='Ej.: Estudiante de Ingeniería de Sistemas'></div>" +
+      "<div class='campo'><label for='perfil-resumen'>Sobre ti (máximo 140 caracteres)</label><textarea id='perfil-resumen' rows='2' maxlength='140' placeholder='Ej.: Vivo en el distrito desde hace 12 años y uso el transporte público a diario.'>" + U.esc(pf.resumen || "") + "</textarea></div>" +
+      "<p class='ayuda'>Distrito: <strong>" + U.esc(u.distrito || "sin registrar") + "</strong> (se muestra junto a tus aportes como «Vecino de…»).</p>" +
+      "<label class='opcion'><input type='checkbox' id='perfil-publico'" + (pf.publico ? " checked" : "") + "> Mostrar mi foto y resumen junto a mis aportes y propuestas</label>" +
+      "<p class='mensaje-formulario' id='perfil-mensaje' role='alert'></p><button type='submit' class='btn btn--principal'>Guardar perfil</button></form>";
   };
 
   vistas.preferencias = function (u) {
@@ -397,6 +412,38 @@ CA.panel = (function () {
   function iniciarModulo() {
     var $p = $("#vista-panel");
     $p.on("click", "[data-panel]", function () { window.location.hash = "#/panel/" + $(this).data("panel"); });
+    var fotoPerfil = null;     // undefined: sin cambios · "": quitar · "data:...": nueva
+    $p.on("change", "#perfil-archivo", function () {
+      var a = this.files && this.files[0];
+      U.marcarError("perfil-archivo", "");
+      if (!a) { return; }
+      if (["image/jpeg", "image/png", "image/webp"].indexOf(a.type) === -1) { U.marcarError("perfil-archivo", "Usa una imagen JPG, PNG o WebP."); return; }
+      if (a.size > CA.config.maximoMB * 1048576) { U.marcarError("perfil-archivo", "La imagen supera " + CA.config.maximoMB + " MB."); return; }
+      var url = URL.createObjectURL(a), img = new Image();
+      img.onload = function () {
+        var lado = Math.min(img.width, img.height), c = document.createElement("canvas");
+        c.width = c.height = 192;
+        c.getContext("2d").drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 192, 192);
+        fotoPerfil = c.toDataURL("image/jpeg", 0.82);
+        URL.revokeObjectURL(url);
+        $("#perfil-vista").html(U.avatar(fotoPerfil, "avatar--grande"));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); U.marcarError("perfil-archivo", "No se pudo leer la imagen."); };
+      img.src = url;
+    });
+    $p.on("click", "#perfil-quitar-foto", function () { fotoPerfil = ""; $("#perfil-vista").html(U.avatar("", "avatar--grande")); $(this).remove(); });
+    $p.on("submit", "#form-perfil", function (e) {
+      e.preventDefault();
+      var u = CA.sesion.usuario(), pf = u.perfil || {};
+      var ocupacion = $.trim($("#perfil-ocupacion").val()), resumen = $.trim($("#perfil-resumen").val());
+      if (CA.moderador.esOfensivo(ocupacion + " " + resumen)) { $("#perfil-mensaje").text("Revisa el texto: contiene expresiones ofensivas."); return; }
+      u.perfil = { foto: fotoPerfil === null || fotoPerfil === undefined ? pf.foto || "" : fotoPerfil, ocupacion: ocupacion, resumen: resumen, publico: $("#perfil-publico").prop("checked") };
+      fotoPerfil = null;
+      CA.bd.guardar();
+      $(document).trigger("sesion:cambio");
+      pintar();
+      U.aviso(u.perfil.publico ? "Perfil guardado. Se mostrará junto a tus aportes." : "Perfil guardado. Por ahora es privado.");
+    });
     $p.on("submit", "#form-preferencias", function (e) {
       e.preventDefault();
       var u = CA.sesion.usuario(), distrito = $("#pref-dist").val();
@@ -404,6 +451,14 @@ CA.panel = (function () {
       $("#pref-mensaje").text("");
       if (!U.marcarError("pref-dist", distrito ? "" : "Selecciona tu distrito de residencia.")) { $("#pref-dist").trigger("focus"); return; }
       if (!temas.length) { $("#pref-mensaje").text("Marca al menos un tema de interés."); return; }
+      if (u.distrito && distrito !== u.distrito && u.distritoCambiado) {
+        var libre = new Date(new Date(u.distritoCambiado).getTime() + CA.config.diasCambioDistrito * 86400000);
+        if (libre > new Date()) {
+          $("#pref-mensaje").text("Cambiaste de distrito hace poco. Podrás volver a cambiarlo desde el " + U.formatoFecha(libre.toISOString()) + ". Este límite evita que se cambie de distrito solo para opinar en otro.");
+          return;
+        }
+      }
+      if (u.distrito && distrito !== u.distrito) { u.distritoCambiado = new Date().toISOString(); }
       u.departamento = $("#pref-dep").val(); u.provincia = $("#pref-prov").val(); u.distrito = distrito; u.temas = temas;
       CA.bd.guardar();
       $("#orden-iniciativas").val("relevancia");

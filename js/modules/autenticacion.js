@@ -393,6 +393,7 @@ CA.sesion = (function () {
   function iniciarModulo() {
     leer();
     $("#btn-ingresar").on("click", function () { abrir("elegir"); });
+    $("#btn-registrar").on("click", function () { abrir("registro"); });
     $("#modal-acceso").on("click", "[data-ir]", function () {
       var vista = $(this).data("ir");
       seleccionar(vista);

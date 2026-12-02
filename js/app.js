@@ -66,11 +66,11 @@ $(function () {
     var u = CA.sesion.usuario(), a = CA.sesion.autoridad();
     $(".solo-sesion").prop("hidden", !(u || a));
     $(".solo-ciudadano").prop("hidden", !u);
-    $("#btn-ingresar").prop("hidden", !!(u || a));
+    $("#acceso-cabecera").prop("hidden", !!(u || a));
     if (u || a) {
       var nombre = u ? u.alias : a.cargo;
       $("#nombre-usuario").text(nombre);
-      $("#avatar-usuario").text(u ? "CD" : "AU");
+      $("#avatar-usuario").html(U.avatar(u && u.perfil && u.perfil.foto ? u.perfil.foto : ""));
     } else {
       $("#nombre-usuario").text("Mi cuenta");
     }

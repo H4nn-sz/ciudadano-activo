@@ -82,11 +82,14 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn--principal" id="btn-ingresar">Iniciar sesión</button>
+        <span class="acceso-cabecera" id="acceso-cabecera">
+          <button type="button" class="btn btn--secundario" id="btn-registrar">Registrarme</button>
+          <button type="button" class="btn btn--principal" id="btn-ingresar">Iniciar sesión</button>
+        </span>
 
         <div class="desplegable solo-sesion" hidden>
           <button type="button" class="btn-usuario" id="btn-usuario" aria-expanded="false" aria-controls="panel-usuario">
-            <span class="avatar" id="avatar-usuario" aria-hidden="true">CA</span>
+            <span id="avatar-usuario"></span>
             <span id="nombre-usuario">Mi cuenta</span>
           </button>
           <div class="desplegable__panel" id="panel-usuario" hidden>
@@ -188,8 +191,6 @@
       <div id="lista-autoridades"></div>
       <p class="meta">Grupos ordenados por número de escaños. <a id="fuente-listas" data-externo="Wikipedia">Fuente de las listas: Wikipedia</a></p>
 
-      <div class="seccion__cabecera seccion__cabecera--aparte"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de ejemplo.</p></div></div>
-      <div class="directorio" id="lista-despachos"></div>
     </section>
 
     <!-- ===================== INICIATIVAS ===================== -->
@@ -292,14 +293,21 @@
     <!-- ===================== APRENDIENDO ===================== -->
     <section class="vista contenedor contenedor--angosto bloque" id="vista-aprendiendo" aria-labelledby="titulo-aprendiendo" hidden>
       <h1 id="titulo-aprendiendo">Aprendiendo</h1>
-      <p class="subtitulo">Preguntas frecuentes y un reto corto de educación cívica.</p>
+      <p class="subtitulo">Entiende en tres minutos cómo se escucha tu voz y cómo seguir lo que pasa con ella.</p>
+      <ol class="ruta" aria-label="Cómo funciona Ciudadano Activo">
+        <li><span class="ruta__num" aria-hidden="true">1</span><h2>Infórmate</h2><p>Lee una iniciativa con sus artículos, pros y contras redactados por equipos editoriales.</p></li>
+        <li><span class="ruta__num" aria-hidden="true">2</span><h2>Toma postura</h2><p>Elige Respaldo, Observo o Rechazo. Tu postura no se publica con tu nombre.</p></li>
+        <li><span class="ruta__num" aria-hidden="true">3</span><h2>Haz seguimiento</h2><p>Cuando una propuesta alcanza su meta, la autoridad debe responder públicamente.</p></li>
+      </ol>
+      <h2 class="titulo-bloque">Conceptos clave</h2>
+      <div class="rejilla rejilla--tres" id="glosario"></div>
+      <h2 class="titulo-bloque">Preguntas frecuentes</h2>
       <div id="preguntas-frecuentes"></div>
-      <form class="tarjeta formulario" id="form-quiz">
-        <h2>Ponte a prueba</h2>
-        <div id="preguntas-quiz"></div>
-        <button type="submit" class="btn btn--principal">Ver mi resultado</button>
-        <p class="resultado" id="resultado-quiz" role="status"></p>
-      </form>
+      <section class="tarjeta reto" id="reto" aria-labelledby="titulo-reto">
+        <p class="reto__etiqueta" id="reto-progreso"></p>
+        <h2 id="titulo-reto">Ponte a prueba</h2>
+        <div id="reto-cuerpo"></div>
+      </section>
     </section>
 
     <!-- ===================== NOSOTROS ===================== -->
@@ -487,11 +495,11 @@
   </div>
 
   <!-- ===================== ASISTENTE VIRTUAL ===================== -->
-  <button type="button" class="boton-chat" id="btn-asistente" aria-haspopup="dialog" data-icono="bot"><span class="boton-chat__texto">Asistente</span></button>
+  <button type="button" class="boton-chat" id="btn-asistente" aria-haspopup="dialog" aria-label="Hablar con Cívica, la asistente virtual" data-icono="bot"><span class="boton-chat__texto">Cívica</span></button>
   <div class="modal modal--lateral" id="modal-asistente" role="dialog" aria-modal="true" aria-labelledby="titulo-asistente" hidden>
     <div class="modal__caja modal__caja--chat">
       <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
-      <header class="asistente__cabecera"><span class="asistente__avatar" data-icono="bot"></span><div><h2 id="titulo-asistente">Cívica</h2><p>Asistente virtual · respuestas automáticas sobre Ciudadano Activo</p></div></header>
+      <header class="asistente__cabecera"><span class="asistente__avatar" data-icono="bot"></span><div><h2 id="titulo-asistente">Cívica</h2><p>Tu guía en Ciudadano Activo · asistente virtual</p></div></header>
       <ul class="conversacion__mensajes" id="asistente-mensajes" aria-live="polite"></ul>
       <div class="asistente__sugerencias" id="asistente-sugerencias" aria-label="Preguntas frecuentes"></div>
       <form id="form-asistente" novalidate>
@@ -523,7 +531,9 @@
           integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
           crossorigin="anonymous"></script>
   <script src="./js/core/iconos.js"></script>
+  <script src="./js/config.js"></script>
   <script src="./js/data/datos.js"></script>
+  <script src="./js/data/distritos.js"></script>
   <script src="./js/data/directorio.js"></script>
   <script src="./js/core/util.js"></script>
   <script src="./js/core/almacen.js"></script>

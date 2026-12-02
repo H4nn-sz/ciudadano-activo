@@ -1,9 +1,9 @@
 /* =========================================================
    asistente.js — Asistente virtual «Cívica».
    Resuelve dudas puntuales sobre cómo usar Ciudadano Activo.
-   Es un asistente de reglas (palabras clave sobre una base de
-   respuestas escritas por el equipo): no genera texto libre ni
-   ofrece asesoría legal o política.
+   Responde con reglas (palabras clave sobre una base escrita por
+   el equipo) y, si CA.config.asistenteURL está configurada, con IA
+   (Groq, a través de un proxy). No ofrece asesoría legal ni política.
    ========================================================= */
 CA.asistente = (function () {
   var U = CA.util;
@@ -78,7 +78,7 @@ CA.asistente = (function () {
   var GRACIAS = ["gracias", "muchas gracias", "listo", "perfecto"];
 
   function bienvenida() {
-    return { de: "bot", texto: "Hola, soy Cívica, la asistente virtual de Ciudadano Activo. Resuelvo dudas puntuales sobre cómo usar la plataforma. ¿En qué te ayudo?" };
+    return { de: "bot", texto: "¡Hola! Soy Cívica 👋, tu guía en Ciudadano Activo. Te ayudo a registrarte, dar tu postura, publicar propuestas y entender cómo funciona todo. ¿Por dónde empezamos?" };
   }
 
   function responder(pregunta) {
@@ -109,10 +109,31 @@ CA.asistente = (function () {
   function pintar() {
     $("#asistente-mensajes").html(historial.map(function (m) {
       var enlaces = m.enlaces && m.enlaces.length ? "<div class='burbuja__enlaces'>" + m.enlaces.map(enlace).join("") + "</div>" : "";
+      if (m.pensando) { return "<li class='burbuja burbuja--pensando'><p><span class=\"puntos\" aria-hidden=\"true\"><i></i><i></i><i></i></span><span class=\"solo-lector\">" + U.esc(m.texto) + "</span></p></li>"; }
       return "<li class='burbuja" + (m.de === "yo" ? " burbuja--mia" : "") + "'><p>" + U.esc(m.texto) + "</p>" + enlaces + "</li>";
     }).join(""));
     var cont = document.getElementById("asistente-mensajes");
     if (cont) { cont.scrollTop = cont.scrollHeight; }
+  }
+
+  function pensando(si) {
+    if (si) { historial.push({ de: "bot", pensando: true, texto: "Cívica está escribiendo…" }); }
+    else { historial = historial.filter(function (m) { return !m.pensando; }); }
+    pintar();
+  }
+
+  /* Consulta a la IA (Groq vía proxy). Devuelve una promesa; si falla, se usa la respuesta por reglas */
+  function consultarIA(texto) {
+    var mensajes = historial.filter(function (m) { return !m.pensando; }).slice(-6).map(function (m) {
+      return { role: m.de === "yo" ? "user" : "assistant", content: m.texto };
+    });
+    var ctl = window.AbortController ? new AbortController() : null;
+    var corte = window.setTimeout(function () { if (ctl) { ctl.abort(); } }, 12000);
+    return fetch(CA.config.asistenteURL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes: mensajes }), signal: ctl ? ctl.signal : undefined
+    }).then(function (r) { if (!r.ok) { throw new Error("ia"); } return r.json(); })
+      .then(function (d) { window.clearTimeout(corte); if (!d.respuesta) { throw new Error("vacia"); } return { de: "bot", texto: d.respuesta, ia: true }; });
   }
 
   function preguntar(texto) {
@@ -120,7 +141,13 @@ CA.asistente = (function () {
     if (!texto) { return; }
     historial.push({ de: "yo", texto: texto });
     pintar();
-    window.setTimeout(function () { historial.push(responder(texto)); pintar(); }, 350);
+    pensando(true);
+    var local = responder(texto);
+    if (CA.config && CA.config.asistenteURL) {
+      consultarIA(texto).catch(function () { return local; }).then(function (m) { pensando(false); historial.push(m); pintar(); });
+    } else {
+      window.setTimeout(function () { pensando(false); historial.push(local); pintar(); }, 600);
+    }
   }
 
   function abrir() {

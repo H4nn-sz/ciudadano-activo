@@ -16,18 +16,31 @@ class Almacen {
     } catch (e) {
       guardado = null;   // almacenamiento bloqueado o dañado: se usa memoria
     }
-    if (guardado && guardado.version === 3) {
+    if (guardado && (guardado.version === 3 || guardado.version === 4)) {
       this.datos = guardado;
+      this.migrar();
       return Promise.resolve();
     }
     return this.sembrar();
+  }
+
+  /* Añade las iniciativas distritales nuevas sin borrar cuentas ni posturas guardadas */
+  migrar() {
+    var ids = {};
+    this.datos.iniciativas.forEach(function (i) { ids[i.id] = true; });
+    var nuevas = CA.iniciativasDistritales(CA.crearIniciativasBase()).filter(function (i) { return !ids[i.id]; });
+    if (nuevas.length || this.datos.version !== 4) {
+      this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
+      this.datos.version = 4;
+      this.guardar();
+    }
   }
 
   sembrar() {
     var yo = this;
     return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
       yo.datos = {
-        version: 3,
+        version: 4,
         usuarios: [{
           id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
           alias: "Vecino 2048", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
