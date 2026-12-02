@@ -641,3 +641,6 @@ html.modo-oscuro .opcion-reto--incorrecta { background: #3a1613; color: #f4b8b3;
 .porque { border-left: 4px solid var(--dorado, #d4a243); margin-bottom: 1rem; }
 .porque h3 { margin-top: 0; }
 html.modo-oscuro .avatar--silueta { background: #2b3a4a; color: #6f8196; }
+
+.etiqueta--externa { background: #fff4d6; color: #6b4a00; }
+html.modo-oscuro .etiqueta--externa { background: #4a3a10; color: #f3dca0; }

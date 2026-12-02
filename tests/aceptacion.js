@@ -462,7 +462,13 @@ window.CA_PRUEBAS = (function () {
     await detalle("ORD-0087");
     exigir($("#form-postura").length === 0 && /Solo sus vecinos/.test(texto("#modal-detalle")), "dejó votar a un vecino de otro distrito");
     await detalle("ORD-0087", "debate");
-    exigir($("#form-comentario").length === 0, "dejó comentar a un vecino de otro distrito");
+    exigir($("#form-comentario").length === 1 && $("#com-postura").length === 0 && /no suma a los votos/.test(texto("#panel-detalle")), "el debate de otro distrito no ofrece solo observaciones");
+    CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    var votos = CA.bd.resultados("ORD-0087").participantes, filasAntes = JSON.stringify(CA.bd.aportes("ORD-0087").filas.map(function (f) { return f.valores; }));
+    llenar({ "com-articulo": "G", "com-texto": "Desde Surco usamos ese malecón; sugiero revisar también el costo de mantenimiento." }); await enviar("#form-comentario");
+    var obs = CA.bd.datos.comentarios.slice(-1)[0];
+    exigir(obs.externo && obs.distrito === "Santiago de Surco" && /Observación · otro distrito/.test(texto("#panel-detalle .comentarios")), "la observación no quedó marcada como de otro distrito");
+    exigir(CA.bd.resultados("ORD-0087").participantes === votos && JSON.stringify(CA.bd.aportes("ORD-0087").filas.map(function (f) { return f.valores; })) === filasAntes, "la observación alteró los resultados");
     await detalle("PL-04521");
     exigir($("#form-postura").length === 1, "no dejó votar una ley nacional");
     await ir("#/muro");

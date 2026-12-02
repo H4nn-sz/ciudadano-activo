@@ -112,7 +112,7 @@ class Almacen {
       return { articulo: art, valores: ((ini.aportes && ini.aportes[k]) || [0, 0, 0]).slice() };
     });
     this.datos.comentarios.forEach(function (c) {
-      if (c.iniciativaId !== iniciativaId) { return; }
+      if (c.iniciativaId !== iniciativaId || c.externo) { return; }
       filas.forEach(function (f) { if (f.articulo.n === c.articulo) { f.valores[tipos.indexOf(c.postura)]++; } });
     });
     filas.forEach(function (f) { for (var k = 0; k < 3; k++) { suma[k] += f.valores[k]; } });
