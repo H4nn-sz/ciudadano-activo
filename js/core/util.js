@@ -236,7 +236,45 @@ CA.util = (function () {
     return NOMBRES[Math.floor(Math.random() * NOMBRES.length)] + " " + APELLIDOS[Math.floor(Math.random() * APELLIDOS.length)];
   };
 
+  /* ---------- Zona para arrastrar y soltar archivos ---------- */
+  function zonaSoltar(id, titulo, ayuda, atributos) {
+    return "<label class='soltar' for='" + id + "'><span class='soltar__icono' aria-hidden='true'>" + CA.icono("image") + "</span><strong>" + titulo + "</strong>" +
+      "<span class='soltar__ayuda'>" + ayuda + "</span><input type='file' id='" + id + "' class='soltar__input' " + (atributos || "") + "></label>";
+  }
+  $(document).on("dragenter dragover", ".soltar", function (e) { e.preventDefault(); $(this).addClass("soltar--encima"); });
+  $(document).on("dragleave dragend", ".soltar", function (e) { if (!this.contains(e.originalEvent.relatedTarget)) { $(this).removeClass("soltar--encima"); } });
+  $(document).on("drop", ".soltar", function (e) {
+    e.preventDefault();
+    $(this).removeClass("soltar--encima").addClass("soltar--recibido");
+    var $z = $(this), entrada = $z.find("input[type='file']")[0], archivos = e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files;
+    window.setTimeout(function () { $z.removeClass("soltar--recibido"); }, 700);
+    if (!entrada || !archivos || !archivos.length) { return; }
+    var dt = new DataTransfer();
+    for (var k = 0; k < archivos.length && (entrada.multiple || k < 1); k++) { dt.items.add(archivos[k]); }
+    entrada.files = dt.files;
+    $(entrada).trigger("change");
+  });
+  /* Soltar un archivo fuera de la zona no debe sacar a la persona de la página */
+  $(document).on("dragover drop", function (e) { if (!$(e.target).closest(".soltar").length && e.originalEvent.dataTransfer && $.inArray("Files", e.originalEvent.dataTransfer.types || []) !== -1) { e.preventDefault(); } });
+
+  /* Reduce una imagen y la devuelve como data URL JPEG */
+  function reducirImagen(archivo, lado) {
+    return new Promise(function (ok, mal) {
+      var url = URL.createObjectURL(archivo), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, lado / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.76));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); mal(new Error("imagen")); };
+      img.src = url;
+    });
+  }
+
   return {
+    zonaSoltar: zonaSoltar, reducirImagen: reducirImagen,
     avatar: avatar, perfilDe: perfilDe,
     esc: esc, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
     diasRestantes: diasRestantes, diasHabiles: diasHabiles, numero: numero, codigo: codigo,

@@ -137,7 +137,7 @@ CA.muro = (function () {
     if (mostrar) {
       var u = CA.sesion.usuario(), proximo = u && proximaPropuesta(u);
       if (u && u.distrito) { $("#prop-distrito").val(u.distrito).trigger("change"); }
-      $("#prop-distrito-error").text(u && u.distrito ? "Las propuestas se publican para tu distrito de residencia." : "");
+      $("#prop-distrito-ayuda").text(u && u.distrito ? "Las propuestas se publican para tu distrito de residencia." : "");
       if (proximo) { U.aviso("Podrás publicar otra propuesta desde el " + U.formatoFecha(proximo.toISOString()) + " (una cada " + CA.config.diasEntrePropuestas + " días).", "info"); }
       $("#prop-titulo").trigger("focus");
     }

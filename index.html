@@ -177,6 +177,10 @@
     </section>
 
     <!-- ===================== PARLAMENTARIOS ===================== -->
+    <section class="vista contenedor bloque" id="vista-articulo" aria-labelledby="titulo-articulo" hidden>
+      <div id="contenido-articulo"></div>
+    </section>
+
     <section class="vista contenedor bloque" id="vista-distritos" aria-label="Distritos de Lima" hidden>
       <div id="distritos-lista-vista">
         <h1 id="titulo-distritos">Distritos de Lima</h1>
@@ -279,14 +283,14 @@
             <div class="campo"><label for="prop-solucion">Propuesta de solución</label><textarea id="prop-solucion" rows="3" required></textarea><p class="error" id="prop-solucion-error"></p></div>
             <div class="campos-dos">
               <div class="campo"><label for="prop-categoria">Categoría</label><select id="prop-categoria" required></select><p class="error" id="prop-categoria-error"></p></div>
-              <div class="campo"><label for="prop-distrito">Distrito</label><select id="prop-distrito" required></select><p class="error" id="prop-distrito-error"></p></div>
+              <div class="campo"><label for="prop-distrito">Distrito</label><select id="prop-distrito" required></select><p class="ayuda" id="prop-distrito-ayuda"></p><p class="error" id="prop-distrito-error"></p></div>
             </div>
             <p class="ayuda" id="prop-umbral" role="status">Elige un distrito para conocer el umbral de apoyos.</p>
             <fieldset>
               <legend>Evidencias (opcional)</legend>
-              <div class="campo"><label for="prop-imagenes">Hasta 3 imágenes JPG o PNG (máx. 5 MB cada una)</label><input type="file" id="prop-imagenes" accept=".jpg,.jpeg,.png" multiple aria-describedby="prop-imagenes-error"><p class="error" id="prop-imagenes-error"></p></div>
+              <div class="campo"><label class="soltar" for="prop-imagenes"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Arrastra tus imágenes aquí</strong><span class="soltar__ayuda">o haz clic para elegirlas · hasta 3, JPG o PNG, máx. 5 MB cada una</span><input type="file" class="soltar__input" id="prop-imagenes" accept=".jpg,.jpeg,.png" multiple aria-describedby="prop-imagenes-error"></label><p class="error" id="prop-imagenes-error"></p></div>
               <div class="miniaturas" id="miniaturas"></div>
-              <div class="campo"><label for="prop-pdf">1 documento PDF (máx. 5 MB)</label><input type="file" id="prop-pdf" accept=".pdf" aria-describedby="prop-pdf-error"><p class="error" id="prop-pdf-error"></p><p class="ayuda" id="prop-pdf-estado"></p></div>
+              <div class="campo"><label class="soltar" for="prop-pdf"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Arrastra tu documento PDF aquí</strong><span class="soltar__ayuda">o haz clic para elegirlo · máx. 5 MB</span><input type="file" class="soltar__input" id="prop-pdf" accept=".pdf" aria-describedby="prop-pdf-error"></label><p class="error" id="prop-pdf-error"></p><p class="ayuda" id="prop-pdf-estado"></p></div>
             </fieldset>
             <div class="grupo-botones">
               <button type="submit" class="btn btn--principal">Publicar propuesta</button>
@@ -449,7 +453,7 @@
         </form>
         <form id="form-reg-identidad" novalidate hidden>
           <p class="ayuda"><strong>Verifica que el DNI es tuyo.</strong> La foto solo se revisa en tu navegador: no se guarda ni se envía.</p>
-          <div class="campo"><label for="reg-foto">Foto del frente de tu DNI (JPG o PNG, máx. 5 MB)</label><input type="file" id="reg-foto" accept="image/jpeg,image/png"><p class="error" id="reg-foto-error"></p></div>
+          <div class="campo"><label class="soltar" for="reg-foto"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Arrastra la foto del frente de tu DNI</strong><span class="soltar__ayuda">o haz clic para elegirla · JPG o PNG, máx. 5 MB</span><input type="file" class="soltar__input" id="reg-foto" accept="image/jpeg,image/png"></label><p class="error" id="reg-foto-error"></p></div>
           <div class="verificacion">
             <div><strong>Verificación facial</strong><p class="ayuda" id="reg-facial-estado" role="status">Pendiente: sube primero la foto de tu DNI.</p></div>
             <button type="button" class="btn btn--secundario" id="btn-reg-facial" disabled>Iniciar</button>
@@ -589,7 +593,9 @@
   <script src="./js/data/directorio.js"></script>
   <script src="./js/data/distritos-info.js"></script>
   <script src="./js/data/foro.js"></script>
+  <script src="./js/data/articulos.js"></script>
   <script src="./js/core/util.js"></script>
+  <script src="./js/core/pdf.js"></script>
   <script src="./js/core/almacen.js"></script>
   <script src="./js/core/validaciones.js"></script>
   <script src="./js/modules/autenticacion.js"></script>

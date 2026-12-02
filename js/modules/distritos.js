@@ -93,7 +93,7 @@ CA.distritos = (function () {
       "<div class='campos-dos'><div class='campo'><label for='rep-titulo'>Título (máx. 80)</label><input type='text' id='rep-titulo' maxlength='80'><p class='error' id='rep-titulo-error'></p></div>" +
       "<div class='campo'><label for='rep-categoria'>Categoría</label><select id='rep-categoria'><option value=''>Selecciona</option>" + CATEGORIAS.map(function (c) { return "<option>" + c + "</option>"; }).join("") + "</select><p class='error' id='rep-categoria-error'></p></div></div>" +
       "<div class='campo'><label for='rep-texto'>¿Qué ocurre? (20 a 500 caracteres)</label><textarea id='rep-texto' rows='3' maxlength='500'></textarea><p class='error' id='rep-texto-error'></p></div>" +
-      "<div class='campo'><label for='rep-foto'>Foto (opcional, JPG, PNG o WebP, máx. " + CA.config.maximoMB + " MB)</label><input type='file' id='rep-foto' accept='image/jpeg,image/png,image/webp'><p class='error' id='rep-foto-error'></p><div id='rep-vista'></div></div>" +
+      "<div class='campo'>" + U.zonaSoltar("rep-foto", "Arrastra tu foto aquí", "o haz clic para elegirla · opcional, JPG, PNG o WebP, máx. " + CA.config.maximoMB + " MB", "accept='image/jpeg,image/png,image/webp'") + "<p class='error' id='rep-foto-error'></p><div id='rep-vista'></div></div>" +
       "<div class='campo' id='campo-rep-alt' hidden><label for='rep-alt'>Describe qué se ve en la foto</label><input type='text' id='rep-alt' maxlength='140'><p class='error' id='rep-alt-error'></p></div>" +
       "<p class='mensaje-formulario' id='rep-mensaje' role='alert'></p><button type='submit' class='btn btn--principal'>Enviar para revisión</button></form>";
   }

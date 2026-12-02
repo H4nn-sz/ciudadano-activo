@@ -6,7 +6,7 @@
 $(function () {
   var U = CA.util;
   var VISTAS = ["inicio", "distritos", "parlamentarios", "iniciativas", "muro", "aprendiendo", "nosotros", "panel"];
-  var TITULOS = { inicio: "Opina antes, no después", distritos: "Distritos", parlamentarios: "Parlamentarios", iniciativas: "Iniciativas", muro: "Muro ciudadano", aprendiendo: "Aprendiendo", nosotros: "Nosotros", panel: "Mi panel" };
+  var TITULOS = { inicio: "Opina antes, no después", distritos: "Distritos", parlamentarios: "Parlamentarios", iniciativas: "Iniciativas", muro: "Muro ciudadano", aprendiendo: "Aprendiendo", nosotros: "Nosotros", panel: "Mi panel", articulo: "Artículo" };
   var vistaActual = "";
 
   /* ---------- Navegación: #/vista/parametro ---------- */
@@ -17,6 +17,11 @@ $(function () {
 
     var vista = VISTAS.indexOf(partes[0]) !== -1 ? partes[0] : "inicio";
     var parametro = partes[1] || "";
+    var esArticulo = partes[0] === "iniciativas" && partes[2] === "articulo";
+    if (esArticulo) {
+      if (CA.iniciativas.paginaArticulo(parametro, partes[3])) { vista = "articulo"; }
+      else { U.aviso("No encontramos ese artículo.", "error"); parametro = ""; }
+    }
 
     /* HU-008: sin sesión no se muestra información privada, ni al volver atrás */
     if (vista === "panel" && !CA.sesion.usuario() && !CA.sesion.autoridad()) {
@@ -31,7 +36,7 @@ $(function () {
     $(".vista").prop("hidden", true);
     $("#vista-" + vista).prop("hidden", false);
     $("[data-ruta]").each(function () {
-      if ($(this).data("ruta") === vista) { $(this).attr("aria-current", "page"); }
+      if ($(this).data("ruta") === (vista === "articulo" ? "iniciativas" : vista)) { $(this).attr("aria-current", "page"); }
       else { $(this).removeAttr("aria-current"); }
     });
     document.title = "Ciudadano Activo | " + TITULOS[vista];
@@ -40,6 +45,7 @@ $(function () {
     if (vista !== "muro" && !$("#modal-propuesta").prop("hidden")) { U.cerrarModal("modal-propuesta"); }
 
     if (vista === "inicio") { CA.contenido.inicio(); }
+    if (vista === "articulo") { window.scrollTo(0, 0); }
     if (vista === "distritos") { CA.distritos.pintar(parametro); }
     if (vista === "parlamentarios") { CA.contenido.autoridades(); }
     if (vista === "iniciativas") { CA.iniciativas.pintar(); }
