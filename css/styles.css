@@ -766,3 +766,11 @@ html.modo-oscuro .guia-texto { background: #16283a; }
 .nivel--media { background: var(--alerta-fondo); color: var(--alerta); }
 html.modo-oscuro .comparativo__grupo--respaldo th { background: #12301b; color: #b7e4c7; }
 html.modo-oscuro .comparativo__grupo--observacion th { background: #3a2f10; color: #f3dca0; }
+
+/* ---------- Nosotros: equipo ---------- */
+.equipo { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.equipo li { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); }
+.equipo h3 { margin: 0 0 .15rem; font-size: 1rem; line-height: 1.35; }
+.equipo p { margin: 0; font-size: .875rem; color: var(--texto-suave); }
+.equipo .integrante__rol { font-weight: 700; color: var(--dorado-texto); }
+.integrante__iniciales { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--azul); color: #fff; font-weight: 700; }

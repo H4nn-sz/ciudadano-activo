@@ -60,10 +60,22 @@ Luego abre http://localhost:8000. Se recomienda un servidor local (o Live Server
 | Ciudadano | DNI `11111111` · contraseña `Demo1234` |
 | Registro nuevo | DNI `22222222`, dígito `2`, emisión `10/05/2021` |
 | Registro nuevo | DNI `33333333`, dígito `3`, emisión `22/08/2019` |
+| Registro nuevo | DNI `44444444`, dígito `4`, emisión `03/11/2022` |
 | Alcaldía | `alcaldia@surco.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `10203040`, nacimiento `18/06/1974` + verificación facial y videoconfirmación simuladas |
 | Parlamento | `despacho@congreso.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `40302010`, nacimiento `02/09/1971` + verificación facial y videoconfirmación simuladas |
+| Moderación del foro | `moderacion@municipalidad-demo.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `50607080`, nacimiento `12/04/1990` + verificación facial y videoconfirmación simuladas |
 
 El botón **Restablecer datos de prueba** (pie de página) devuelve el sitio a su estado inicial.
+
+## Cómo se valida el DNI (simulado)
+
+1. El formulario exige DNI de 8 dígitos, dígito verificador, fecha de emisión, correo y contraseña (mínimo 8 caracteres, una mayúscula y un número).
+2. Los tres datos del DNI se comparan con un **padrón de demostración** (`CA.padron` en `js/data/datos.js`). Si alguno no coincide, no se crea la cuenta. No hay conexión con RENIEC ni se calcula el dígito verificador.
+3. Se rechaza un DNI o un correo que ya tenga cuenta (una cuenta por DNI).
+4. Se pide el código de activación, que se muestra en pantalla en lugar de enviarse por correo.
+5. El DNI y la contraseña no se guardan en claro: se almacena un resumen PBKDF2-SHA256.
+
+En una versión real, la verificación la haría un servidor contra el servicio oficial de identidad.
 
 ## Qué está simulado
 
