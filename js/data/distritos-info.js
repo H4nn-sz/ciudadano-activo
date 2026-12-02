@@ -79,7 +79,10 @@ CA.distritosInfo = {
   "partidoAlcalde": "Somos Perú",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/carabayllo.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/carabayllo.jpg",
+  "fotoPagina": "https://web.municarabayllo.gob.pe/municipalidad/alcalde",
+  "fotoFuente": "portal de la Municipalidad de Carabayllo"
  },
  "Cercado de Lima": {
   "slug": "cercado-de-lima",
@@ -266,7 +269,10 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/lurigancho-chosica.jpg",
   "tipoImagen": "distrito",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Oswaldo_Vargas_Cu%C3%A9llar"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Oswaldo_Vargas_Cu%C3%A9llar",
+  "fotoAlcalde": "./assets/images/alcaldes/lurigancho-chosica.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munilurigancho/funcionarios",
+  "fotoFuente": "gob.pe"
  },
  "Lurín": {
   "slug": "lurin",
@@ -323,7 +329,10 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/pachacamac.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/pachacamac.jpg",
+  "fotoPagina": "https://www.gob.pe/institucion/munipachacamac/funcionarios",
+  "fotoFuente": "gob.pe"
  },
  "Pucusana": {
   "slug": "pucusana",
@@ -474,7 +483,10 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023-2026",
   "imagen": "./assets/images/distritos/san-juan-de-lurigancho.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Jes%C3%BAs_Maldonado"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Jes%C3%BAs_Maldonado",
+  "fotoAlcalde": "./assets/images/alcaldes/san-juan-de-lurigancho.jpg",
+  "fotoPagina": "https://www.tvperu.gob.pe/noticias/locales/alcalde-de-sjl-pedimos-trabajar-junto-con-el-gobierno-central-y-lima-metropolitana-para-la-tranquilidad-del-distrito",
+  "fotoFuente": "TV Perú"
  },
  "San Juan de Miraflores": {
   "slug": "san-juan-de-miraflores",
@@ -534,7 +546,10 @@ CA.distritosInfo = {
   "periodoAlcalde": "2023 - 2026",
   "imagen": "./assets/images/distritos/san-miguel.jpg",
   "tipoImagen": "municipalidad",
-  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Eduardo_Bless"
+  "fuenteAlcalde": "https://es.wikipedia.org/wiki/Eduardo_Bless",
+  "fotoAlcalde": "./assets/images/alcaldes/san-miguel.jpg",
+  "fotoPagina": "https://www.exitosanoticias.pe/politica/eduardo-bless-virtual-alcalde-san-miguel-pienso-ser-mejor-gestion-haya-tenido-ese-distrito-n85067",
+  "fotoFuente": "Exitosa Noticias"
  },
  "Santa Anita": {
   "slug": "santa-anita",
@@ -615,10 +630,11 @@ CA.distritosInfo = {
   "poblacion": 441794,
   "anioPoblacion": "2023",
   "superficie": "35.46",
-  "alcalde": "Marcelino Huamán",
-  "partidoAlcalde": "Alianza para el Progreso",
+  "alcalde": "Guido Iñigo Peralta",
+  "partidoAlcalde": "",
   "imagen": "./assets/images/distritos/villa-el-salvador.jpg",
-  "tipoImagen": "distrito"
+  "tipoImagen": "distrito",
+  "periodoAlcalde": "2023 - 2026"
  },
  "Villa María del Triunfo": {
   "slug": "villa-maria-del-triunfo",
@@ -631,7 +647,10 @@ CA.distritosInfo = {
   "partidoAlcalde": "Alianza para el Progreso",
   "periodoAlcalde": "2019 - 2026",
   "imagen": "./assets/images/distritos/villa-maria-del-triunfo.jpg",
-  "tipoImagen": "municipalidad"
+  "tipoImagen": "municipalidad",
+  "fotoAlcalde": "./assets/images/alcaldes/villa-maria-del-triunfo.jpg",
+  "fotoPagina": "https://panamericana.pe/buenosdiasperu/politica/361502-eloy-chavez-actual-alcalde-vmt-seguira-mando-distrito-falto",
+  "fotoFuente": "Panamericana Televisión"
  }
 };
 CA.creditos = (CA.creditos || []).concat([
