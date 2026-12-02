@@ -48,7 +48,7 @@ CA.sesion = (function () {
     $(".modal").each(function () { U.cerrarModal(this.id); });
     $(document).trigger("sesion:cambio");
     window.location.replace("#/inicio");
-    if (motivo) { U.mensaje("Sesión finalizada", "<p>" + U.esc(motivo) + "</p>"); abrir("ingreso"); }
+    if (motivo) { U.mensaje("Sesión finalizada", "<p>" + U.esc(motivo) + "</p>"); abrir("elegir"); }
     else { U.aviso("Cerraste sesión correctamente.", "info"); }
   }
 
@@ -69,17 +69,59 @@ CA.sesion = (function () {
     escribir();
   }
 
-  function abrir(pestana) {
-    seleccionar(pestana || "ingreso");
+  /* Vistas del modal: elegir (acceder o registrarme) > tipo (ciudadano o parlamentario) > formularios */
+  var VISTAS = {
+    elegir: "Accede a Ciudadano Activo", tipo: "Acceder", ingreso: "Acceso ciudadano",
+    registro: "Crear mi cuenta", autoridad: "Acceso de parlamentarios y autoridades"
+  };
+
+  function abrir(vista) {
+    seleccionar(vista || "elegir");
     U.abrirModal("modal-acceso");
   }
 
-  function seleccionar(pestana) {
-    $("[data-acceso]").each(function () {
-      var activo = $(this).data("acceso") === pestana;
-      $(this).attr("aria-selected", String(activo));
-      $("#acceso-" + $(this).data("acceso")).prop("hidden", !activo);
-    });
+  function seleccionar(vista) {
+    if (!VISTAS[vista]) { vista = "elegir"; }
+    Object.keys(VISTAS).forEach(function (k) { $("#acceso-" + k).prop("hidden", k !== vista); });
+    $("#titulo-acceso").text(VISTAS[vista]);
+    if (vista === "autoridad") { reiniciarAutoridad(); }
+  }
+
+  /* ---------- Límite de intentos por navegador (cuentas inexistentes y autoridades) ---------- */
+  var LIMITES = "ciudadanoActivo.limites";
+
+  function leerLimites() {
+    try { return JSON.parse(window.localStorage.getItem(LIMITES)) || {}; } catch (e) { return {}; }
+  }
+
+  function guardarLimites(o) {
+    try { window.localStorage.setItem(LIMITES, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function minutosBloqueo(clave) {
+    var l = leerLimites()[clave];
+    return l && l.hasta > Date.now() ? Math.ceil((l.hasta - Date.now()) / 60000) : 0;
+  }
+
+  function registrarFallo(clave) {
+    var todo = leerLimites(), l = todo[clave] || { n: 0, hasta: 0 };
+    l.n++;
+    var bloqueado = l.n >= CA.config.intentosMaximos;
+    if (bloqueado) { l.hasta = Date.now() + CA.config.minutosBloqueo * 60000; l.n = 0; }
+    todo[clave] = l;
+    guardarLimites(todo);
+    return { bloqueado: bloqueado, restantes: CA.config.intentosMaximos - l.n };
+  }
+
+  function limpiarFallos(clave) {
+    var todo = leerLimites();
+    delete todo[clave];
+    guardarLimites(todo);
+  }
+
+  function textoFallo(f, base) {
+    return f.bloqueado ? "Cinco intentos fallidos: el acceso queda bloqueado por " + CA.config.minutosBloqueo + " minutos."
+      : base + " Intentos restantes: " + f.restantes + ".";
   }
 
   /* ---------- HU-001: registro ---------- */
@@ -160,11 +202,16 @@ CA.sesion = (function () {
     var ok = [U.marcarError("ingreso-dni", V.dni(dni)), U.marcarError("ingreso-clave", V.obligatorio(clave, "contraseña"))].every(Boolean);
     if (!ok) { return; }
     Promise.all([U.resumir(dni), U.resumir(clave)]).then(function (r) {
-      var u = CA.bd.datos.usuarios.filter(function (x) { return x.dni === r[0]; })[0];
-      if (!u) { $("#ingreso-mensaje").text("El DNI o la contraseña no son correctos."); return; }
+      var u = CA.bd.datos.usuarios.filter(function (x) { return x.dni === r[0]; })[0], clave_limite = "dni:" + r[0];
+      var min = minutosBloqueo(clave_limite);
+      if (min) { $("#ingreso-mensaje").text("Acceso bloqueado por seguridad. Inténtalo en " + min + " min."); return; }
+      if (!u) {
+        $("#ingreso-mensaje").text(textoFallo(registrarFallo(clave_limite), "El DNI o la contraseña no son correctos."));
+        return;
+      }
       if (u.bloqueadoHasta > Date.now()) {
-        var min = Math.ceil((u.bloqueadoHasta - Date.now()) / 60000);
-        $("#ingreso-mensaje").text("Acceso bloqueado por seguridad. Inténtalo en " + min + " min o restablece tu contraseña.");
+        var restan = Math.ceil((u.bloqueadoHasta - Date.now()) / 60000);
+        $("#ingreso-mensaje").text("Acceso bloqueado por seguridad. Inténtalo en " + restan + " min o restablece tu contraseña.");
         return;
       }
       if (u.clave !== r[1]) {
@@ -205,23 +252,102 @@ CA.sesion = (function () {
       .html("Autenticador simulado: código <strong id='aut-valor'>" + codigo2fa.valor + "</strong> (vence en 5 minutos).");
   }
 
+  var identidad = null;       // { cuenta, correo, facial, video } tras superar credenciales y 2FA
+  var DEMORA_VERIFICACION = 600;
+
+  function paso(n) {
+    $("#pasos-autoridad li").each(function (i) { $(this).attr("aria-current", i === n ? "step" : null); });
+  }
+
+  function reiniciarAutoridad() {
+    identidad = null;
+    $("#form-autoridad").prop("hidden", false);
+    $("#form-identidad").prop("hidden", true)[0].reset();
+    $("#facial-estado").text("Pendiente: prueba de vida y comparación con el DNI.");
+    $("#video-estado").text("Pendiente: confirmación con un operador de validación.");
+    $("#btn-facial").prop("disabled", false).text("Iniciar");
+    $("#btn-video").prop("disabled", true).text("Solicitar");
+    $("#identidad-mensaje").text("");
+    paso(0);
+  }
+
   function ingresarAutoridad(e) {
     e.preventDefault();
     U.limpiarErrores($(this));
     var correo = validarCorreoAutoridad();
     if (!correo) { return; }
+    var limite = "aut:" + correo, min = minutosBloqueo(limite);
+    if (min) { $("#aut-mensaje").text("Acceso bloqueado por seguridad. Inténtalo en " + min + " min."); return; }
     var cuenta = CA.autoridades.filter(function (a) { return a.correo === correo; })[0];
     if (!cuenta || $("#aut-clave").val() !== "Demo1234") {
-      $("#aut-mensaje").text("El correo institucional o la contraseña no son correctos.");
+      $("#aut-mensaje").text(textoFallo(registrarFallo(limite), "El correo institucional o la contraseña no son correctos."));
       return;
     }
-    if (!codigo2fa || codigo2fa.correo !== correo || codigo2fa.vence < Date.now() || $.trim($("#aut-codigo").val()) !== codigo2fa.valor) {
+    var vigente = codigo2fa && codigo2fa.correo === correo && codigo2fa.vence >= Date.now();
+    if (!vigente) {
       U.marcarError("aut-codigo", "Solicita un código y escríbelo antes de que venza.");
       return;
     }
+    if ($.trim($("#aut-codigo").val()) !== codigo2fa.valor) {
+      U.marcarError("aut-codigo", "El código 2FA ingresado es incorrecto.");
+      var f = registrarFallo(limite);
+      if (f.bloqueado) { $("#aut-mensaje").text(textoFallo(f, "")); }
+      return;
+    }
     codigo2fa = null;
-    this.reset();
     $("#aut-codigo-simulado").prop("hidden", true);
+    $(this)[0].reset();
+    identidad = { cuenta: cuenta, correo: correo, facial: false, video: false };
+    $("#form-autoridad").prop("hidden", true);
+    $("#form-identidad").prop("hidden", false);
+    paso(1);
+    $("#aut-dni").trigger("focus");
+  }
+
+  function verificarFacial() {
+    if (!identidad || identidad.facial) { return; }
+    $("#btn-facial").prop("disabled", true);
+    $("#facial-estado").text("Analizando rostro y prueba de vida…");
+    window.setTimeout(function () {
+      if (!identidad) { return; }
+      identidad.facial = true;
+      $("#facial-estado").text("Rostro verificado: la prueba de vida y la comparación con el DNI son correctas.");
+      $("#btn-facial").text("Verificado");
+      $("#btn-video").prop("disabled", false);
+    }, DEMORA_VERIFICACION);
+  }
+
+  function verificarVideo() {
+    if (!identidad || !identidad.facial || identidad.video) { return; }
+    $("#btn-video").prop("disabled", true);
+    $("#video-estado").text("Conectando con un operador de validación…");
+    window.setTimeout(function () {
+      if (!identidad) { return; }
+      identidad.video = true;
+      $("#video-estado").text("Identidad confirmada por el operador de validación.");
+      $("#btn-video").text("Confirmada");
+    }, DEMORA_VERIFICACION);
+  }
+
+  function confirmarIdentidad(e) {
+    e.preventDefault();
+    if (!identidad) { return; }
+    U.limpiarErrores($(this));
+    var dni = $.trim($("#aut-dni").val()), nacimiento = $("#aut-nacimiento").val(), limite = "aut:" + identidad.correo;
+    var ok = [U.marcarError("aut-dni", V.dni(dni)), U.marcarError("aut-nacimiento", nacimiento ? "" : "Indica la fecha de nacimiento del titular.")].every(Boolean);
+    if (!ok) { return; }
+    if (!identidad.facial || !identidad.video) {
+      $("#identidad-mensaje").text("Completa la verificación facial y la videoconfirmación antes de ingresar.");
+      return;
+    }
+    if (dni !== identidad.cuenta.dni || nacimiento !== identidad.cuenta.nacimiento) {
+      var f = registrarFallo(limite);
+      $("#identidad-mensaje").text(f.bloqueado ? textoFallo(f, "") : "Los datos personales no coinciden con el registro del titular. Intentos restantes: " + f.restantes + ".");
+      return;
+    }
+    var cuenta = identidad.cuenta;
+    limpiarFallos(limite);
+    reiniciarAutoridad();
     iniciar("autoridad", cuenta.id);
     U.aviso("Acceso institucional verificado: " + cuenta.cargo + " · " + cuenta.jurisdiccion + ".");
     window.location.hash = "#/panel";
@@ -266,22 +392,29 @@ CA.sesion = (function () {
 
   function iniciarModulo() {
     leer();
-    $("#btn-ingresar").on("click", function () { abrir("ingreso"); });
-    $("[data-acceso]").on("click", function () { seleccionar($(this).data("acceso")); });
+    $("#btn-ingresar").on("click", function () { abrir("elegir"); });
+    $("#modal-acceso").on("click", "[data-ir]", function () {
+      var vista = $(this).data("ir");
+      seleccionar(vista);
+      $("#acceso-" + vista).find("input:visible, .opcion-acceso:visible").first().trigger("focus");
+    });
     $("#form-registro").on("submit", registrar);
     $("#form-otp").on("submit", activar);
     $("#form-ingreso").on("submit", ingresar);
     $("#btn-2fa").on("click", pedirCodigo);
     $("#form-autoridad").on("submit", ingresarAutoridad);
+    $("#btn-facial").on("click", verificarFacial);
+    $("#btn-video").on("click", verificarVideo);
+    $("#form-identidad").on("submit", confirmarIdentidad);
     $("#form-consentimiento").on("submit", consentir);
     $("#btn-salir").on("click", function () { cerrar(); });
-    $("#reg-dni, #reg-digito, #ingreso-dni, #otp-codigo, #aut-codigo").on("input", function () {
+    $("#reg-dni, #reg-digito, #ingreso-dni, #otp-codigo, #aut-codigo, #aut-dni").on("input", function () {
       this.value = this.value.replace(/\D/g, "");
     });
     $("#btn-recuperar").on("click", function () {
       var dni = $.trim($("#ingreso-dni").val());
-      U.mensaje("Recuperar contraseña", "<p>En el prototipo, restablece los datos de prueba desde el pie de página o usa la cuenta de demostración." +
-        (dni ? " Se enviaría un enlace temporal al correo asociado al DNI ingresado." : "") + "</p>");
+      U.mensaje("Recuperar contraseña", "<p>Por seguridad, la recuperación se hará verificando tu DNI y un código enviado al correo con el que te registraste." +
+        (dni ? " Se enviaría un enlace temporal al correo asociado al DNI ingresado." : "") + " Esta opción aún no está habilitada.</p>");
     });
     /* Se vigila en fase de captura para bloquear la acción si la sesión venció */
     ["click", "submit", "keydown"].forEach(function (tipo) { document.addEventListener(tipo, vigilar, true); });

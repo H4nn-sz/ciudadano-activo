@@ -35,6 +35,15 @@ CA.muro = (function () {
       "<span style='width:" + porciento + "%'></span></div><p class='meta'>" + plazo + "</p></div>";
   }
 
+  /* Respuesta oficial de la alcaldía a una propuesta que alcanzó la meta */
+  function respuesta(p) {
+    var r = p.respuesta;
+    if (!r) { return ""; }
+    return "<section class='respuesta-oficial' aria-label='Respuesta oficial'><p class='sello'>" + CA.icono("check-circle") + "Respuesta oficial de la autoridad</p>" +
+      "<p><strong>" + U.esc(r.autoridad) + "</strong> · " + U.formatoFecha(r.fecha) + "</p><h3>Decisión</h3><p>" + U.esc(r.resumen) + "</p>" +
+      "<h3>Aportes acogidos</h3><p>" + U.esc(r.acogidos) + "</p><h3>Observaciones no acogidas y sustento</h3><p>" + U.esc(r.noAcogidos) + "</p></section>";
+  }
+
   function tarjeta(p) {
     var u = CA.sesion.usuario();
     var apoyada = u && p.apoyadaPor.indexOf(u.seudonimo) !== -1;
@@ -44,16 +53,18 @@ CA.muro = (function () {
       cerrada ? "<button type='button' class='btn btn--secundario' disabled>Recolección cerrada</button>" :
         "<button type='button' class='btn btn--principal' data-apoyar='" + p.id + "'>" + CA.icono("thumb-up") + "Apoyar propuesta</button>";
     var principal = p.evidencias[0], resto = p.evidencias.slice(1);
+    var mia = u && p.autorSeudonimo && p.autorSeudonimo === u.seudonimo && !p.respuesta;
+    var eliminar = mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar='" + p.id + "'>" + CA.icono("trash") + "Eliminar publicación<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></button>" : "";
     return "<article class='tarjeta propuesta' id='" + p.id + "' tabindex='-1'>" +
       (principal ? "<img class='propuesta__foto' src='" + principal.url + "' alt='" + U.esc(principal.alt) + "' loading='lazy'>" : "") +
       "<div class='propuesta__cuerpo'><div class='propuesta__autor'><span class='avatar' aria-hidden='true'>" + U.esc(p.autor.slice(0, 2).toUpperCase()) + "</span>" +
       "<p><strong>" + U.esc(p.autor) + "</strong><br><span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
       "<span class='etiqueta " + (abierta ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
       "<h3>" + U.esc(p.titulo) + "</h3><p>" + U.esc(p.problema) + "</p><p class='propuesta__solucion'><strong>Propuesta:</strong> " + U.esc(p.solucion) + "</p>" +
-      (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") +
+      (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) +
       (resto.length ? "<div class='miniaturas'>" + resto.map(function (e) { return "<figure><img src='" + e.url + "' alt='" + U.esc(e.alt) + "'></figure>"; }).join("") + "</div>" : "") +
       (p.pdf ? "<p class='meta'>" + CA.icono("file") + " " + U.esc(p.pdf) + "</p>" : "") + progreso(p) +
-      "<div class='acciones'>" + boton + "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button></div></div></article>";
+      "<div class='acciones'>" + boton + "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" + eliminar + "</div></div></article>";
   }
 
   function pintar() {
@@ -211,6 +222,21 @@ CA.muro = (function () {
     }).on("click", "[data-quitar-imagen]", function () { imagenes.splice($(this).data("quitar-imagen"), 1); pintarMiniaturas(); });
     $("#chips-muro").on("click", "[data-muro]", function () { filtro = $(this).data("muro"); pintar(); $("#chips-muro [data-muro='" + filtro + "']").trigger("focus"); });
     $("#lista-propuestas").on("click", "[data-apoyar]", function () { apoyar($(this).data("apoyar")); });
+    $("#lista-propuestas").on("click", "[data-eliminar]", function () {
+      var id = $(this).data("eliminar"), p = CA.bd.propuesta(id), u = CA.sesion.usuario();
+      if (!p || !u || p.autorSeudonimo !== u.seudonimo) { return; }
+      U.mensaje("¿Eliminar tu propuesta?", "<p>Se borrará «" + U.esc(p.titulo) + "» junto con sus " + U.numero(p.apoyos) + " apoyos. Esta acción no se puede deshacer.</p>" +
+        "<div class='grupo-botones'><button type='button' class='btn btn--principal' data-confirmar-eliminar='" + U.esc(id) + "'>Sí, eliminar</button><button type='button' class='btn btn--secundario' data-cerrar>Cancelar</button></div>");
+    });
+    $("#cuerpo-mensaje").on("click", "[data-confirmar-eliminar]", function () {
+      var id = $(this).data("confirmar-eliminar"), p = CA.bd.propuesta(id), u = CA.sesion.usuario();
+      if (!p || !u || p.autorSeudonimo !== u.seudonimo) { return; }
+      CA.bd.datos.propuestas = CA.bd.datos.propuestas.filter(function (x) { return x.id !== id; });
+      CA.bd.guardar();
+      U.cerrarModal("modal-mensaje");
+      pintar();
+      U.aviso("Tu propuesta fue eliminada.", "info");
+    });
     $("#lista-propuestas").on("click", "[data-enlace]", function () {
       var url = window.location.href.split("#")[0] + "#/muro/" + $(this).data("enlace");
       U.mensaje("Enlace único de la propuesta", "<p class='codigo'>" + U.esc(url) + "</p>");
@@ -220,6 +246,6 @@ CA.muro = (function () {
   return {
     iniciarModulo: iniciarModulo, pintar: pintar, umbral: umbral, progreso: progreso,
     mostrar: function (id) { filtro = "Todas"; pintar(); window.setTimeout(function () { var n = document.getElementById(id); if (n) { n.scrollIntoView({ block: "center" }); n.focus(); } }, 50); },
-    limpiarFormulario: limpiarFormulario, META_ALCANZADA: META_ALCANZADA
+    limpiarFormulario: limpiarFormulario, META_ALCANZADA: META_ALCANZADA, RESPONDIDA: "Meta alcanzada – Respondida"
   };
 })();

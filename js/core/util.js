@@ -50,15 +50,27 @@ CA.util = (function () {
     return prefijo + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   }
 
-  /* Resumen criptográfico (SHA-256) para no guardar DNI ni contraseñas en claro */
+  /* Derivación lenta (PBKDF2-SHA256, 150 000 iteraciones) para no guardar DNI ni
+     contraseñas en claro. No sustituye a un backend: en un sistema real, el DNI y
+     la contraseña se verifican en servidor con sal propia por usuario. Aquí solo
+     busca elevar el costo de un ataque de fuerza bruta sobre el dato guardado en
+     este navegador frente a un hash simple sin iterar (hallazgo CA-2026-01). */
+  var ITERACIONES_PBKDF2 = 150000;
+
   function resumir(texto) {
     var datos = "ciudadano-activo|" + texto;
     if (window.crypto && window.crypto.subtle) {
-      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(datos)).then(function (buffer) {
-        return Array.prototype.map.call(new Uint8Array(buffer), function (b) {
-          return ("0" + b.toString(16)).slice(-2);
-        }).join("");
-      });
+      return window.crypto.subtle.importKey("raw", new TextEncoder().encode(datos), "PBKDF2", false, ["deriveBits"])
+        .then(function (clave) {
+          return window.crypto.subtle.deriveBits({
+            name: "PBKDF2", hash: "SHA-256", iterations: ITERACIONES_PBKDF2,
+            salt: new TextEncoder().encode("ciudadano-activo.sal.v1")
+          }, clave, 256);
+        }).then(function (bits) {
+          return Array.prototype.map.call(new Uint8Array(bits), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        });
     }
     var h = 0;
     for (var i = 0; i < datos.length; i++) { h = (h * 31 + datos.charCodeAt(i)) | 0; }

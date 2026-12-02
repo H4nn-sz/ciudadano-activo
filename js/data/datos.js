@@ -23,15 +23,15 @@ CA.foto = function (nombre) { return "./assets/images/lugares/" + nombre + ".jpg
 
 /* Departamento > provincia > distrito (muestra) */
 CA.ubigeo = {
-  "Lima": { "Lima": ["Santiago de Surco", "Miraflores", "San Miguel", "San Isidro"] },
-  "Cusco": { "Cusco": ["Cusco", "Wanchaq"], "Urubamba": ["Urubamba"] },
-  "Arequipa": { "Arequipa": ["Cayma", "Yanahuara"] }
+  "Lima": { "Lima": ["Ate", "Barranco", "Chorrillos", "Comas", "Jesús María", "La Molina", "Lince", "Los Olivos", "Magdalena del Mar", "Miraflores", "Pueblo Libre", "San Borja", "San Isidro", "San Juan de Lurigancho", "San Miguel", "Santiago de Surco", "Surquillo", "Villa María del Triunfo"] }
 };
 
 /* Población referencial de demostración: define el umbral de apoyos (HU-033) */
 CA.poblacion = {
-  "Santiago de Surco": 360000, "Miraflores": 98000, "San Miguel": 160000, "San Isidro": 60000,
-  "Cusco": 115000, "Wanchaq": 65000, "Urubamba": 22000, "Cayma": 105000, "Yanahuara": 27000
+  "Ate": 700000, "Barranco": 29000, "Chorrillos": 330000, "Comas": 520000, "Jesús María": 70000, "La Molina": 180000,
+  "Lince": 55000, "Los Olivos": 380000, "Magdalena del Mar": 55000, "Miraflores": 98000, "Pueblo Libre": 80000,
+  "San Borja": 112000, "San Isidro": 60000, "San Juan de Lurigancho": 1100000, "San Miguel": 160000,
+  "Santiago de Surco": 360000, "Surquillo": 90000, "Villa María del Triunfo": 440000
 };
 
 /* Padrón simulado del servicio oficial de identidad (HU-001) */
@@ -44,13 +44,13 @@ CA.padron = {
 
 /* Despachos ficticios que publican las consultas */
 CA.autoridades = [
-  { id: "a1", nombre: "Alcaldía de demostración", cargo: "Alcalde distrital", jurisdiccion: "Santiago de Surco", comision: "", correo: "alcaldia@surco.gob.pe" },
-  { id: "a2", nombre: "Despacho de demostración", cargo: "Diputado", jurisdiccion: "Lima", comision: "Comisión de Transporte", correo: "despacho@congreso.gob.pe" },
+  { id: "a1", nombre: "Alcaldía de demostración", cargo: "Alcalde distrital", jurisdiccion: "Santiago de Surco", comision: "", correo: "alcaldia@surco.gob.pe", dni: "10203040", nacimiento: "1974-06-18" },
+  { id: "a2", nombre: "Despacho de demostración", cargo: "Diputado", jurisdiccion: "Lima", comision: "Comisión de Transporte", correo: "despacho@congreso.gob.pe", dni: "40302010", nacimiento: "1971-09-02" },
   { id: "a3", nombre: "Alcaldía Miraflores (demo)", cargo: "Alcalde distrital", jurisdiccion: "Miraflores", comision: "", correo: "" },
   { id: "a4", nombre: "Alcaldía San Miguel (demo)", cargo: "Alcalde distrital", jurisdiccion: "San Miguel", comision: "", correo: "" },
   { id: "a5", nombre: "Despacho de Educación (demo)", cargo: "Senador", jurisdiccion: "Nacional", comision: "Comisión de Educación", correo: "" },
-  { id: "a6", nombre: "Despacho de Presupuesto (demo)", cargo: "Diputado", jurisdiccion: "Cusco", comision: "Comisión de Presupuesto", correo: "" },
-  { id: "a7", nombre: "Alcaldía Yanahuara (demo)", cargo: "Alcalde distrital", jurisdiccion: "Yanahuara", comision: "", correo: "" }
+  { id: "a6", nombre: "Alcaldía Villa María del Triunfo (demo)", cargo: "Alcalde distrital", jurisdiccion: "Villa María del Triunfo", comision: "", correo: "" },
+  { id: "a7", nombre: "Alcaldía Barranco (demo)", cargo: "Alcalde distrital", jurisdiccion: "Barranco", comision: "", correo: "" }
 ];
 
 /* Genera una fecha ISO desplazada "dias" respecto de hoy */
@@ -61,15 +61,22 @@ CA.fecha = function (dias) {
   return d.toISOString();
 };
 
-CA.crearIniciativas = function () {
-  var lugares = {
-    "Santiago de Surco": ["Lima", "Lima"], "Miraflores": ["Lima", "Lima"], "San Miguel": ["Lima", "Lima"],
-    "Wanchaq": ["Cusco", "Cusco"], "Yanahuara": ["Arequipa", "Arequipa"]
-  };
+/* Reparte, de forma determinista, una parte de las posturas entre los artículos
+   (aportes asociados a cada artículo). El resto queda como «postura general». */
+CA.repartirAportes = function (base, n, id) {
+  var total = [0, 0, 0], semilla = 0, pesos = [], suma = 0, k, j;
+  $.each(base || {}, function (d, v) { for (j = 0; j < 3; j++) { total[j] += v[j]; } });
+  for (k = 0; k < id.length; k++) { semilla += id.charCodeAt(k); }
+  for (k = 0; k < n; k++) { pesos.push(((semilla * (k + 3)) % 5) + 2); suma += pesos[k]; }
+  return pesos.map(function (w) {
+    return total.map(function (t) { return Math.floor(t * 0.42 * w / suma); });
+  });
+};
 
+CA.crearIniciativas = function () {
   /* Constructor compacto de una iniciativa de demostración */
   function iniciativa(o) {
-    var u = lugares[o.distrito] || ["", ""];
+    var u = o.distrito ? ["Lima", "Lima"] : ["", ""];
     return {
       id: o.id, tipo: o.distrito ? "Ordenanza" : "Proyecto de ley", titulo: o.titulo, tema: o.tema,
       imagen: CA.foto(o.foto), imagenAlt: o.alt, departamento: u[0], provincia: u[1], distrito: o.distrito || "",
@@ -84,7 +91,8 @@ CA.crearIniciativas = function () {
         respaldo: o.favor.map(function (a) { return { texto: a[0], fuente: a[1] }; }),
         observacion: o.riesgo.map(function (a) { return { texto: a[0], fuente: a[1] }; })
       },
-      base: o.base
+      base: o.base,
+      aportes: CA.repartirAportes(o.base, o.articulos.length, o.id)
     };
   }
 
@@ -115,7 +123,7 @@ CA.crearIniciativas = function () {
         ["El mantenimiento podría superar lo presupuestado desde el tercer año.", "Revisión presupuestal"],
         ["La priorización por incidencias puede postergar parques con subregistro.", "Observatorio ciudadano"]
       ],
-      base: { "Santiago de Surco": [812, 214, 139], "San Miguel": [96, 31, 22], "Miraflores": [5, 2, 1], "San Isidro": [3, 3, 2] }
+      base: { "Santiago de Surco": [560, 260, 190], "San Miguel": [88, 40, 30], "Miraflores": [5, 2, 1], "San Isidro": [3, 3, 2] }
     }),
     iniciativa({
       id: "PL-04521", titulo: "Transporte público accesible para todas las personas", tema: "Transporte",
@@ -142,7 +150,7 @@ CA.crearIniciativas = function () {
         ["No se detalla el presupuesto para adecuar paraderos.", "Revisión técnica"],
         ["Sin sanciones claras, las metas anuales pueden incumplirse.", "Observatorio de movilidad"]
       ],
-      base: { "Santiago de Surco": [431, 69, 34], "San Miguel": [388, 46, 35], "Cusco": [212, 33, 11], "Cayma": [14, 3, 1] }
+      base: { "Santiago de Surco": [260, 120, 60], "San Miguel": [210, 95, 50], "San Borja": [120, 40, 30], "Lince": [14, 6, 4] }
     }),
     iniciativa({
       id: "ORD-0087", titulo: "Agua y sombra en parques y malecones", tema: "Salud",
@@ -169,7 +177,7 @@ CA.crearIniciativas = function () {
         ["Las estructuras pueden afectar la vista al mar en algunos tramos.", "Residentes del malecón"],
         ["Falta estimar el consumo de agua en verano.", "Revisión técnica"]
       ],
-      base: { "Miraflores": [627, 85, 43], "San Isidro": [18, 4, 2], "Santiago de Surco": [34, 7, 4] }
+      base: { "Miraflores": [300, 160, 110], "San Isidro": [18, 4, 2], "Santiago de Surco": [20, 10, 6] }
     }),
     iniciativa({
       id: "PL-03310", titulo: "Internet en todos los colegios rurales", tema: "Educación",
@@ -196,7 +204,7 @@ CA.crearIniciativas = function () {
         ["Sin presupuesto para soporte, los equipos pueden quedar sin uso.", "Revisión técnica"],
         ["No se define una velocidad mínima de conexión.", "Especialistas en telecomunicaciones"]
       ],
-      base: { "Cusco": [944, 64, 22], "Urubamba": [186, 12, 6], "Yanahuara": [19, 2, 1] }
+      base: { "San Juan de Lurigancho": [300, 110, 90], "Comas": [170, 70, 60], "Ate": [95, 40, 35], "Lince": [12, 4, 3] }
     }),
     iniciativa({
       id: "PL-05102", titulo: "Salud mental en el primer nivel de atención", tema: "Salud",
@@ -223,7 +231,7 @@ CA.crearIniciativas = function () {
         ["El plazo de 15 días puede ser difícil sin más presupuesto.", "Revisión presupuestal"],
         ["Falta definir la protección de las historias clínicas.", "Colectivo de pacientes"]
       ],
-      base: { "Santiago de Surco": [356, 41, 12], "Cusco": [224, 25, 9], "San Miguel": [198, 17, 6] }
+      base: { "Santiago de Surco": [230, 90, 50], "Chorrillos": [140, 70, 40], "San Miguel": [110, 60, 35] }
     }),
     iniciativa({
       id: "ORD-0160", titulo: "Mercados de abastos ordenados y accesibles", tema: "Salud",
@@ -250,7 +258,7 @@ CA.crearIniciativas = function () {
         ["Las obras pueden reducir las ventas durante meses.", "Vendedores del sector"],
         ["No se indica quién fiscaliza el horario de residuos.", "Vecinos de la zona"]
       ],
-      base: { "Santiago de Surco": [402, 122, 48], "Miraflores": [21, 5, 2] }
+      base: { "Santiago de Surco": [210, 120, 90], "Miraflores": [14, 6, 5] }
     }),
     iniciativa({
       id: "ORD-0175", titulo: "Serenazgo con tiempos de respuesta publicados", tema: "Seguridad Ciudadana",
@@ -274,11 +282,11 @@ CA.crearIniciativas = function () {
         ["Una meta única no considera las distancias de cada zona.", "Personal de serenazgo"],
         ["Los datos pueden registrarse de forma incompleta.", "Revisión técnica"]
       ],
-      base: { "San Miguel": [489, 76, 31], "Santiago de Surco": [24, 3, 2] }
+      base: { "San Miguel": [300, 110, 60], "Santiago de Surco": [18, 6, 4] }
     }),
     iniciativa({
-      id: "ORD-0188", titulo: "Miradores y áreas verdes de Yanahuara", tema: "Ambiente",
-      foto: "yanahuara", alt: "Mirador de Yanahuara en Arequipa", distrito: "Yanahuara", autoridad: "a7", inicio: -12, cierra: 6,
+      id: "ORD-0188", titulo: "Miradores y áreas verdes de Barranco", tema: "Ambiente",
+      foto: "malecon-miraflores", alt: "Malecón con áreas verdes frente al mar en Lima", distrito: "Barranco", autoridad: "a7", inicio: -12, cierra: 6,
       ficha: [
         "Recuperar áreas verdes alrededor de los miradores con riego tecnificado, especies de bajo consumo de agua y senderos accesibles.",
         "A vecinos, visitantes, artesanos y comercios del entorno.",
@@ -291,14 +299,14 @@ CA.crearIniciativas = function () {
         ["Accesos", "Los senderos tendrán pendientes accesibles y señalización."]
       ],
       favor: [
-        ["Disminuye el consumo de agua en una zona seca.", "Informe ambiental"],
+        ["Disminuye el consumo de agua en una zona de poca lluvia.", "Informe ambiental"],
         ["Mejora la experiencia de visitantes y vecinos.", "Asociación de artesanos"]
       ],
       riesgo: [
         ["Las obras pueden afectar la temporada turística.", "Comerciantes"],
         ["Requiere un plan de mantenimiento a largo plazo.", "Revisión técnica"]
       ],
-      base: { "Yanahuara": [263, 28, 17], "Cayma": [41, 8, 4] }
+      base: { "Barranco": [150, 48, 32], "Miraflores": [18, 5, 3] }
     }),
     iniciativa({
       id: "ORD-0201", titulo: "Ciclovía protegida en la avenida principal", tema: "Transporte",
@@ -323,7 +331,7 @@ CA.crearIniciativas = function () {
         ["Reduce espacios de estacionamiento.", "Comerciantes"],
         ["Puede aumentar la congestión en horas punta.", "Conductores del sector"]
       ],
-      base: { "San Miguel": [551, 117, 122], "Miraflores": [33, 6, 5] }
+      base: { "San Miguel": [330, 140, 230], "Miraflores": [18, 10, 12] }
     }),
     iniciativa({
       id: "PL-02876", titulo: "Menos plásticos de un solo uso en entidades públicas", tema: "Ambiente",
@@ -353,11 +361,11 @@ CA.crearIniciativas = function () {
         ["Necesita alternativas disponibles en provincias.", "Proveedores"],
         ["El lavado de reutilizables eleva el consumo de agua.", "Revisión técnica"]
       ],
-      base: { "Santiago de Surco": [640, 86, 43], "Cayma": [109, 12, 8] }
+      base: { "Santiago de Surco": [380, 110, 80], "Jesús María": [70, 20, 15] }
     }),
     iniciativa({
       id: "ORD-0055", titulo: "Presupuesto participativo con seguimiento público", tema: "Presupuesto",
-      foto: "cusco", alt: "Catedral en la Plaza de Armas del Cusco", distrito: "Wanchaq", autoridad: "a6", inicio: -8, cierra: 9,
+      foto: "parque-kennedy", alt: "Parque central de un distrito de Lima", distrito: "Villa María del Triunfo", autoridad: "a6", inicio: -8, cierra: 9,
       pdf: "./assets/docs/expediente-no-disponible.pdf",
       ficha: [
         "Publicar cada mes el avance físico y financiero de las obras elegidas en el presupuesto participativo.",
@@ -377,7 +385,7 @@ CA.crearIniciativas = function () {
         ["Aumenta la carga administrativa.", "Gerencia municipal"],
         ["Los reportes técnicos pueden ser difíciles de entender.", "Vecinos del distrito"]
       ],
-      base: { "Wanchaq": [188, 14, 9] }
+      base: { "Villa María del Triunfo": [140, 55, 40] }
     })
   ];
 };
@@ -416,16 +424,28 @@ CA.crearPropuestas = function () {
     delete o.foto; delete o.alt;
     return $.extend({ evidencias: evidencias, pdf: "", comentarios: [], apoyadaPor: [], estado: "Reuniendo apoyos", agenda: "" }, o);
   }
-  return [
+  var lista = [
     p({ id: "PV-001", titulo: "Semáforo peatonal frente a los colegios", categoria: "Transporte", distrito: "San Isidro", apoyos: 375, meta: 500, creada: CA.fecha(-12), cierre: CA.fecha(18), autor: "Comité de familias", problema: "Cientos de escolares cruzan cada mañana una avenida de alto tránsito sin ningún control.", solucion: "Instalar un semáforo peatonal con botón de llamada y pintar el cruce con alta visibilidad." }),
-    p({ id: "PV-002", titulo: "Recuperar el área verde del pasaje central", categoria: "Ambiente", distrito: "Yanahuara", apoyos: 499, meta: 500, creada: CA.fecha(-25), cierre: CA.fecha(5), autor: "Junta del pasaje", foto: "yanahuara", alt: "Zona verde cercana al mirador de Yanahuara", problema: "El área verde se usa como depósito de desmonte y ya no puede disfrutarse.", solucion: "Retirar el desmonte y sembrar árboles con riego tecnificado." }),
+    p({ id: "PV-002", titulo: "Recuperar el área verde del pasaje central", categoria: "Ambiente", distrito: "Barranco", apoyos: 499, meta: 500, creada: CA.fecha(-25), cierre: CA.fecha(5), autor: "Junta del pasaje", foto: "malecon-miraflores", alt: "Zona verde frente al mar en un distrito de Lima", problema: "El área verde se usa como depósito de desmonte y ya no puede disfrutarse.", solucion: "Retirar el desmonte y sembrar árboles con riego tecnificado." }),
     p({ id: "PV-003", titulo: "Alumbrado en la ruta hacia el paradero", categoria: "Seguridad Ciudadana", distrito: "Santiago de Surco", apoyos: 1640, meta: 2000, creada: CA.fecha(-6), cierre: CA.fecha(24), autor: "Comité vecinal", foto: "parque-surco", alt: "Camino junto a un parque de Santiago de Surco", problema: "El recorrido entre el parque y el paradero está a oscuras desde las 6 p. m.", solucion: "Instalar postes LED en tres cuadras y podar los árboles que tapan la luz." }),
     p({ id: "PV-004", titulo: "Campaña de vacunación en parques", categoria: "Salud", distrito: "Miraflores", apoyos: 500, meta: 500, creada: CA.fecha(-30), cierre: CA.fecha(-1), autor: "Adultos mayores del distrito", estado: "Meta alcanzada – Pendiente de respuesta", foto: "parque-kennedy", alt: "Parque Kennedy de Miraflores", problema: "Muchos adultos mayores no logran llegar al centro de salud.", solucion: "Programar módulos de vacunación los fines de semana en parques céntricos." }),
     p({ id: "PV-005", titulo: "Estacionamientos para bicicletas en estaciones", categoria: "Transporte", distrito: "Miraflores", apoyos: 312, meta: 500, creada: CA.fecha(-9), cierre: CA.fecha(21), autor: "Colectivo ciclista", foto: "ciclovia", alt: "Ciclovía en una avenida de Lima", problema: "Quienes van en bicicleta no tienen dónde dejarla de forma segura.", solucion: "Colocar estacionamientos vigilados junto a las estaciones de transporte." }),
     p({ id: "PV-006", titulo: "Puntos de reciclaje en el mercado", categoria: "Ambiente", distrito: "Santiago de Surco", apoyos: 884, meta: 2000, creada: CA.fecha(-3), cierre: CA.fecha(27), autor: "Comerciantes del sector", foto: "mercado", alt: "Puestos de venta en un mercado de abastos", problema: "Los residuos orgánicos se mezclan con cartón y plástico.", solucion: "Habilitar contenedores diferenciados y un horario de recojo selectivo." }),
-    p({ id: "PV-007", titulo: "Horario extendido en la biblioteca municipal", categoria: "Educación", distrito: "Wanchaq", apoyos: 500, meta: 500, creada: CA.fecha(-28), cierre: CA.fecha(2), autor: "Estudiantes del distrito", estado: "Meta alcanzada – Pendiente de respuesta", problema: "La biblioteca cierra antes de que salgan quienes estudian y trabajan.", solucion: "Ampliar la atención hasta las 10 p. m. de lunes a viernes." }),
-    p({ id: "PV-008", titulo: "Veredas continuas y rampas en el centro", categoria: "Presupuesto", distrito: "Cusco", apoyos: 421, meta: 1000, creada: CA.fecha(-14), cierre: CA.fecha(16), autor: "Vecinos del centro", foto: "cusco", alt: "Plaza de Armas del Cusco", problema: "Las veredas rotas dificultan caminar y usar silla de ruedas.", solucion: "Priorizar en el presupuesto participativo la reparación de veredas y rampas." })
+    p({ id: "PV-007", titulo: "Horario extendido en la biblioteca municipal", categoria: "Educación", distrito: "Villa María del Triunfo", apoyos: 500, meta: 500, creada: CA.fecha(-28), cierre: CA.fecha(2), autor: "Estudiantes del distrito", estado: "Meta alcanzada – Pendiente de respuesta", problema: "La biblioteca cierra antes de que salgan quienes estudian y trabajan.", solucion: "Ampliar la atención hasta las 10 p. m. de lunes a viernes." }),
+    p({ id: "PV-008", titulo: "Veredas continuas y rampas cerca de la municipalidad", categoria: "Presupuesto", distrito: "Jesús María", apoyos: 421, meta: 1000, creada: CA.fecha(-14), cierre: CA.fecha(16), autor: "Vecinos del centro", foto: "parque-kennedy", alt: "Parque y veredas de un distrito de Lima", problema: "Las veredas rotas dificultan caminar y usar silla de ruedas.", solucion: "Priorizar en el presupuesto participativo la reparación de veredas y rampas." }),
+    p({ id: "PV-009", titulo: "Poda y reposición de árboles en las avenidas", categoria: "Ambiente", distrito: "Santiago de Surco", apoyos: 2000, meta: 2000, creada: CA.fecha(-33), cierre: CA.fecha(-3), autor: "Comité de vecinos de Surco", estado: "Meta alcanzada – Pendiente de respuesta", foto: "parque-surco", alt: "Árboles junto a un parque de Santiago de Surco", problema: "Las ramas sin podar tapan el alumbrado y varias avenidas tienen árboles secos.", solucion: "Programar una poda técnica anual y reponer los ejemplares secos con especies de bajo consumo de agua." })
   ];
+  /* Comentarios vecinales que acompañan a las propuestas (datos de demostración) */
+  var comentarios = {
+    "PV-002": [["Vecina 3381", 20, "El desmonte tapa la acequia y en verano se acumulan los zancudos."], ["Vecino 9027", 12, "Podemos aportar mano de obra el fin de semana si el distrito pone el transporte."]],
+    "PV-004": [["Vecina 1456", 26, "Mi mamá no puede caminar hasta el centro de salud; un módulo en el parque le ayudaría mucho."], ["Vecino 6612", 18, "Pido que se avise con anticipación el horario y las vacunas disponibles."], ["Vecina 7743", 9, "Sería bueno contar con una silla de espera y sombra para las personas mayores."]],
+    "PV-007": [["Vecino 2294", 22, "Trabajo hasta las 7 p. m. y la biblioteca ya está cerrada cuando llego."], ["Vecina 8350", 15, "Más horario también serviría para los estudiantes que preparan exámenes de admisión."]],
+    "PV-009": [["Vecina 5908", 30, "Dos árboles secos de mi cuadra pueden caerse con el viento; llevamos años pidiendo que los retiren."], ["Vecino 4173", 21, "Propongo que la poda se haga fuera de la temporada de nidos de las aves."], ["Vecina 2761", 11, "Que se publique el cronograma por cuadras para que podamos hacer seguimiento."]]
+  };
+  lista.forEach(function (x) {
+    (comentarios[x.id] || []).forEach(function (c) { x.comentarios.push({ alias: c[0], fecha: CA.fecha(-c[1]), texto: c[2] }); });
+  });
+  return lista;
 };
 
 CA.faq = [

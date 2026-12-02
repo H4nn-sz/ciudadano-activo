@@ -41,9 +41,9 @@ Sigue la guía de estilo del informe: Azul Cívico `#0B3B60`, Dorado Participati
 
 El directorio muestra el Poder Ejecutivo y los 190 legisladores del periodo 2026–2031, agrupados por bancada, según Wikipedia (consulta del 1 de diciembre de 2026), con fotografías de Wikimedia Commons ([créditos](CREDITOS.md)). El prototipo **no les atribuye** iniciativas, opiniones ni respuestas: las consultas pertenecen a despachos ficticios.
 
-## Mensajería
+## Asistente virtual
 
-El botón **Mensajes** abre las conversaciones dentro de la misma web. Los despachos de demostración responden desde su Panel de autoridad. Un mensaje dirigido a una persona real **no se envía**: solo queda guardado en el navegador, y la interfaz lo advierte.
+El botón **Asistente** abre «Cívica», que responde dudas puntuales sobre el uso de la plataforma (registro, acceso, posturas, Muro, privacidad, accesibilidad). Funciona con una base de respuestas escritas por el equipo y palabras clave: no usa un modelo de lenguaje ni ofrece asesoría legal o política.
 
 ## Ejecutar en local
 
@@ -60,8 +60,8 @@ Luego abre http://localhost:8000. Se recomienda un servidor local (o Live Server
 | Ciudadano | DNI `11111111` · contraseña `Demo1234` |
 | Registro nuevo | DNI `22222222`, dígito `2`, emisión `10/05/2021` |
 | Registro nuevo | DNI `33333333`, dígito `3`, emisión `22/08/2019` |
-| Alcaldía | `alcaldia@surco.gob.pe` · `Demo1234` + código 2FA mostrado en pantalla |
-| Parlamento | `despacho@congreso.gob.pe` · `Demo1234` + código 2FA mostrado en pantalla |
+| Alcaldía | `alcaldia@surco.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `10203040`, nacimiento `18/06/1974` + verificación facial y videoconfirmación simuladas |
+| Parlamento | `despacho@congreso.gob.pe` · `Demo1234` + código 2FA en pantalla + DNI `40302010`, nacimiento `02/09/1971` + verificación facial y videoconfirmación simuladas |
 
 El botón **Restablecer datos de prueba** (pie de página) devuelve el sitio a su estado inicial.
 

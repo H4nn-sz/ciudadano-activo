@@ -7,9 +7,10 @@ CA.panel = (function () {
   var U = CA.util, V = CA.validar;
   var pestana = "resumen";
   var metrica = "";
+  var preseleccion = "";      // expediente que se abre ya elegido en «Responder»
 
   var CIUDADANO = [["resumen", "Resumen"], ["preferencias", "Preferencias"], ["alertas", "Alertas"], ["notificaciones", "Notificaciones"], ["privacidad", "Privacidad"], ["liderazgo", "Líder vecinal"]];
-  var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"], ["mensajes", "Mensajes"]];
+  var AUTORIDAD = [["resumen", "Bandeja"], ["publicar", "Publicar borrador"], ["metricas", "Métricas"], ["responder", "Responder"]];
 
   function mias() {
     var u = CA.sesion.usuario();
@@ -99,26 +100,50 @@ CA.panel = (function () {
     return CA.bd.datos.iniciativas.filter(function (i) { return i.autoridad === a.id; });
   }
 
+  /* Las propuestas vecinales son distritales: solo las recibe la alcaldía de su distrito */
+  function propuestasDe(a) {
+    if (a.cargo !== "Alcalde distrital") { return []; }
+    return CA.bd.datos.propuestas.filter(function (p) { return p.estado !== "Reuniendo apoyos" && p.distrito === a.jurisdiccion; })
+      .sort(function (x, y) { return (!!x.respuesta - !!y.respuesta) || y.apoyos - x.apoyos; });
+  }
+
+  function prefijo(a) { return a.cargo === "Alcalde distrital" ? "ORD" : "PL"; }
+
+  /* Código de expediente sugerido: siguiente número libre con el prefijo del despacho */
+  function siguienteCodigo(a) {
+    var pre = prefijo(a), mayor = 0, re = new RegExp("^" + pre + "-(\\d+)$");
+    CA.bd.datos.iniciativas.map(function (i) { return i.id; })
+      .concat(CA.bd.datos.borradores.map(function (b) { return b.codigo; }))
+      .forEach(function (c) { var m = re.exec(c); if (m) { mayor = Math.max(mayor, Number(m[1])); } });
+    return pre + "-" + ("00000" + (mayor + 1)).slice(pre === "PL" ? -5 : -4);
+  }
+
   oficiales.resumen = function (a) {
-    var metas = CA.bd.datos.propuestas.filter(function (p) { return p.estado !== "Reuniendo apoyos"; }).sort(function (x, y) { return y.apoyos - x.apoyos; });
+    var metas = propuestasDe(a);
     var borradores = CA.bd.datos.borradores.filter(function (b) { return b.autoridad === a.id; });
+    var distrital = a.cargo === "Alcalde distrital";
     return "<div class='tarjeta'><p class='insignia'>Cuenta institucional verificada</p><p><strong>" + U.esc(a.nombre) + "</strong> · " + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + (a.comision ? " · " + U.esc(a.comision) : "") + "</p></div>" +
       "<h2>Mis consultas</h2><div class='tabla-desliza'><table><thead><tr><th scope='col'>Iniciativa</th><th scope='col'>Estado</th><th scope='col'>Participantes</th><th scope='col'>Acciones</th></tr></thead><tbody>" +
       propias(a).map(function (i) {
-        return "<tr><th scope='row'>" + i.id + " · " + U.esc(i.titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + i.id + "'>Ver</a> · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";
+        var revision = CA.iniciativas.estado(i).clase === "revision", titulo = i.id + " · " + U.esc(i.titulo);
+        return "<tr><th scope='row'>" + (revision ? "<a href='#/panel/responder/" + i.id + "'>" + titulo + "</a>" : titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + i.id + "'>Ver</a>" +
+          (revision ? " · <a href='#/panel/responder/" + i.id + "'>Responder</a>" : "") + " · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";
       }).join("") + "</tbody></table></div>" +
       (borradores.length ? "<h2>Borradores en revisión editorial</h2><ul class='lista-avisos'>" + borradores.map(function (b) {
         return "<li><div><strong>" + U.esc(b.codigo + " · " + b.titulo) + "</strong><span>En revisión editorial independiente · apertura programada al validarse · cierre " + U.formatoFecha(b.cierre) + "</span></div><button type='button' class='btn btn--texto' data-validar='" + b.codigo + "'>Demostración: validar ficha editorial</button></li>";
       }).join("") + "</ul>" : "") +
       "<h2>Propuestas vecinales con meta alcanzada</h2><ul class='lista-avisos'>" + (metas.length ? metas.map(function (p) {
-        return "<li><a href='#/muro/" + p.id + "'><strong>" + U.esc(p.titulo) + "</strong><span>" + p.apoyos + " apoyos · " + U.esc(p.distrito) + " · " + U.esc(p.estado) + "</span></a></li>";
-      }).join("") : "<li class='nota'>Ninguna por ahora.</li>") + "</ul>";
+        var info = "<strong>" + U.esc(p.titulo) + "</strong><span>" + U.numero(p.apoyos) + " apoyos · " + U.esc(p.distrito) + " · " + U.esc(p.estado) + "</span>";
+        return "<li class='fila-accion'><a href='#/muro/" + p.id + "'>" + info + "</a>" +
+          (p.respuesta ? "<span class='etiqueta etiqueta--respondida'>Respondida</span>" : "<a class='btn btn--secundario' href='#/panel/responder/" + p.id + "'>Responder<span class='solo-lector'> a " + U.esc(p.titulo) + "</span></a>") + "</li>";
+      }).join("") : "<li class='nota'>" + (distrital ? "Ninguna por ahora." : "Las propuestas vecinales son distritales: las atiende la alcaldía de cada distrito, por eso este despacho no las recibe.") + "</li>") + "</ul>";
   };
 
-  oficiales.publicar = function () {
+  oficiales.publicar = function (a) {
+    var codigo = siguienteCodigo(a);
     return "<form class='tarjeta formulario formulario--medio' id='form-borrador' novalidate><h2>Publicar borrador para consulta previa</h2><div class='campos-dos'>" +
       "<div class='campo'><label for='bor-titulo'>Título</label><input type='text' id='bor-titulo'><p class='error' id='bor-titulo-error'></p></div>" +
-      "<div class='campo'><label for='bor-codigo'>Código de expediente</label><input type='text' id='bor-codigo' placeholder='ORD-0300'><p class='error' id='bor-codigo-error'></p></div></div>" +
+      "<div class='campo'><label for='bor-codigo'>Código de expediente</label><input type='text' id='bor-codigo' value='" + codigo + "' placeholder='" + codigo + "' aria-describedby='bor-codigo-ayuda bor-codigo-error'><p class='ayuda' id='bor-codigo-ayuda'>Sugerido con el prefijo " + prefijo(a) + "-; puedes modificarlo.</p><p class='error' id='bor-codigo-error'></p></div></div>" +
       "<div class='campos-dos'><div class='campo'><label for='bor-tema'>Tema</label><select id='bor-tema'></select><p class='error' id='bor-tema-error'></p></div>" +
       "<div class='campo'><label for='bor-ambito'>Ámbito territorial</label><select id='bor-ambito'></select><p class='error' id='bor-ambito-error'></p></div></div>" +
       "<div class='campo'><label for='bor-cierre'>Fecha límite de consulta (mínimo 5 días hábiles)</label><input type='date' id='bor-cierre'><p class='error' id='bor-cierre-error'></p></div>" +
@@ -133,42 +158,95 @@ CA.panel = (function () {
     var lista = propias(a);
     if (!lista.length) { return "<p class='nota'>Aún no tienes consultas.</p>"; }
     if (!lista.some(function (i) { return i.id === metrica; })) { metrica = lista[0].id; }
-    var d = CA.bd.desglose(metrica), i = CA.bd.iniciativa(metrica), p = CA.iniciativas.porcentajes(d.general.total);
-    var comentarios = CA.bd.datos.comentarios.filter(function (c) { return c.iniciativaId === metrica; });
+    var d = CA.bd.desglose(metrica), ap = CA.bd.aportes(metrica), p = CA.iniciativas.porcentajes(d.general.total);
     function fila(nombre, v) {
       var q = CA.iniciativas.porcentajes(v), n = v[0] + v[1] + v[2];
       return "<tr><th scope='row'>" + U.esc(nombre) + "</th><td>" + n + "</td><td>" + (n ? q[0] + " %" : "—") + "</td><td>" + (n ? q[1] + " %" : "—") + "</td><td>" + (n ? q[2] + " %" : "—") + "</td></tr>";
     }
-    var cab = "<thead><tr><th scope='col'></th><th scope='col'>Aportes</th><th scope='col'>Respaldo</th><th scope='col'>Observo</th><th scope='col'>Rechazo</th></tr></thead>";
+    function filaAporte(nombre, v, clase) {
+      var q = CA.iniciativas.porcentajes(v), n = v[0] + v[1] + v[2];
+      return "<tr" + (clase ? " class='" + clase + "'" : "") + "><th scope='row'>" + U.esc(nombre) + "</th><td>" + n + "</td>" + [0, 1, 2].map(function (k) { return "<td>" + v[k] + (n ? " (" + q[k] + " %)" : "") + "</td>"; }).join("") + "</tr>";
+    }
+    var cab = "<thead><tr><th scope='col'></th><th scope='col'>Participantes</th><th scope='col'>Respaldo</th><th scope='col'>Observo</th><th scope='col'>Rechazo</th></tr></thead>";
     return "<div class='campo formulario--medio'><label for='metrica-iniciativa'>Norma en consulta</label><select id='metrica-iniciativa'>" + lista.map(function (x) { return "<option value='" + x.id + "'" + (x.id === metrica ? " selected" : "") + ">" + x.id + " · " + U.esc(x.titulo) + "</option>"; }).join("") + "</select></div>" +
       "<div class='kpis'><div><strong>" + d.general.participantes + "</strong><span>Participantes verificados</span></div><div><strong>" + p[0] + " %</strong><span>Respaldo</span></div><div><strong>" + p[1] + " %</strong><span>Observo</span></div><div><strong>" + p[2] + " %</strong><span>Rechazo</span></div></div>" +
-      "<div class='tabla-desliza'><table><caption>Posturas de los aportes por artículo</caption>" + cab + "<tbody>" + i.articulos.map(function (art) {
-        var v = [0, 0, 0];
-        comentarios.forEach(function (c) { if (c.articulo === art.n) { v[["Respaldo", "Observo", "Rechazo"].indexOf(c.postura)]++; } });
-        return fila("Artículo " + art.n + ". " + art.titulo, v);
-      }).join("") + "</tbody></table></div>" +
+      "<div class='tabla-desliza'><table id='tabla-aportes'><caption>Posturas por artículo. Quienes no opinaron sobre un artículo concreto se agrupan en «Postura general», así el total coincide con los participantes verificados.</caption>" + cab + "<tbody>" +
+      ap.filas.map(function (f) { return filaAporte("Artículo " + f.articulo.n + ". " + f.articulo.titulo, f.valores); }).join("") +
+      filaAporte("Postura general (sin artículo específico)", ap.general) +
+      filaAporte("Total de participantes verificados", ap.total, "total") + "</tbody></table></div>" +
       "<div class='tabla-desliza'><table><caption>Participación territorial (k ≥ " + CA.config.minimoAnonimato + ")</caption><thead><tr><th scope='col'>Distrito</th><th scope='col'>Participantes</th><th scope='col'>Respaldo</th><th scope='col'>Observo</th><th scope='col'>Rechazo</th></tr></thead><tbody>" +
       d.visibles.map(function (f) { return fila(f.distrito, f.valores); }).join("") +
       (d.reservada.distritos ? "<tr class='reservada'><th scope='row'>Otros distritos / Muestra reservada</th><td>" + d.reservada.total + "</td><td colspan='3'>Muestra agrupada para proteger el anonimato</td></tr>" : "") + "</tbody></table></div>";
   };
 
+  /* Elementos que la autoridad puede responder: consultas cerradas y propuestas con meta */
+  function porResponder(a) {
+    return {
+      consultas: propias(a).filter(function (i) { return !CA.iniciativas.enConsulta(i) && !i.respuesta; }),
+      propuestas: propuestasDe(a).filter(function (p) { return !p.respuesta; })
+    };
+  }
+
+  var TIPOS = ["Respaldo", "Observo", "Rechazo"];
+  var filtroAporte = "Todos";
+
+  /* Comentarios y observaciones recibidos, para revisarlos y citarlos sin salir de la pestaña */
+  function aportesDe(id) {
+    var esPropuesta = /^PV-/.test(id), cuerpo, resumen;
+    if (esPropuesta) {
+      var p = CA.bd.propuesta(id);
+      resumen = "<p><strong>" + U.numero(p.apoyos) + " apoyos</strong> de una meta de " + U.numero(p.meta) + " · " + U.esc(p.distrito) + "</p><p><strong>Problema:</strong> " + U.esc(p.problema) + "</p><p><strong>Solución propuesta:</strong> " + U.esc(p.solucion) + "</p>";
+      var cs = (p.comentarios || []).map(function (c, k) { return { clave: id + ":" + k, alias: c.alias, postura: "", articulo: 0, fecha: c.fecha, texto: c.texto }; });
+      cuerpo = cs.length ? cs : null;
+    } else {
+      var d = CA.bd.aportes(id), pc = CA.iniciativas.porcentajes(d.total);
+      resumen = "<p><strong>" + U.numero(d.participantes) + " participantes</strong> · Respaldo " + pc[0] + " % · Observo " + pc[1] + " % · Rechazo " + pc[2] + " %</p>";
+      var lista = CA.bd.datos.comentarios.filter(function (c) { return c.iniciativaId === id && (filtroAporte === "Todos" || c.postura === filtroAporte); })
+        .sort(function (x, y) { return y.utiles.length - x.utiles.length; });
+      cuerpo = lista.map(function (c) { return { clave: c.id, alias: c.alias, postura: c.postura, articulo: c.articulo, fecha: c.fecha, texto: c.texto, utiles: c.utiles.length }; });
+      resumen += "<p class='meta'>Se muestran " + cuerpo.length + " comentarios publicados de " + U.numero(d.aportes) + " aportes por artículo.</p>";
+    }
+    var filtro = esPropuesta ? "" : "<div class='campo campo--linea'><label for='res-filtro-aportes'>Mostrar</label><select id='res-filtro-aportes'>" +
+      ["Todos"].concat(TIPOS).map(function (t) { return "<option" + (t === filtroAporte ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div>";
+    return "<h3>Aportes ciudadanos recibidos</h3>" + resumen + filtro +
+      (cuerpo && cuerpo.length ? "<ul class='aportes__lista'>" + cuerpo.map(function (c) {
+        return "<li class='aporte'><p class='aporte__cabecera'><strong>" + U.esc(c.alias) + "</strong>" + (c.postura ? " <span class='etiqueta etiqueta--p" + TIPOS.indexOf(c.postura) + "'>" + c.postura + "</span>" : "") +
+          "<span class='meta'>" + (c.articulo ? "Artículo " + c.articulo + " · " : "") + U.formatoFecha(c.fecha) + "</span></p><p>" + U.esc(c.texto) + "</p>" +
+          "<div class='aporte__acciones'><button type='button' class='btn btn--texto' data-citar='acogidos' data-aporte='" + U.esc(c.clave) + "'>Citar en aportes acogidos</button>" +
+          "<button type='button' class='btn btn--texto' data-citar='noacogidos' data-aporte='" + U.esc(c.clave) + "'>Citar en sustento</button></div></li>";
+      }).join("") + "</ul>" : "<p class='nota'>" + (esPropuesta ? "Esta propuesta aún no tiene comentarios; el respaldo vecinal es la evidencia principal." : "No hay comentarios con este filtro.") + "</p>");
+  }
+
+  function buscarAporte(clave) {
+    if (/^PV-/.test(clave)) {
+      var m = clave.split(":"), c = CA.bd.propuesta(m[0]).comentarios[Number(m[1])];
+      return { alias: c.alias, texto: c.texto, articulo: 0 };
+    }
+    return CA.bd.datos.comentarios.filter(function (c) { return c.id === clave; })[0];
+  }
+
   oficiales.responder = function (a) {
-    var cerradas = propias(a).filter(function (i) { return !CA.iniciativas.enConsulta(i) && !i.respuesta; });
-    if (!cerradas.length) { return "<p class='nota'>No tienes consultas cerradas pendientes de respuesta.</p>"; }
-    return "<form class='tarjeta formulario formulario--medio' id='form-respuesta' novalidate><h2>Respuesta oficial</h2>" +
-      "<div class='campo'><label for='res-iniciativa'>Consulta cerrada</label><select id='res-iniciativa'>" + cerradas.map(function (i) { return "<option value='" + i.id + "'>" + i.id + " · " + U.esc(i.titulo) + "</option>"; }).join("") + "</select></div>" +
+    var pend = porResponder(a);
+    if (!pend.consultas.length && !pend.propuestas.length) { return "<p class='nota'>No tienes consultas cerradas ni propuestas vecinales con meta alcanzada pendientes de respuesta.</p>"; }
+    var ids = pend.consultas.map(function (i) { return i.id; }).concat(pend.propuestas.map(function (p) { return p.id; }));
+    var elegido = ids.indexOf(preseleccion) !== -1 ? preseleccion : ids[0];
+    function opcion(id, texto) { return "<option value='" + id + "'" + (id === elegido ? " selected" : "") + ">" + id + " · " + U.esc(texto) + "</option>"; }
+    return "<div class='responder'><form class='tarjeta formulario' id='form-respuesta' novalidate><h2>Respuesta oficial</h2>" +
+      "<div class='campo'><label for='res-iniciativa'>Consulta cerrada</label><select id='res-iniciativa'>" +
+      (pend.consultas.length ? "<optgroup label='Consultas cerradas'>" + pend.consultas.map(function (i) { return opcion(i.id, i.titulo); }).join("") + "</optgroup>" : "") +
+      (pend.propuestas.length ? "<optgroup label='Propuestas vecinales con meta alcanzada'>" + pend.propuestas.map(function (p) { return opcion(p.id, p.titulo); }).join("") + "</optgroup>" : "") + "</select></div>" +
       "<div class='campo'><label for='res-resumen'>Resumen de la decisión</label><textarea id='res-resumen' rows='2'></textarea><p class='error' id='res-resumen-error'></p></div>" +
-      "<div class='campo'><label for='res-acogidos'>Aportes acogidos</label><textarea id='res-acogidos' rows='2'></textarea><p class='error' id='res-acogidos-error'></p></div>" +
+      "<div class='campo'><label for='res-acogidos'>Aportes acogidos</label><textarea id='res-acogidos' rows='3'></textarea><p class='error' id='res-acogidos-error'></p></div>" +
       "<div class='campo'><label for='res-noacogidos'>Sustento técnico de las observaciones no acogidas</label><textarea id='res-noacogidos' rows='3'></textarea><p class='error' id='res-noacogidos-error'></p></div>" +
       "<div class='campo'><label for='res-documento'>Documento de respaldo (opcional, PDF)</label><input type='file' id='res-documento' accept='.pdf'><p class='error' id='res-documento-error'></p></div>" +
-      "<button type='submit' class='btn btn--principal'>Publicar respuesta oficial</button></form>";
+      "<button type='submit' class='btn btn--principal'>Publicar respuesta oficial</button></form>" +
+      "<aside class='tarjeta aportes' id='res-aportes' aria-label='Aportes ciudadanos recibidos'>" + aportesDe(elegido) + "</aside></div>";
   };
 
-  oficiales.mensajes = function (a) { return CA.mensajes.bandeja(a); };
-
-  function pintar(nueva) {
+  function pintar(nueva, seleccion) {
     var u = CA.sesion.usuario(), a = CA.sesion.autoridad();
     if (!u && !a) { return; }
+    if (seleccion !== undefined) { preseleccion = seleccion; }
     var menu = u ? CIUDADANO : AUTORIDAD;
     if (nueva) { pestana = nueva; }
     if (!menu.some(function (m) { return m[0] === pestana; })) { pestana = "resumen"; }
@@ -212,6 +290,7 @@ CA.panel = (function () {
     var errorCodigo = V.obligatorio(d.codigo, "Código de expediente");
     if (!errorCodigo && (CA.bd.iniciativa(d.codigo) || CA.bd.datos.borradores.some(function (b) { return b.codigo === d.codigo; }))) { errorCodigo = "Ese código ya está registrado."; }
     if (!errorCodigo && !/^[A-Z]{2,4}-\d{3,6}$/.test(d.codigo)) { errorCodigo = "Usa un formato como ORD-0300 o PL-05000."; }
+    if (!errorCodigo && d.codigo.indexOf(prefijo(a) + "-") !== 0) { errorCodigo = "Los expedientes de tu despacho usan el prefijo " + prefijo(a) + "- (por ejemplo " + siguienteCodigo(a) + ")."; }
     var errorCierre = !d.cierre ? "Define la fecha límite." : (U.diasHabiles(d.cierre) < 5 ? "El plazo mínimo es de 5 días hábiles para garantizar la participación ciudadana." : "");
     var ok = [
       U.marcarError("bor-titulo", V.obligatorio(d.titulo, "Título")), U.marcarError("bor-codigo", errorCodigo),
@@ -282,8 +361,25 @@ CA.panel = (function () {
       U.marcarError("res-documento", archivo ? V.archivo(archivo, ["pdf"], "El documento debe ser un PDF.") : "")
     ].every(Boolean);
     if (!ok) { return; }
-    var ini = CA.bd.iniciativa(id), ahora = new Date().toISOString();
-    ini.respuesta = $.extend(r, { documento: archivo ? archivo.name : "", autoridad: a.nombre + " · " + a.cargo + " · " + (a.comision || a.jurisdiccion), fecha: ahora });
+    var ahora = new Date().toISOString(), firma = a.nombre + " · " + a.cargo + " · " + (a.comision || a.jurisdiccion);
+    if (/^PV-/.test(id)) {
+      var prop = CA.bd.propuesta(id);
+      if (!prop || porResponder(a).propuestas.indexOf(prop) === -1) { U.aviso("Esa propuesta no corresponde a tu jurisdicción.", "error"); return; }
+      prop.respuesta = $.extend(r, { documento: archivo ? archivo.name : "", autoridad: firma, fecha: ahora });
+      prop.estado = CA.muro.RESPONDIDA;
+      var interesados = {};
+      (prop.apoyadaPor || []).forEach(function (sd) { interesados[sd] = true; });
+      if (prop.autorSeudonimo) { interesados[prop.autorSeudonimo] = true; }
+      Object.keys(interesados).forEach(function (sd) {
+        CA.bd.datos.notificaciones.push({ id: U.identificador("n"), seudonimo: sd, texto: "La autoridad respondió a la propuesta vecinal que apoyaste", detalle: prop.titulo, enlace: "#/muro/" + id, fecha: ahora, leida: false });
+      });
+      CA.bd.guardar();
+      pintar("resumen", "");
+      U.aviso("Respuesta oficial publicada en la propuesta. Personas notificadas: " + Object.keys(interesados).length + ".");
+      return;
+    }
+    var ini = CA.bd.iniciativa(id);
+    ini.respuesta = $.extend(r, { documento: archivo ? archivo.name : "", autoridad: firma, fecha: ahora });
     ini.etapas.revision = ini.etapas.revision || ini.cierre;
     ini.etapas.respuesta = ahora;
     var destinos = {};
@@ -334,7 +430,7 @@ CA.panel = (function () {
     $p.on("click", "#btn-consentir", function () { CA.sesion.exigirConsentimiento(); });
     $p.on("click", "#btn-constancia", function () {
       var u = CA.sesion.usuario();
-      U.descargarTexto("constancia-consentimiento.txt", "CIUDADANO ACTIVO — Constancia de consentimiento (prototipo académico)\r\nAlias: " + u.alias + "\r\nIdentificador seudónimo: " + u.seudonimo + "\r\nNorma: Ley N.° 29733\r\nFecha de aceptación: " + U.formatoFechaHora(u.consentimiento.fecha) + "\r\n");
+      U.descargarTexto("constancia-consentimiento.txt", "CIUDADANO ACTIVO — Constancia de consentimiento\r\nAlias: " + u.alias + "\r\nIdentificador seudónimo: " + u.seudonimo + "\r\nNorma: Ley N.° 29733\r\nFecha de aceptación: " + U.formatoFechaHora(u.consentimiento.fecha) + "\r\n");
     });
     $p.on("click", "#btn-revocar", function () {
       CA.sesion.usuario().consentimiento = null;
@@ -378,6 +474,22 @@ CA.panel = (function () {
     $p.on("click", "[data-validar]", function () { validarBorrador($(this).data("validar")); });
     $p.on("change", "#metrica-iniciativa", function () { metrica = this.value; pintar(); $("#metrica-iniciativa").trigger("focus"); });
     $p.on("submit", "#form-respuesta", responder);
+    $p.on("change", "#res-iniciativa", function () {
+      preseleccion = this.value;
+      if (window.history && window.history.replaceState) { window.history.replaceState(null, "", "#/panel/responder/" + this.value); }
+      $("#res-aportes").html(aportesDe(this.value));
+    });
+    $p.on("change", "#res-filtro-aportes", function () {
+      filtroAporte = this.value;
+      $("#res-aportes").html(aportesDe($("#res-iniciativa").val()));
+      $("#res-filtro-aportes").trigger("focus");
+    });
+    $p.on("click", "[data-citar]", function () {
+      var c = buscarAporte($(this).data("aporte")), destino = $("#res-" + $(this).data("citar"));
+      var cita = "«" + c.texto + "» — " + c.alias + (c.articulo ? ", Art. " + c.articulo : "");
+      destino.val($.trim(destino.val()) ? destino.val().replace(/\s+$/, "") + "\n" + cita : cita).trigger("focus");
+      U.aviso("Aporte citado en el campo correspondiente.", "info");
+    });
     $(document).on("click", "[data-notificacion]", function () {
       var id = $(this).data("notificacion");
       CA.bd.datos.notificaciones.forEach(function (n) { if (n.id === id) { n.leida = true; } });

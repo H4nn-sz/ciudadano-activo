@@ -2,7 +2,7 @@
    directorio.js — Autoridades del periodo 2026–2031 según
    Wikipedia en español y notas de prensa, consultadas el
    1 de diciembre de 2026; fotografías de Wikimedia Commons.
-   El prototipo NO atribuye iniciativas ni opiniones a estas
+   Esta plataforma NO atribuye iniciativas ni opiniones a estas
    personas.
    ========================================================= */
 CA.fuenteListas = "https://es.wikipedia.org/wiki/Periodo_parlamentario_2026-2031_del_Congreso_de_la_Rep%C3%BAblica_del_Per%C3%BA";
@@ -294,20 +294,6 @@ CA.creditos = [
   "autor": "Ovruni",
   "licencia": "CC BY-SA 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Mercado_Central_de_Lima_12.jpg"
- },
- {
-  "archivo": "assets/images/lugares/cusco.jpg",
-  "titulo": "Catedral, Plaza de Armas, Cusco, Perú, 2015-07-31, DD 77.JPG",
-  "autor": "Diego Delso",
-  "licencia": "CC BY-SA 4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Catedral,_Plaza_de_Armas,_Cusco,_Per%C3%BA,_2015-07-31,_DD_77.JPG"
- },
- {
-  "archivo": "assets/images/lugares/yanahuara.jpg",
-  "titulo": "Mirador of Yanahuara, Arequipa.jpg",
-  "autor": "Filipe Fortes",
-  "licencia": "CC BY-SA 2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Mirador_of_Yanahuara,_Arequipa.jpg"
  },
  {
   "archivo": "assets/images/lugares/serenazgo.jpg",

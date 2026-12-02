@@ -3,8 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ciudadano Activo: plataforma de deliberación ciudadano-legislativa. Prototipo académico del curso HCI for UX Design (UPC).">
+  <meta name="description" content="Ciudadano Activo: plataforma de deliberación ciudadano-legislativa. Proyecto del curso HCI for UX Design (UPC).">
   <meta name="theme-color" content="#0b3b60">
+  <!-- GitHub Pages no permite configurar cabeceras HTTP propias. La directiva CSP
+       frame-ancestors solo surte efecto si llega como cabecera real: los navegadores
+       la ignoran si se declara en <meta> (hallazgo CA-2026-03). Por eso la mitigación
+       real contra clickjacking es el framebuster de script.js, no esta etiqueta. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- Mitigación de clickjacking (CA-2026-03): GitHub Pages no permite enviar la
+       cabecera X-Frame-Options/CSP real. El framebuster clásico (top.location = ...)
+       se probó contra un iframe cruzado y Chrome lo bloquea por política propia
+       ("Unsafe attempt to initiate navigation ... without a user gesture"), así que
+       no sirve como mitigación. La que sí funciona es ocultar el contenido con CSS
+       hasta confirmar que la página no está enmarcada, porque eso no necesita
+       permiso de navegación entre orígenes. -->
+  <style>html.posible-marco-externo { display: none !important; }</style>
+  <script>
+    (function () {
+      var oculto = false;
+      try { oculto = window.top !== window.self; }
+      catch (e) { oculto = true; }   // acceso a window.top bloqueado: también está enmarcada
+      if (oculto) { document.documentElement.classList.add("posible-marco-externo"); }
+    })();
+  </script>
   <title>Ciudadano Activo | Opina antes, no después</title>
   <link rel="icon" href="./assets/images/brand/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +37,6 @@
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <p class="aviso-prototipo"><strong>Prototipo académico (UPC)</strong> · No es un servicio del Estado<span>. No ingreses datos personales reales</span></p>
 
   <!-- ===================== CABECERA ===================== -->
   <header class="cabecera">
@@ -147,7 +167,7 @@
     <!-- ===================== PARLAMENTARIOS ===================== -->
     <section class="vista contenedor bloque" id="vista-parlamentarios" aria-labelledby="titulo-parlamentarios" hidden>
       <h1 id="titulo-parlamentarios">Parlamentarios y autoridades</h1>
-      <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; este prototipo no les atribuye iniciativas, opiniones ni respuestas.</p>
+      <p class="subtitulo">Quién gobierna y legisla en el periodo 2026–2031. Información pública de Wikipedia y prensa al 1 de diciembre de 2026; esta plataforma no les atribuye iniciativas, opiniones ni respuestas.</p>
 
       <h2>Gobierno y presidencias</h2>
       <div class="directorio" id="lista-gobierno"></div>
@@ -166,7 +186,7 @@
       <div id="lista-autoridades"></div>
       <p class="meta">Grupos ordenados por número de escaños. <a id="fuente-listas" target="_blank" rel="noopener">Fuente de las listas (se abre en otra pestaña)</a></p>
 
-      <div class="seccion__cabecera seccion__cabecera--aparte"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de este prototipo y responden mensajes.</p></div></div>
+      <div class="seccion__cabecera seccion__cabecera--aparte"><div><h2>Despachos de demostración</h2><p>Cuentas ficticias que publican las consultas de ejemplo.</p></div></div>
       <div class="directorio" id="lista-despachos"></div>
     </section>
 
@@ -315,7 +335,7 @@
     <div class="contenedor pie__rejilla">
       <div>
         <p class="marca"><img src="./assets/images/brand/isotipo.png" alt="" width="38" height="44"><span>Ciudadano<br>Activo</span></p>
-        <p>Plataforma de participación y deliberación cívica. Prototipo académico sin vinculación con el Estado peruano; las consultas y cifras son ficticias.</p>
+        <p>Plataforma de participación y deliberación cívica. Proyecto académico sin vinculación con el Estado peruano; las consultas y cifras son de ejemplo.</p>
       </div>
       <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="#/iniciativas">Iniciativas</a></li><li><a href="#/muro">Muro ciudadano</a></li><li><a href="#/parlamentarios">Parlamentarios</a></li><li><a href="#/aprendiendo">Aprendiendo</a></li></ul></nav>
       <nav aria-label="Nosotros"><h2>Nosotros</h2><ul><li><a href="#/nosotros">Misión y visión</a></li><li><a href="#/nosotros">Contacto</a></li></ul></nav>
@@ -342,13 +362,24 @@
     <div class="modal__caja">
       <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
       <h2 id="titulo-acceso">Accede a Ciudadano Activo</h2>
-      <div class="pestanas" role="tablist" aria-label="Tipo de acceso">
-        <button type="button" role="tab" id="tab-ingreso" aria-controls="acceso-ingreso" aria-selected="true" data-acceso="ingreso">Iniciar sesión</button>
-        <button type="button" role="tab" id="tab-registro" aria-controls="acceso-registro" aria-selected="false" data-acceso="registro">Registrarme</button>
-        <button type="button" role="tab" id="tab-autoridad" aria-controls="acceso-autoridad" aria-selected="false" data-acceso="autoridad">Autoridad</button>
+
+      <!-- 1. ¿Acceder o registrarme? -->
+      <div id="acceso-elegir" class="opciones-acceso">
+        <p class="ayuda">¿Qué quieres hacer?</p>
+        <button type="button" class="opcion-acceso" data-ir="tipo"><span class="opcion-acceso__icono" data-icono="user"></span><span><strong>Acceder</strong><small>Ya tengo una cuenta</small></span><span class="opcion-acceso__flecha" data-icono="arrow-right"></span></button>
+        <button type="button" class="opcion-acceso" data-ir="registro"><span class="opcion-acceso__icono" data-icono="plus"></span><span><strong>Registrarme</strong><small>Crear mi cuenta con DNI</small></span><span class="opcion-acceso__flecha" data-icono="arrow-right"></span></button>
       </div>
 
-      <div id="acceso-ingreso" role="tabpanel" aria-labelledby="tab-ingreso">
+      <!-- 2. Acceder como ciudadano o como parlamentario -->
+      <div id="acceso-tipo" class="opciones-acceso" hidden>
+        <button type="button" class="enlace volver" data-ir="elegir">← Volver</button>
+        <p class="ayuda">¿Cómo quieres acceder?</p>
+        <button type="button" class="opcion-acceso" data-ir="ingreso"><span class="opcion-acceso__icono" data-icono="users"></span><span><strong>Ciudadano</strong><small>Opina, comenta y apoya propuestas con tu DNI</small></span><span class="opcion-acceso__flecha" data-icono="arrow-right"></span></button>
+        <button type="button" class="opcion-acceso" data-ir="autoridad"><span class="opcion-acceso__icono" data-icono="landmark"></span><span><strong>Parlamentario o autoridad</strong><small>Acceso institucional con verificación reforzada</small></span><span class="opcion-acceso__flecha" data-icono="arrow-right"></span></button>
+      </div>
+
+      <div id="acceso-ingreso" role="group" aria-label="Acceso ciudadano" hidden>
+        <button type="button" class="enlace volver" data-ir="tipo">← Volver</button>
         <form id="form-ingreso" novalidate>
           <div class="campo"><label for="ingreso-dni">DNI</label><input type="text" id="ingreso-dni" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="error" id="ingreso-dni-error"></p></div>
           <div class="campo"><label for="ingreso-clave">Contraseña</label><input type="password" id="ingreso-clave" autocomplete="off" required><p class="error" id="ingreso-clave-error"></p></div>
@@ -356,10 +387,11 @@
           <button type="submit" class="btn btn--principal btn--bloque">Iniciar sesión</button>
           <button type="button" class="enlace" id="btn-recuperar">¿Olvidaste tu contraseña?</button>
         </form>
-        <p class="demo"><strong>Cuenta de prueba:</strong> DNI 11111111 · contraseña Demo1234</p>
+        <p class="demo">¿Aún no tienes cuenta? <button type="button" class="enlace" data-ir="registro">Regístrate</button></p>
       </div>
 
-      <div id="acceso-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+      <div id="acceso-registro" role="group" aria-label="Registro" hidden>
+        <button type="button" class="enlace volver" data-ir="elegir">← Volver</button>
         <form id="form-registro" novalidate>
           <div class="campos-dos">
             <div class="campo"><label for="reg-dni">DNI (8 dígitos)</label><input type="text" id="reg-dni" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="error" id="reg-dni-error"></p></div>
@@ -376,10 +408,14 @@
           <div class="campo"><label for="otp-codigo">Código de activación (6 dígitos)</label><input type="text" id="otp-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><p class="error" id="otp-codigo-error"></p></div>
           <button type="submit" class="btn btn--principal btn--bloque">Activar cuenta</button>
         </form>
-        <p class="demo"><strong>Identidades de prueba</strong> (DNI · dígito · emisión):<br>22222222 · 2 · 10/05/2021 &nbsp;|&nbsp; 33333333 · 3 · 22/08/2019</p>
+        <p class="demo">Tus datos se guardan solo en este navegador. Usa información de prueba.</p>
       </div>
 
-      <div id="acceso-autoridad" role="tabpanel" aria-labelledby="tab-autoridad" hidden>
+      <div id="acceso-autoridad" role="group" aria-label="Acceso institucional" hidden>
+        <button type="button" class="enlace volver" data-ir="tipo">← Volver</button>
+        <ol class="pasos-acceso" id="pasos-autoridad" aria-label="Pasos de verificación">
+          <li aria-current="step">Credenciales</li><li>Identidad</li>
+        </ol>
         <form id="form-autoridad" novalidate>
           <div class="campo"><label for="aut-correo">Correo institucional (.gob.pe)</label><input type="email" id="aut-correo" autocomplete="off" required><p class="error" id="aut-correo-error"></p></div>
           <div class="campo"><label for="aut-clave">Contraseña</label><input type="password" id="aut-clave" autocomplete="off" required><p class="error" id="aut-clave-error"></p></div>
@@ -387,9 +423,26 @@
           <p class="correo-simulado" id="aut-codigo-simulado" role="status" hidden></p>
           <div class="campo"><label for="aut-codigo">Código 2FA (6 dígitos)</label><input type="text" id="aut-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><p class="error" id="aut-codigo-error"></p></div>
           <p class="mensaje-formulario" id="aut-mensaje" role="alert"></p>
+          <button type="submit" class="btn btn--principal btn--bloque">Continuar con la verificación de identidad</button>
+        </form>
+        <form id="form-identidad" novalidate hidden>
+          <p class="ayuda">Esta cuenta tiene poder de decisión en la plataforma, por eso se exige una verificación de identidad adicional.</p>
+          <div class="campos-dos">
+            <div class="campo"><label for="aut-dni">DNI del titular</label><input type="text" id="aut-dni" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="error" id="aut-dni-error"></p></div>
+            <div class="campo"><label for="aut-nacimiento">Fecha de nacimiento</label><input type="date" id="aut-nacimiento" required><p class="error" id="aut-nacimiento-error"></p></div>
+          </div>
+          <div class="verificacion">
+            <div><strong>Verificación facial</strong><p class="ayuda" id="facial-estado" role="status">Pendiente: prueba de vida y comparación con el DNI.</p></div>
+            <button type="button" class="btn btn--secundario" id="btn-facial">Iniciar</button>
+          </div>
+          <div class="verificacion">
+            <div><strong>Videoconfirmación</strong><p class="ayuda" id="video-estado" role="status">Pendiente: confirmación con un operador de validación.</p></div>
+            <button type="button" class="btn btn--secundario" id="btn-video" disabled>Solicitar</button>
+          </div>
+          <p class="ayuda">La verificación facial y la videoconfirmación se simulan en este entorno.</p>
+          <p class="mensaje-formulario" id="identidad-mensaje" role="alert"></p>
           <button type="submit" class="btn btn--principal btn--bloque">Ingresar al Panel de Autoridad</button>
         </form>
-        <p class="demo"><strong>Cuentas de prueba:</strong> alcaldia@surco.gob.pe o despacho@congreso.gob.pe · contraseña Demo1234</p>
       </div>
     </div>
   </div>
@@ -430,13 +483,20 @@
     </div>
   </div>
 
-  <!-- ===================== MENSAJES ===================== -->
-  <button type="button" class="boton-chat" id="btn-chat" data-icono="message"><span class="boton-chat__texto">Mensajes</span><span class="solo-lector"></span><span class="contador" id="contador-chat" aria-hidden="true" hidden>0</span></button>
-  <div class="modal modal--lateral" id="modal-chat" role="dialog" aria-modal="true" aria-labelledby="titulo-chat" hidden>
+  <!-- ===================== ASISTENTE VIRTUAL ===================== -->
+  <button type="button" class="boton-chat" id="btn-asistente" aria-haspopup="dialog" data-icono="bot"><span class="boton-chat__texto">Asistente</span></button>
+  <div class="modal modal--lateral" id="modal-asistente" role="dialog" aria-modal="true" aria-labelledby="titulo-asistente" hidden>
     <div class="modal__caja modal__caja--chat">
       <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" data-icono="x"></button>
-      <h2 id="titulo-chat">Mensajes</h2>
-      <div id="contenido-chat"></div>
+      <header class="asistente__cabecera"><span class="asistente__avatar" data-icono="bot"></span><div><h2 id="titulo-asistente">Cívica</h2><p>Asistente virtual · respuestas automáticas sobre Ciudadano Activo</p></div></header>
+      <ul class="conversacion__mensajes" id="asistente-mensajes" aria-live="polite"></ul>
+      <div class="asistente__sugerencias" id="asistente-sugerencias" aria-label="Preguntas frecuentes"></div>
+      <form id="form-asistente" novalidate>
+        <label class="solo-lector" for="asistente-texto">Escribe tu pregunta</label>
+        <input type="text" id="asistente-texto" maxlength="200" autocomplete="off" placeholder="Escribe tu duda, por ejemplo: ¿cómo opino?">
+        <button type="submit" class="btn btn--principal" aria-label="Enviar pregunta" data-icono="send"></button>
+      </form>
+      <p class="ayuda asistente__nota">No ofrece asesoría legal ni política. Para otros temas, usa la sección Nosotros.</p>
     </div>
   </div>
 
@@ -444,7 +504,9 @@
 
   <noscript><p class="contenedor">Esta página necesita JavaScript para funcionar.</p></noscript>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+          integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
+          crossorigin="anonymous"></script>
   <script src="./js/core/iconos.js"></script>
   <script src="./js/data/datos.js"></script>
   <script src="./js/data/directorio.js"></script>
@@ -456,7 +518,7 @@
   <script src="./js/modules/muro.js"></script>
   <script src="./js/modules/panel.js"></script>
   <script src="./js/modules/contenido.js"></script>
-  <script src="./js/modules/mensajes.js"></script>
+  <script src="./js/modules/asistente.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

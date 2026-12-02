@@ -28,8 +28,7 @@ CA.contenido = (function () {
   }
 
   function botones(x, estilo) {
-    return "<div class='persona__acciones'><button type='button' class='btn " + estilo + "' data-referente='" + x.id + "'>Perfil<span class='solo-lector'> de " + U.esc(x.nombre) + "</span></button>" +
-      "<button type='button' class='btn btn--principal' data-mensaje='" + x.id + "'>" + CA.icono("message") + "Mensaje<span class='solo-lector'> a " + U.esc(x.nombre) + "</span></button></div>";
+    return "<div class='persona__acciones'><button type='button' class='btn " + estilo + "' data-referente='" + x.id + "'>Perfil<span class='solo-lector'> de " + U.esc(x.nombre) + "</span></button></div>";
   }
 
   function inicio() {
@@ -67,8 +66,7 @@ CA.contenido = (function () {
   function escano(x) {
     var detalle = x.distrito + (x.portavoz ? " · Vocería" : "") + (x.cargo ? " · Preside la cámara" : "");
     return "<li class='escano'>" + retrato(x, "escano__foto") + "<p><strong>" + U.esc(x.nombre) + "</strong><span>" + U.esc(detalle) + "</span></p>" +
-      "<button type='button' class='btn-icono' data-referente='" + x.id + "'>" + CA.icono("user") + "<span class='solo-lector'>Perfil de " + U.esc(x.nombre) + "</span></button>" +
-      "<button type='button' class='btn-icono' data-mensaje='" + x.id + "'>" + CA.icono("message") + "<span class='solo-lector'>Mensaje a " + U.esc(x.nombre) + "</span></button></li>";
+      "<button type='button' class='btn-icono' data-referente='" + x.id + "'>" + CA.icono("user") + "<span class='solo-lector'>Perfil de " + U.esc(x.nombre) + "</span></button>" + "</li>";
   }
 
   function autoridades() {
@@ -102,7 +100,7 @@ CA.contenido = (function () {
     $("#lista-despachos").html(CA.autoridades.map(function (a) {
       return "<article class='persona persona--despacho'><div><h3>" + U.esc(a.nombre) + "</h3><p>" + U.esc(a.cargo) + " · " + U.esc(a.jurisdiccion) + "</p><div class='persona__acciones'>" +
         "<button type='button' class='btn btn--secundario' data-ficha='" + a.id + "'>Consultas<span class='solo-lector'> de " + U.esc(a.nombre) + "</span></button>" +
-        "<button type='button' class='btn btn--principal' data-mensaje='" + a.id + "'>" + CA.icono("message") + "Mensaje<span class='solo-lector'> a " + U.esc(a.nombre) + "</span></button></div></div></article>";
+        "</div></div></article>";
     }).join(""));
   }
 
@@ -115,8 +113,7 @@ CA.contenido = (function () {
     U.mensaje(a.nombre, "<div class='ficha-persona'>" + retrato(a, "ficha-persona__foto") + "<div><p><strong>" + U.esc(cargo) + "</strong></p>" + (a.resena ? "<p>" + U.esc(a.resena) + "</p>" : "") + "</div></div>" +
       (datos ? "<dl class='datos'>" + datos + "</dl>" : "") +
       "<p><a href='" + (a.fuente || CA.fuenteListas) + "' target='_blank' rel='noopener'>Fuente: Wikipedia (se abre en otra pestaña)</a></p>" +
-      "<button type='button' class='btn btn--principal btn--bloque' data-mensaje='" + a.id + "'>" + CA.icono("message") + "Escribir un mensaje</button>" +
-      "<p class='meta'>Perfil informativo. Esta persona no participa en el prototipo ni se le atribuyen iniciativas u opiniones.</p>");
+      "<p class='meta'>Perfil informativo. Esta persona no participa en la plataforma ni se le atribuyen iniciativas u opiniones.</p>");
   }
 
   function ficha(id) {
@@ -130,7 +127,7 @@ CA.contenido = (function () {
 
   function informacion(tipo) {
     if (tipo === "terminos") {
-      U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>prototipo académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
+      U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>proyecto académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
     } else if (tipo === "creditos") {
       U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web.</p><ul class='creditos'>" + CA.creditos.map(function (c) {
         return "<li><a href='" + c.url + "' target='_blank' rel='noopener'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
@@ -175,7 +172,7 @@ CA.contenido = (function () {
       ].every(Boolean);
       if (!ok) { return; }
       this.reset();
-      $("#resultado-contacto").text("Mensaje registrado (envío simulado en el prototipo).");
+      $("#resultado-contacto").text("Mensaje registrado (envío simulado).");
     });
   }
 

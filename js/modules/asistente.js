@@ -1,0 +1,149 @@
+/* =========================================================
+   asistente.js — Asistente virtual «Cívica».
+   Resuelve dudas puntuales sobre cómo usar Ciudadano Activo.
+   Es un asistente de reglas (palabras clave sobre una base de
+   respuestas escritas por el equipo): no genera texto libre ni
+   ofrece asesoría legal o política.
+   ========================================================= */
+CA.asistente = (function () {
+  var U = CA.util;
+  var historial = [];          // { de: "bot"|"yo", texto, enlaces }
+
+  var SUGERENCIAS = ["¿Cómo me registro?", "¿Cómo doy mi postura?", "¿Cómo publico una propuesta?", "¿Qué pasa con mis datos?", "¿Cómo busco una iniciativa?"];
+
+  /* Base de conocimiento: claves ya sin tildes ni mayúsculas */
+  var BASE = [
+    { claves: ["registr", "crear cuenta", "crear mi cuenta", "nueva cuenta", "darme de alta", "inscrib"],
+      r: "Pulsa «Iniciar sesión» y elige «Registrarme». Te pediremos tu DNI de 8 dígitos, el dígito verificador, la fecha de emisión, un correo personal y una contraseña (mínimo 8 caracteres, con una mayúscula y un número). Luego escribe el código de activación que llega a tu correo. Hay una sola cuenta por DNI.",
+      ir: [["Ir a registrarme", "registro"]] },
+    { claves: ["iniciar sesion", "acceder", "entrar", "ingresar", "login", "no puedo entrar"],
+      r: "Pulsa «Iniciar sesión», elige «Acceder» y luego «Ciudadano» (o «Parlamentario o autoridad»). Tras 5 intentos fallidos el acceso se bloquea 15 minutos por seguridad.",
+      ir: [["Iniciar sesión", "acceso"]] },
+    { claves: ["contrasena", "clave", "olvide", "recuperar"],
+      r: "La contraseña debe tener mínimo 8 caracteres, con una mayúscula y un número. La recuperación de contraseña aún no está habilitada: se hará verificando tu DNI y un código enviado a tu correo registrado." },
+    { claves: ["postura", "respaldo", "observo", "rechazo", "opinar", "opino", "votar", "voto", "dar mi opinion"],
+      r: "Abre una iniciativa y, en el cuadro «Tu postura», elige Respaldo, Observo o Rechazo y pulsa «Confirmar postura». Es una opinión ciudadana no vinculante: puedes cambiarla hasta el cierre y solo cuenta una vez. La primera vez te pediremos tu consentimiento (Ley N.° 29733).",
+      ir: [["Ver iniciativas", "#/iniciativas"]] },
+    { claves: ["buscar", "busco", "encontrar", "filtro", "filtrar", "codigo de", "expediente"],
+      r: "En Iniciativas puedes buscar por palabra clave o código (por ejemplo PL-04521; las sugerencias aparecen desde el tercer carácter), filtrar por tema y por ubicación, y ordenar por fecha, participación o cierre próximo. Por ahora solo hay distritos de Lima.",
+      ir: [["Ir a Iniciativas", "#/iniciativas"]] },
+    { claves: ["distrito", "ubicacion", "region", "departamento", "provincia", "lima", "cusco", "arequipa", "otras ciudades", "otro lugar"],
+      r: "Por ahora la plataforma cubre solo distritos de Lima. En tu panel puedes elegir tu distrito para ver primero lo que te corresponde.",
+      ir: [["Ir a Mi panel", "#/panel/preferencias"]] },
+    { claves: ["comentar", "comentario", "debate", "articulo", "opinar sobre"],
+      r: "Abre una iniciativa, ve a la pestaña «Debate» o pulsa «Opinar sobre este artículo». El comentario debe tener entre 20 y 600 caracteres y una postura. Se bloquean insultos, publicidad y mensajes repetidos, y puedes publicar hasta 3 por minuto. Si te equivocas, puedes eliminar tu comentario." },
+    { claves: ["pdf", "descargar", "documento oficial", "texto completo", "norma completa"],
+      r: "En el detalle de cada iniciativa está el botón «Descargar PDF oficial», que indica el peso del archivo antes de descargarlo." },
+    { claves: ["dato", "privacidad", "privado", "ley 29733", "consentimiento", "quien ve", "anonim", "seudonim", "confidencial"],
+      r: "Tu opinión política es un dato sensible (Ley N.° 29733), por eso pedimos tu consentimiento. Tu postura se guarda con un identificador seudónimo separado de tu DNI y solo se publican totales. Los distritos con menos de 30 participantes se agrupan como «Muestra reservada». Puedes revocar tu consentimiento en Mi panel.",
+      ir: [["Ir a Privacidad", "#/panel/privacidad"]] },
+    { claves: ["muro", "propuesta", "proponer", "publicar", "publico", "sugerencia", "iniciativa vecinal"],
+      r: "En el Muro ciudadano pulsa «¿Qué propones para mejorar tu distrito?», escribe el título, el problema y la solución, elige categoría y distrito, y si quieres adjunta hasta 3 imágenes y un PDF (máx. 5 MB cada uno). Tendrás 30 días para reunir apoyos.",
+      ir: [["Ir al Muro", "#/muro"]] },
+    { claves: ["apoyo", "apoyar", "meta", "umbral", "firmas", "cuantos apoyos"],
+      r: "Cada persona puede apoyar una propuesta una sola vez. La meta depende del tamaño del distrito: 500, 1000 o 2000 apoyos en 30 días. Al alcanzarla, pasa a la bandeja de la alcaldía de ese distrito.",
+      ir: [["Ir al Muro", "#/muro"]] },
+    { claves: ["eliminar", "borrar", "quitar mi", "retirar", "borro", "elimino"],
+      r: "En el Muro, tus propias propuestas muestran el botón «Eliminar publicación» (mientras no tengan respuesta oficial). En el Debate de una iniciativa, tus comentarios tienen «Eliminar mi comentario»." },
+    { claves: ["respuesta", "responde", "autoridad responde", "notificacion", "campana", "aviso"],
+      r: "Cuando la autoridad publica su respuesta oficial, recibes una notificación en la campana y puedes verla en la propia iniciativa o propuesta, con lo que se acogió y el sustento de lo que no." },
+    { claves: ["alerta", "avisen", "recibir correos", "suscrib", "seguir"],
+      r: "En Mi panel › Alertas eliges si quieres recibir avisos de tu distrito o de ciertos temas, y con qué frecuencia. También puedes pulsar «Seguir iniciativa» en cualquier consulta.",
+      ir: [["Ir a Alertas", "#/panel/alertas"]] },
+    { claves: ["lider", "vecinal", "junta", "acreditar", "acredit"],
+      r: "En Mi panel › Líder vecinal subes la resolución o acta de tu organización (PDF, PNG o JPG, máx. 5 MB). La revisión toma hasta 48 horas hábiles y, si se aprueba, tu perfil recibe la insignia de Líder Vecinal Verificado.",
+      ir: [["Ir a Líder vecinal", "#/panel/liderazgo"]] },
+    { claves: ["accesib", "contraste", "letra", "texto grande", "tamano", "teclado", "lector"],
+      r: "El botón de accesibilidad (arriba a la derecha) activa el alto contraste y el texto más grande. Puedes recorrer toda la página con el teclado y usar «Saltar al contenido" + "» al empezar." },
+    { claves: ["parlamentario", "congres", "senador", "diputado", "bancada", "partido", "presidente", "presidenta"],
+      r: "En Parlamentarios encuentras al Poder Ejecutivo y a los senadores y diputados del periodo 2026–2031 agrupados por bancada, con datos de Wikipedia. La plataforma no les atribuye opiniones ni iniciativas.",
+      ir: [["Ir a Parlamentarios", "#/parlamentarios"]] },
+    { claves: ["soy autoridad", "acceso institucional", "2fa", "doble factor", "verificacion facial", "biometri", "alcalde", "despacho"],
+      r: "Las autoridades acceden con «Iniciar sesión › Acceder › Parlamentario o autoridad»: correo institucional (.gob.pe), contraseña, código 2FA y una verificación de identidad con DNI, fecha de nacimiento, verificación facial y videoconfirmación." },
+    { claves: ["neutral", "sesgo", "pros y contras", "a favor y en contra", "imparcial", "editorial"],
+      r: "El análisis «A favor y en contra» lo redacta un equipo editorial cívico independiente; la autoridad que propone la norma no puede editarlo. Si ves un posible sesgo, usa «Reportar posible sesgo editorial»." },
+    { claves: ["cerrar sesion", "salir", "inactiv", "sesion expir"],
+      r: "Cierras sesión desde el menú de tu cuenta, arriba a la derecha. Por seguridad, la sesión también se cierra tras 20 minutos sin actividad." },
+    { claves: ["contacto", "contactar", "escribir al equipo", "soporte", "ayuda humana", "reclamo", "problema tecnico"],
+      r: "Puedes escribirnos desde Nosotros › Contáctanos.",
+      ir: [["Ir a Nosotros", "#/nosotros"]] },
+    { claves: ["que es", "para que sirve", "ciudadano activo", "como funciona", "de que trata"],
+      r: "Ciudadano Activo conecta a la ciudadanía con sus representantes: las autoridades publican sus borradores para consulta, tú lees un resumen claro, das tu postura y comentas, y la autoridad responde. Además, puedes proponer mejoras para tu distrito en el Muro y reunir apoyos." }
+  ];
+
+  var SALUDOS = ["hola", "buenas", "buen dia", "buenos dias", "buenas tardes", "buenas noches", "hey"];
+  var GRACIAS = ["gracias", "muchas gracias", "listo", "perfecto"];
+
+  function bienvenida() {
+    return { de: "bot", texto: "Hola, soy Cívica, la asistente virtual de Ciudadano Activo. Resuelvo dudas puntuales sobre cómo usar la plataforma. ¿En qué te ayudo?" };
+  }
+
+  function responder(pregunta) {
+    var t = U.normalizar(pregunta), mejor = null, puntaje = 0;
+    if (!t) { return { de: "bot", texto: "Escribe tu duda y la busco." }; }
+    if (SALUDOS.indexOf(t) !== -1) { return { de: "bot", texto: "¡Hola! Cuéntame tu duda sobre Ciudadano Activo o elige una de las preguntas de abajo." }; }
+    if (GRACIAS.indexOf(t) !== -1) { return { de: "bot", texto: "¡Con gusto! Si tienes otra duda, aquí estoy." }; }
+    BASE.forEach(function (e) {
+      var p = 0;
+      e.claves.forEach(function (c) { if (t.indexOf(c) !== -1) { p += c.length; } });
+      if (p > puntaje) { puntaje = p; mejor = e; }
+    });
+    if (!mejor) {
+      return { de: "bot", texto: "No tengo una respuesta exacta para eso. Puedo ayudarte con el registro, el acceso, las posturas y comentarios, el Muro ciudadano, tus datos y la accesibilidad. Si necesitas otra ayuda, escríbenos desde Nosotros › Contáctanos.",
+        enlaces: [["Ir a Nosotros", "#/nosotros"]] };
+    }
+    return { de: "bot", texto: mejor.r, enlaces: mejor.ir || [] };
+  }
+
+  function enlace(e) {
+    var destino = e[1];
+    if (destino === "registro" || destino === "acceso") {
+      return "<button type='button' class='btn btn--secundario' data-asistente-acceso='" + destino + "'>" + U.esc(e[0]) + "</button>";
+    }
+    return "<a class='btn btn--secundario' href='" + U.esc(destino) + "' data-asistente-ir>" + U.esc(e[0]) + "</a>";
+  }
+
+  function pintar() {
+    $("#asistente-mensajes").html(historial.map(function (m) {
+      var enlaces = m.enlaces && m.enlaces.length ? "<div class='burbuja__enlaces'>" + m.enlaces.map(enlace).join("") + "</div>" : "";
+      return "<li class='burbuja" + (m.de === "yo" ? " burbuja--mia" : "") + "'><p>" + U.esc(m.texto) + "</p>" + enlaces + "</li>";
+    }).join(""));
+    var cont = document.getElementById("asistente-mensajes");
+    if (cont) { cont.scrollTop = cont.scrollHeight; }
+  }
+
+  function preguntar(texto) {
+    texto = $.trim(texto);
+    if (!texto) { return; }
+    historial.push({ de: "yo", texto: texto });
+    pintar();
+    window.setTimeout(function () { historial.push(responder(texto)); pintar(); }, 350);
+  }
+
+  function abrir() {
+    if (!historial.length) { historial.push(bienvenida()); }
+    pintar();
+    $("#asistente-sugerencias").html(SUGERENCIAS.map(function (s) { return "<button type='button' class='chip' data-pregunta='" + U.esc(s) + "'>" + U.esc(s) + "</button>"; }).join(""));
+    U.abrirModal("modal-asistente");
+    window.setTimeout(function () { $("#asistente-texto").trigger("focus"); }, 60);
+  }
+
+  function iniciarModulo() {
+    $("#btn-asistente").on("click", abrir);
+    $("#form-asistente").on("submit", function (e) {
+      e.preventDefault();
+      preguntar($("#asistente-texto").val());
+      $("#asistente-texto").val("").trigger("focus");
+    });
+    $("#asistente-sugerencias").on("click", "[data-pregunta]", function () { preguntar($(this).data("pregunta")); $("#asistente-texto").trigger("focus"); });
+    var $m = $("#modal-asistente");
+    $m.on("click", "[data-asistente-ir]", function () { U.cerrarModal("modal-asistente"); });
+    $m.on("click", "[data-asistente-acceso]", function () {
+      var vista = $(this).data("asistente-acceso") === "registro" ? "registro" : "tipo";
+      U.cerrarModal("modal-asistente");
+      CA.sesion.abrir(vista);
+    });
+  }
+
+  return { iniciarModulo: iniciarModulo, responder: responder, abrir: abrir };
+})();

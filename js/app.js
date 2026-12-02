@@ -15,12 +15,6 @@ $(function () {
     if (hash === "#contenido") { return; }
     var partes = hash.replace(/^#\/?/, "").split("/");
 
-    /* #/mensajes/id abre la mensajería sobre la sección actual */
-    if (partes[0] === "mensajes") {
-      window.location.replace("#/" + (vistaActual || "inicio"));
-      window.setTimeout(function () { CA.mensajes.abrir(partes[1]); }, 60);
-      return;
-    }
     var vista = VISTAS.indexOf(partes[0]) !== -1 ? partes[0] : "inicio";
     var parametro = partes[1] || "";
 
@@ -48,7 +42,7 @@ $(function () {
     if (vista === "parlamentarios") { CA.contenido.autoridades(); }
     if (vista === "iniciativas") { CA.iniciativas.pintar(); }
     if (vista === "muro") { CA.muro.pintar(); if (parametro) { CA.muro.mostrar(parametro); } }
-    if (vista === "panel") { CA.panel.pintar(parametro || "resumen"); }
+    if (vista === "panel") { CA.panel.pintar(parametro || "resumen", partes[2] || ""); }
 
     if (vista === "iniciativas" && parametro) {
       if (!CA.iniciativas.detalle(parametro, partes[2] === "respuesta" ? "resumen" : null)) {
@@ -122,7 +116,7 @@ $(function () {
     CA.muro.iniciarModulo();
     CA.panel.iniciarModulo();
     CA.contenido.iniciarModulo();
-    CA.mensajes.iniciarModulo();
+    CA.asistente.iniciarModulo();
     iniciarAccesibilidad();
 
     $("#btn-menu").on("click", function () {

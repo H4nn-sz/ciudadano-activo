@@ -16,7 +16,7 @@ class Almacen {
     } catch (e) {
       guardado = null;   // almacenamiento bloqueado o dañado: se usa memoria
     }
-    if (guardado && guardado.version === 2) {
+    if (guardado && guardado.version === 3) {
       this.datos = guardado;
       return Promise.resolve();
     }
@@ -27,7 +27,7 @@ class Almacen {
     var yo = this;
     return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
       yo.datos = {
-        version: 2,
+        version: 3,
         usuarios: [{
           id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
           alias: "Vecino 2048", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
@@ -57,7 +57,7 @@ class Almacen {
   }
 
   restablecer() {
-    try { window.localStorage.removeItem(this.clave); } catch (e) { /* sin almacenamiento */ }
+    try { window.localStorage.removeItem(this.clave); window.localStorage.removeItem("ciudadanoActivo.limites"); } catch (e) { /* sin almacenamiento */ }
     return this.sembrar();
   }
 
@@ -90,6 +90,24 @@ class Almacen {
     return { distritos: distritos, total: total, participantes: total[0] + total[1] + total[2] };
   }
 
+  /* Posturas asociadas a cada artículo (aportes) y «postura general» (el resto de
+     participantes), de modo que la suma siempre coincide con los participantes verificados */
+  aportes(iniciativaId) {
+    var ini = this.iniciativa(iniciativaId), r = this.resultados(iniciativaId);
+    var suma = [0, 0, 0], tipos = ["Respaldo", "Observo", "Rechazo"];
+    var filas = ini.articulos.map(function (art, k) {
+      return { articulo: art, valores: ((ini.aportes && ini.aportes[k]) || [0, 0, 0]).slice() };
+    });
+    this.datos.comentarios.forEach(function (c) {
+      if (c.iniciativaId !== iniciativaId) { return; }
+      filas.forEach(function (f) { if (f.articulo.n === c.articulo) { f.valores[tipos.indexOf(c.postura)]++; } });
+    });
+    filas.forEach(function (f) { for (var k = 0; k < 3; k++) { suma[k] += f.valores[k]; } });
+    var general = [0, 1, 2].map(function (k) { return Math.max(0, r.total[k] - suma[k]); });
+    var aportes = suma[0] + suma[1] + suma[2];
+    return { filas: filas, general: general, total: r.total, participantes: r.participantes, aportes: aportes };
+  }
+
   /* Aplica k-anonimato: solo se detallan distritos con 30 o más participantes (HU-032) */
   desglose(iniciativaId) {
     var r = this.resultados(iniciativaId);
@@ -108,4 +126,4 @@ class Almacen {
   }
 }
 
-CA.bd = new Almacen("ciudadanoActivo.v2");
+CA.bd = new Almacen("ciudadanoActivo.v3");

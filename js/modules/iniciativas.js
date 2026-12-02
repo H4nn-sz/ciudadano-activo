@@ -242,8 +242,9 @@ CA.iniciativas = (function () {
 
   function panelTexto(i) {
     var lista = comentariosDe(i.id);
-    return "<div class='acordeon'>" + i.articulos.map(function (a) {
-      var del = lista.filter(function (c) { return c.articulo === a.n; });
+    var ap = CA.bd.aportes(i.id);
+    return "<div class='acordeon'>" + i.articulos.map(function (a, k) {
+      var del = { length: ap.filas[k].valores[0] + ap.filas[k].valores[1] + ap.filas[k].valores[2] };
       var abierto = !!abierta.articulos[a.n];
       return "<section class='acordeon__item'><h3><button type='button' class='acordeon__titulo' data-articulo='" + a.n + "' aria-expanded='" + abierto + "' aria-controls='art-" + a.n + "'>" +
         "<span>Artículo " + a.n + ". " + U.esc(a.titulo) + "</span><span class='acordeon__meta'>" + del.length + " comentarios</span>" + CA.icono("chevron") + "</button></h3>" +
@@ -269,13 +270,15 @@ CA.iniciativas = (function () {
       "<label class='opcion'><input type='checkbox' id='com-nombre'> Autorizo mostrar mi nombre (si no, se publica con mi alias" + (u ? " «" + U.esc(u.alias) + "»" : "") + ")</label>" +
       "<p class='mensaje-formulario' id='com-mensaje' role='alert'></p><button type='submit' class='btn btn--principal' id='btn-publicar'>Publicar aporte</button></form>" :
       "<p class='nota'>La consulta está cerrada: ya no se reciben aportes.</p>";
-    return formulario + "<div class='barra-orden'><div class='chips' role='group' aria-label='Filtrar por postura'>" +
+    var totalAportes = CA.bd.aportes(i.id).aportes;
+    return formulario + "<p class='conteo'>Mostrando " + lista.length + " de " + U.numero(Math.max(totalAportes, lista.length)) + " comentarios (los más útiles o recientes).</p><div class='barra-orden'><div class='chips' role='group' aria-label='Filtrar por postura'>" +
       ["Todos"].concat(POSTURAS).map(function (p) { return "<button type='button' class='chip' data-filtro-com='" + p + "' aria-pressed='" + (p === filtro) + "'>" + p + "</button>"; }).join("") +
       "</div><div class='campo campo--linea'><label for='com-orden'>Ordenar</label><select id='com-orden'><option value='utiles'" + (orden === "utiles" ? " selected" : "") + ">Más útiles</option><option value='recientes'" + (orden === "recientes" ? " selected" : "") + ">Más recientes</option></select></div></div>" +
       "<ul class='comentarios'>" + (lista.length ? lista.map(function (c) {
         var mio = u && c.autor === u.seudonimo, marcado = u && c.utiles.indexOf(u.seudonimo) !== -1;
         return "<li><span class='avatar' aria-hidden='true'>" + U.esc(c.alias.slice(0, 2).toUpperCase()) + "</span><div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta etiqueta--p" + POSTURAS.indexOf(c.postura) + "'>" + c.postura + "</span><span class='meta'>Artículo " + c.articulo + " · " + U.formatoFecha(c.fecha) + "</span></p><p>" + U.esc(c.texto) + "</p>" +
-          "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button></div></li>";
+          "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button>" +
+          (mio ? " <button type='button' class='btn btn--texto btn--peligro' data-eliminar-comentario='" + c.id + "'>" + CA.icono("trash") + "Eliminar mi comentario</button>" : "") + "</div></li>";
       }).join("") : "<li class='nota'>Aún no hay aportes con este filtro.</li>") + "</ul>";
   }
 
@@ -492,6 +495,15 @@ CA.iniciativas = (function () {
       if (k === -1) { c.utiles.push(u.seudonimo); } else { c.utiles.splice(k, 1); }
       CA.bd.guardar();
       detalle(abierta.id);
+    });
+    $d.on("click", "[data-eliminar-comentario]", function () {
+      var cid = $(this).data("eliminar-comentario"), u = CA.sesion.usuario();
+      var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === cid; })[0];
+      if (!c || !u || c.autor !== u.seudonimo) { return; }
+      CA.bd.datos.comentarios = CA.bd.datos.comentarios.filter(function (x) { return x.id !== cid; });
+      CA.bd.guardar();
+      detalle(abierta.id, "debate");
+      U.aviso("Tu comentario fue eliminado.", "info");
     });
     $d.on("click", "#btn-pdf, #btn-reintentar", descargarPdf);
     $d.on("click", "#btn-sesgo", function () { $("#form-sesgo").prop("hidden", false); $("#sesgo-detalle").trigger("focus"); });
