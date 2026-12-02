@@ -1961,10 +1961,10 @@ CA.creditos = [
  },
  {
   "archivo": "assets/images/lugares/mercado.jpg",
-  "titulo": "Mercado Central de Lima 12.jpg",
-  "autor": "Ovruni",
+  "titulo": "Mercadolasfloresb.jpg",
+  "autor": "Pabad",
   "licencia": "CC BY-SA 4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Mercado_Central_de_Lima_12.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Mercadolasfloresb.jpg"
  },
  {
   "archivo": "assets/images/lugares/serenazgo.jpg",
