@@ -4,4 +4,4 @@
    Déjala vacía para que Cívica responda solo con su base de reglas.
    NUNCA pegues aquí una clave de API: este archivo es público.
    ========================================================= */
-CA.config = { asistenteURL: "" };
+CA.config = { asistenteURL: "https://civica.giancarlogarcia09011.workers.dev" };

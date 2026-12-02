@@ -1,7 +1,7 @@
 /* Proxy de Cívica hacia Groq (Cloudflare Worker).
    La clave de Groq vive como secreto del Worker (GROQ_API_KEY), nunca en el sitio. */
 const ORIGENES = ["https://h4nn-sz.github.io", "http://localhost:8080", "http://127.0.0.1:8080"];
-const MODELO = "llama-3.3-70b-versatile";
+const MODELO = "openai/gpt-oss-20b";   // llama-3.3-70b-versatile no está disponible para cuentas sin plan
 const LIMITE_POR_MINUTO = 12;
 const visitas = new Map();
 
@@ -31,9 +31,12 @@ export default {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODELO, temperature: 0.4, max_tokens: 300, messages: [{ role: "system", content: SISTEMA }, ...mensajes] })
+      body: JSON.stringify({ model: MODELO, temperature: 0.4, max_completion_tokens: 600, reasoning_effort: "low", messages: [{ role: "system", content: SISTEMA }, ...mensajes] })
     });
-    if (!r.ok) return new Response(JSON.stringify({ error: "ia" }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } });
+    if (!r.ok) {
+      const detalle = (await r.text()).slice(0, 300);   // el error de Groq no incluye la clave
+      return new Response(JSON.stringify({ error: "ia", estado: r.status, detalle, clave: env.GROQ_API_KEY ? "configurada" : "FALTA" }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } });
+    }
     const d = await r.json();
     return new Response(JSON.stringify({ respuesta: (d.choices?.[0]?.message?.content || "").trim() }), { headers: { ...cors, "Content-Type": "application/json" } });
   }
