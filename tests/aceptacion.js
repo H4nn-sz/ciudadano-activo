@@ -90,9 +90,11 @@ window.CA_PRUEBAS = (function () {
     llenar({ "reg-dni": "44444444", "reg-digito": "4", "reg-emision": "2022-11-03", "reg-nacimiento": "2012-05-20", "reg-correo": "menor@example.com" }); await enviar("#form-registro");
     exigir(/al menos 18 años/.test(texto("#reg-mensaje")), "registró a un menor de edad");
     llenar({ "reg-dni": "33333333", "reg-digito": "9" });
-    for (var k = 0; k < 5; k++) { await enviar("#form-registro"); }
+    window.localStorage.removeItem("ciudadanoActivo.limites");
+    for (var k = 0; k < 3; k++) { await enviar("#form-registro"); }
+    exigir(/Tres intentos fallidos/.test(texto("#reg-mensaje")), "no avisó el bloqueo al tercer intento");
     llenar({ "reg-digito": "3", "reg-emision": "2019-08-22", "reg-nacimiento": "1990-11-03" }); await enviar("#form-registro");
-    exigir(/bloquead/i.test(texto("#reg-mensaje")) && $("#form-reg-identidad").prop("hidden"), "no bloqueó el registro tras 5 intentos");
+    exigir(/bloquead/i.test(texto("#reg-mensaje")) && $("#form-reg-identidad").prop("hidden"), "no bloqueó el registro tras 3 intentos");
     window.localStorage.removeItem("ciudadanoActivo.limites");
   });
 

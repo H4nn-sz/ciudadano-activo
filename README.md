@@ -71,7 +71,7 @@ El botón **Restablecer datos de prueba** (pie de página) devuelve el sitio a s
 
 1. Datos: DNI de 8 dígitos, dígito verificador, fecha de emisión, **fecha de nacimiento**, correo y contraseña (mínimo 8 caracteres, una mayúscula y un número).
 2. Los cuatro datos del DNI deben coincidir con un **padrón de demostración** (`CA.padron`). No hay conexión con RENIEC.
-3. **5 intentos fallidos** bloquean el registro 15 minutos en ese navegador.
+3. **3 intentos fallidos** bloquean el registro 15 minutos en ese navegador (el inicio de sesión se bloquea tras 5).
 4. Solo mayores de 18 años, y una sola cuenta por DNI y por correo.
 5. **Verificación de identidad:** foto del frente del DNI (no se guarda ni se envía), verificación facial simulada y declaración de que el DNI es propio.
 6. Código de activación mostrado en pantalla; **3 códigos incorrectos** obligan a empezar de nuevo.

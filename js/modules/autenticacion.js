@@ -104,14 +104,15 @@ CA.sesion = (function () {
     return l && l.hasta > Date.now() ? Math.ceil((l.hasta - Date.now()) / 60000) : 0;
   }
 
-  function registrarFallo(clave) {
+  function registrarFallo(clave, maximo) {
+    var tope = maximo || CA.config.intentosMaximos;
     var todo = leerLimites(), l = todo[clave] || { n: 0, hasta: 0 };
     l.n++;
-    var bloqueado = l.n >= CA.config.intentosMaximos;
+    var bloqueado = l.n >= tope;
     if (bloqueado) { l.hasta = Date.now() + CA.config.minutosBloqueo * 60000; l.n = 0; }
     todo[clave] = l;
     guardarLimites(todo);
-    return { bloqueado: bloqueado, restantes: CA.config.intentosMaximos - l.n };
+    return { bloqueado: bloqueado, restantes: tope - l.n, tope: tope };
   }
 
   function limpiarFallos(clave) {
@@ -121,7 +122,7 @@ CA.sesion = (function () {
   }
 
   function textoFallo(f, base) {
-    return f.bloqueado ? "Cinco intentos fallidos: el acceso queda bloqueado por " + CA.config.minutosBloqueo + " minutos."
+    return f.bloqueado ? (f.tope === 3 ? "Tres" : "Cinco") + " intentos fallidos: queda bloqueado por " + CA.config.minutosBloqueo + " minutos."
       : base + " Intentos restantes: " + f.restantes + ".";
   }
 
@@ -212,7 +213,7 @@ CA.sesion = (function () {
     if (min) { $("#reg-mensaje").text("Registro bloqueado por seguridad. Inténtalo en " + min + " min."); return; }
     var oficial = CA.padron[d.dni];
     if (!oficial || oficial.digito !== d.digito || oficial.emision !== d.emision || oficial.nacimiento !== d.nacimiento) {
-      $("#reg-mensaje").text(textoFallo(registrarFallo("registro"), "No pudimos verificar tu identidad: los datos del DNI no coinciden con el registro. No se creó ninguna cuenta."));
+      $("#reg-mensaje").text(textoFallo(registrarFallo("registro", CA.config.intentosRegistro), "No pudimos verificar tu identidad: los datos del DNI no coinciden con el registro. No se creó ninguna cuenta."));
       return;
     }
     if (edad(oficial.nacimiento) < CA.config.edadMinima) {

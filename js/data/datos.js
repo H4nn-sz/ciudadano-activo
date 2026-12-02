@@ -10,6 +10,7 @@ CA.config = $.extend({
   intentosMaximos: 5,
   edadMinima: 18,
   intentosCodigo: 3,
+  intentosRegistro: 3,
   minimoAnonimato: 30,         // HU-032
   maximoMB: 5,                 // HU-003 y HU-037
   diasEntrePropuestas: 7,      // una propuesta vecinal por semana
