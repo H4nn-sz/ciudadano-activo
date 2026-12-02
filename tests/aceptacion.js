@@ -534,6 +534,26 @@ window.CA_PRUEBAS = (function () {
     u.distrito = "Santiago de Surco"; u.distritoCambiado = null; CA.bd.guardar();
   });
 
+  caso("HU-029", "Me gusta, no me gusta y respuestas en el debate", async function () {
+    await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    await detalle("ORD-0142", "debate");
+    var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === "c1"; })[0], antes = (c.noUtiles || []).length, utilesAntes = c.utiles.length;
+    $("[data-util='c1']").trigger("click"); await espera();
+    exigir(c.utiles.length === utilesAntes + 1, "no sumó el me gusta");
+    $("[data-no-util='c1']").trigger("click"); await espera();
+    exigir(c.noUtiles.length === antes + 1 && c.utiles.length === utilesAntes, "no cambió de me gusta a no me gusta");
+    $("[data-responder='c1']").trigger("click"); await espera();
+    llenar({ "resp-texto": "ok" }); await enviar("[data-form-respuesta='c1']");
+    exigir(/al menos 10/.test(texto("#resp-texto-error")), "aceptó una respuesta demasiado corta");
+    var n = c.respuestas.length;
+    llenar({ "resp-texto": "Estoy de acuerdo, y propongo revisar también el mantenimiento." }); await enviar("[data-form-respuesta='c1']");
+    exigir(c.respuestas.length === n + 1 && /Estoy de acuerdo/.test(texto("#panel-detalle .respuestas")), "la respuesta no se publicó");
+    $("[data-eliminar-respuesta]").first().trigger("click"); await espera();
+    exigir(c.respuestas.length === n, "no eliminó la respuesta propia");
+    exigir(!/^Vecin[oa] \d+/.test(c.alias) && /^\S+ \S+/.test(c.alias), "los nombres de demostración no son nombre y apellido");
+    c.noUtiles = c.noUtiles.filter(function (x) { return x !== u.seudonimo; }); c.utiles = c.utiles.filter(function (x) { return x !== u.seudonimo; });
+  });
+
   async function ejecutar() {
     await CA.bd.restablecer();
     salir();

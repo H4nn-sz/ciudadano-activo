@@ -644,3 +644,12 @@ html.modo-oscuro .avatar--silueta { background: #2b3a4a; color: #6f8196; }
 
 .etiqueta--externa { background: #fff4d6; color: #6b4a00; }
 html.modo-oscuro .etiqueta--externa { background: #4a3a10; color: #f3dca0; }
+
+/* ---------- Respuestas y reacciones en el debate ---------- */
+.comentario__acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+.respuestas { list-style: none; margin: .75rem 0 0; padding: 0 0 0 .75rem; border-left: 2px solid var(--borde, #d9e0e8); display: grid; gap: .75rem; }
+.respuestas li { display: flex; gap: .6rem; }
+.respuestas p { margin: 0 0 .25rem; }
+.avatar--chico { width: 28px; height: 28px; }
+.respuesta__form { margin-top: .75rem; display: grid; gap: .5rem; }
+.respuesta__form textarea { width: 100%; }

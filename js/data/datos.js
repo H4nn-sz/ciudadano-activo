@@ -230,7 +230,7 @@ CA.crearIniciativas = function () {
     }),
     iniciativa({
       id: "PL-05102", titulo: "Salud mental en el primer nivel de atención", tema: "Salud",
-      foto: "hemiciclo", alt: "Hemiciclo de sesiones del Congreso del Perú", autoridad: "a5", inicio: -15, cierra: 9,
+      foto: "salud-posta", alt: "Posta médica de atención primaria en Lima", autoridad: "a5", inicio: -15, cierra: 9,
       ficha: [
         "Asegurar atención psicológica en los centros de salud de primer nivel, con citas oportunas, derivación clara y acompañamiento a escuelas.",
         "A pacientes y familias, estudiantes, personal de salud y centros comunitarios.",
@@ -357,7 +357,7 @@ CA.crearIniciativas = function () {
     }),
     iniciativa({
       id: "PL-02876", titulo: "Menos plásticos de un solo uso en entidades públicas", tema: "Ambiente",
-      foto: "parque-kennedy", alt: "Áreas verdes del parque Kennedy en Miraflores", autoridad: "a2", inicio: -90, cierra: -45,
+      foto: "reciclaje-estacion", alt: "Estación de reciclaje con contenedores por tipo de residuo", autoridad: "a2", inicio: -90, cierra: -45,
       etapas: { revision: CA.fecha(-45), respuesta: CA.fecha(-20) },
       respuesta: {
         resumen: "Se acoge la propuesta con una excepción para establecimientos de salud.",
@@ -387,7 +387,7 @@ CA.crearIniciativas = function () {
     }),
     iniciativa({
       id: "ORD-0055", titulo: "Presupuesto participativo con seguimiento público", tema: "Presupuesto",
-      foto: "parque-kennedy", alt: "Parque central de un distrito de Lima", distrito: "Villa María del Triunfo", autoridad: "a6", inicio: -8, cierra: 9,
+      foto: "municipalidad-lima", alt: "Municipalidad de Lima, sede de la gestión municipal", distrito: "Villa María del Triunfo", autoridad: "a6", inicio: -8, cierra: 9,
       pdf: "./assets/docs/expediente-no-disponible.pdf",
       ficha: [
         "Publicar cada mes el avance físico y financiero de las obras elegidas en el presupuesto participativo.",
@@ -418,29 +418,42 @@ CA.crearComentarios = function () {
     var votos = [];
     for (var k = 0; k < utiles; k++) { votos.push("demo-" + k); }
     n++;
-    var roles = ["Estudiante de Ingeniería", "Docente de primaria", "Comerciante de mercado", "Enfermera", "Contador", "Madre de familia", "Jubilado", "Arquitecta", "Médico egresado de San Marcos", "Taxista", "Diseñadora gráfica", "Estudiante de Derecho"];
+    var roles = ["Estudiante de Ingeniería", "Docente de primaria", "Comerciante de mercado", "Técnica o técnico de enfermería", "Contabilidad y finanzas", "Familia con hijos en edad escolar", "Persona jubilada", "Arquitectura y urbanismo", "Medicina, UNMSM", "Transporte público", "Diseño gráfico", "Estudiante de Derecho"];
     var lugares = { "ORD-0142": "Santiago de Surco", "ORD-0087": "Miraflores", "ORD-0160": "Santiago de Surco", "ORD-0175": "San Miguel", "ORD-0188": "Barranco", "ORD-0201": "San Miguel", "PL-04521": "Lince", "PL-03310": "Comas", "PL-05102": "San Juan de Lurigancho" };
-    return { id: "c" + n, iniciativaId: iniciativa, articulo: articulo, postura: postura, alias: alias, autor: "demo-autor-" + n, fecha: CA.fecha(-dias), utiles: votos, texto: texto,
+    var contras = [];
+    for (var q = 0; q < (n * 7) % 4; q++) { contras.push("demo-nu-" + q); }
+    return { id: "c" + n, iniciativaId: iniciativa, articulo: articulo, postura: postura, alias: alias, autor: "demo-autor-" + n, fecha: CA.fecha(-dias), utiles: votos, noUtiles: contras, respuestas: [], texto: texto,
       distrito: lugares[iniciativa] || "Lima", resumen: roles[(n * 5) % roles.length] };
   }
-  return [
-    c("ORD-0142", 3, "Observo", "Vecina 4821", 4, 34, "De acuerdo con las cámaras, pero el plazo de conservación debería publicarse en cada parque junto con el nombre del área responsable."),
-    c("ORD-0142", 1, "Respaldo", "Vecino 1093", 3, 27, "El parque frente a mi cuadra lleva mucho tiempo sin focos y los fines de semana nadie quiere cruzarlo. Esta mejora hace falta."),
-    c("ORD-0142", 4, "Rechazo", "Vecino 7755", 2, 8, "Prefiero que ese presupuesto se destine primero a más serenos caminando por la zona y después a cámaras."),
-    c("ORD-0142", 2, "Observo", "Vecina 3307", 2, 19, "La priorización debería considerar también los reportes de las juntas vecinales, porque muchos hechos no se denuncian."),
-    c("ORD-0142", 5, "Respaldo", "Vecino 6210", 1, 11, "Publicar el estado de las luminarias cada trimestre permitiría exigir que se reparen a tiempo."),
-    c("PL-04521", 3, "Respaldo", "Vecina 9034", 6, 41, "Los anuncios sonoros en paraderos ayudarían muchísimo a mi padre, que tiene baja visión."),
-    c("PL-04521", 2, "Observo", "Vecino 2276", 5, 22, "Cinco años es razonable, pero deberían exigirse metas desde el primer año para no dejar todo al final."),
-    c("PL-04521", 4, "Observo", "Vecina 5591", 3, 15, "El reporte anual debería mostrar los resultados por empresa y por ruta."),
-    c("ORD-0087", 2, "Respaldo", "Vecino 8820", 2, 17, "En verano el malecón no tiene casi sombra; los puntos de agua serían muy usados."),
-    c("ORD-0087", 3, "Observo", "Vecina 1145", 1, 9, "Propongo que el resultado del control de los filtros tenga un código QR en cada bebedero."),
-    c("PL-03310", 2, "Respaldo", "Vecina 6643", 1, 12, "Sin paneles solares muchas escuelas no podrán usar la conexión, así que este artículo es clave."),
-    c("PL-05102", 2, "Observo", "Vecino 4008", 4, 25, "El plazo de quince días debería ser menor para adolescentes derivados desde el colegio."),
-    c("ORD-0160", 4, "Observo", "Vecina 7719", 3, 13, "Las obras deberían hacerse por pasillos para que ningún comerciante deje de vender."),
-    c("ORD-0175", 2, "Respaldo", "Vecino 3152", 1, 6, "Tener una meta pública ayuda a saber si el servicio está mejorando."),
-    c("ORD-0201", 2, "Observo", "Vecina 5120", 8, 14, "La obra por tramos debe coordinarse con los comerciantes para no bloquear sus ingresos."),
-    c("ORD-0188", 2, "Respaldo", "Vecina 2064", 5, 10, "Las especies nativas necesitan menos riego y conservan el carácter del mirador.")
+  var lista = [
+    c("ORD-0142", 3, "Observo", "Lucía Ramos", 4, 34, "De acuerdo con las cámaras, pero el plazo de conservación debería publicarse en cada parque junto con el nombre del área responsable."),
+    c("ORD-0142", 1, "Respaldo", "Raúl Cárdenas", 3, 27, "El parque frente a mi cuadra lleva mucho tiempo sin focos y los fines de semana nadie quiere cruzarlo. Esta mejora hace falta."),
+    c("ORD-0142", 4, "Rechazo", "Iván Delgado", 2, 8, "Prefiero que ese presupuesto se destine primero a más serenos caminando por la zona y después a cámaras."),
+    c("ORD-0142", 2, "Observo", "Patricia Vega", 2, 19, "La priorización debería considerar también los reportes de las juntas vecinales, porque muchos hechos no se denuncian."),
+    c("ORD-0142", 5, "Respaldo", "Sergio Chávez", 1, 11, "Publicar el estado de las luminarias cada trimestre permitiría exigir que se reparen a tiempo."),
+    c("PL-04521", 3, "Respaldo", "Fiorella Díaz", 6, 41, "Los anuncios sonoros en paraderos ayudarían muchísimo a mi padre, que tiene baja visión."),
+    c("PL-04521", 2, "Observo", "Héctor Ríos", 5, 22, "Cinco años es razonable, pero deberían exigirse metas desde el primer año para no dejar todo al final."),
+    c("PL-04521", 4, "Observo", "Elena Cruz", 3, 15, "El reporte anual debería mostrar los resultados por empresa y por ruta."),
+    c("ORD-0087", 2, "Respaldo", "Carlos Mendoza", 2, 17, "En verano el malecón no tiene casi sombra; los puntos de agua serían muy usados."),
+    c("ORD-0087", 3, "Observo", "Valeria Castro", 1, 9, "Propongo que el resultado del control de los filtros tenga un código QR en cada bebedero."),
+    c("PL-03310", 2, "Respaldo", "Rosa Huamán", 1, 12, "Sin paneles solares muchas escuelas no podrán usar la conexión, así que este artículo es clave."),
+    c("PL-05102", 2, "Observo", "Pedro Castillo", 4, 25, "El plazo de quince días debería ser menor para adolescentes derivados desde el colegio."),
+    c("ORD-0160", 4, "Observo", "Natalia Soto", 3, 13, "Las obras deberían hacerse por pasillos para que ningún comerciante deje de vender."),
+    c("ORD-0175", 2, "Respaldo", "Gustavo Medina", 1, 6, "Tener una meta pública ayuda a saber si el servicio está mejorando."),
+    c("ORD-0201", 2, "Observo", "María Quispe", 8, 14, "La obra por tramos debe coordinarse con los comerciantes para no bloquear sus ingresos."),
+    c("ORD-0188", 2, "Respaldo", "Camila Rojas", 5, 10, "Las especies nativas necesitan menos riego y conservan el carácter del mirador.")
   ];
+  /* Respuestas de ejemplo: así el debate muestra una conversación */
+  function responder(id, alias, dias, texto) {
+    var com = lista.filter(function (x) { return x.id === id; })[0];
+    com.respuestas.push({ id: id + "-r" + (com.respuestas.length + 1), autor: "demo-resp-" + id + com.respuestas.length, alias: alias, fecha: CA.fecha(-dias), texto: texto, distrito: com.distrito });
+  }
+  responder("c1", "Rosa Huamán", 3, "Coincido: además el cartel podría decir a qué número llamar si falla una cámara.");
+  responder("c1", "Diego Salazar", 2, "Yo agregaría que el plazo de 30 días se cumpla; en mi parque ya borraron las grabaciones antes.");
+  responder("c3", "Lucía Ramos", 1, "Pero sin cámaras los serenos tampoco pueden probar nada. Creo que se necesitan las dos cosas.");
+  responder("c6", "Carlos Mendoza", 4, "Mi padre también usa el transporte con bastón; los anuncios sonoros sí marcan la diferencia.");
+  responder("c9", "Sofía Mendoza", 1, "En Miraflores ya hay bebederos en el parque Kennedy y se usan bastante.");
+  return lista;
 };
 
 CA.crearPropuestas = function () {
@@ -452,7 +465,7 @@ CA.crearPropuestas = function () {
   var lista = [
     p({ id: "PV-001", titulo: "Semáforo peatonal frente a los colegios", categoria: "Transporte", distrito: "San Isidro", apoyos: 375, meta: 500, creada: CA.fecha(-12), cierre: CA.fecha(18), autor: "Comité de familias", problema: "Cientos de escolares cruzan cada mañana una avenida de alto tránsito sin ningún control.", solucion: "Instalar un semáforo peatonal con botón de llamada y pintar el cruce con alta visibilidad." }),
     p({ id: "PV-002", titulo: "Recuperar el área verde del pasaje central", categoria: "Ambiente", distrito: "Barranco", apoyos: 499, meta: 500, creada: CA.fecha(-25), cierre: CA.fecha(5), autor: "Junta del pasaje", foto: "malecon-miraflores", alt: "Zona verde frente al mar en un distrito de Lima", problema: "El área verde se usa como depósito de desmonte y ya no puede disfrutarse.", solucion: "Retirar el desmonte y sembrar árboles con riego tecnificado." }),
-    p({ id: "PV-003", titulo: "Alumbrado en la ruta hacia el paradero", categoria: "Seguridad Ciudadana", distrito: "Santiago de Surco", apoyos: 1640, meta: 2000, creada: CA.fecha(-6), cierre: CA.fecha(24), autor: "Comité vecinal", foto: "parque-surco", alt: "Camino junto a un parque de Santiago de Surco", problema: "El recorrido entre el parque y el paradero está a oscuras desde las 6 p. m.", solucion: "Instalar postes LED en tres cuadras y podar los árboles que tapan la luz." }),
+    p({ id: "PV-003", titulo: "Alumbrado en la ruta hacia el paradero", categoria: "Seguridad Ciudadana", distrito: "Santiago de Surco", apoyos: 1640, meta: 2000, creada: CA.fecha(-6), cierre: CA.fecha(24), autor: "Comité vecinal", foto: "alumbrado-calle", alt: "Calle de Lima de noche con alumbrado público", problema: "El recorrido entre el parque y el paradero está a oscuras desde las 6 p. m.", solucion: "Instalar postes LED en tres cuadras y podar los árboles que tapan la luz." }),
     p({ id: "PV-004", titulo: "Campaña de vacunación en parques", categoria: "Salud", distrito: "Miraflores", apoyos: 500, meta: 500, creada: CA.fecha(-30), cierre: CA.fecha(-1), autor: "Adultos mayores del distrito", estado: "Meta alcanzada – Pendiente de respuesta", foto: "parque-kennedy", alt: "Parque Kennedy de Miraflores", problema: "Muchos adultos mayores no logran llegar al centro de salud.", solucion: "Programar módulos de vacunación los fines de semana en parques céntricos." }),
     p({ id: "PV-005", titulo: "Estacionamientos para bicicletas en estaciones", categoria: "Transporte", distrito: "Miraflores", apoyos: 312, meta: 500, creada: CA.fecha(-9), cierre: CA.fecha(21), autor: "Colectivo ciclista", foto: "ciclovia", alt: "Ciclovía en una avenida de Lima", problema: "Quienes van en bicicleta no tienen dónde dejarla de forma segura.", solucion: "Colocar estacionamientos vigilados junto a las estaciones de transporte." }),
     p({ id: "PV-006", titulo: "Puntos de reciclaje en el mercado", categoria: "Ambiente", distrito: "Santiago de Surco", apoyos: 884, meta: 2000, creada: CA.fecha(-3), cierre: CA.fecha(27), autor: "Comerciantes del sector", foto: "mercado", alt: "Puestos de venta en un mercado de abastos", problema: "Los residuos orgánicos se mezclan con cartón y plástico.", solucion: "Habilitar contenedores diferenciados y un horario de recojo selectivo." }),
@@ -462,10 +475,10 @@ CA.crearPropuestas = function () {
   ];
   /* Comentarios vecinales que acompañan a las propuestas (datos de demostración) */
   var comentarios = {
-    "PV-002": [["Vecina 3381", 20, "El desmonte tapa la acequia y en verano se acumulan los zancudos."], ["Vecino 9027", 12, "Podemos aportar mano de obra el fin de semana si el distrito pone el transporte."]],
-    "PV-004": [["Vecina 1456", 26, "Mi mamá no puede caminar hasta el centro de salud; un módulo en el parque le ayudaría mucho."], ["Vecino 6612", 18, "Pido que se avise con anticipación el horario y las vacunas disponibles."], ["Vecina 7743", 9, "Sería bueno contar con una silla de espera y sombra para las personas mayores."]],
-    "PV-007": [["Vecino 2294", 22, "Trabajo hasta las 7 p. m. y la biblioteca ya está cerrada cuando llego."], ["Vecina 8350", 15, "Más horario también serviría para los estudiantes que preparan exámenes de admisión."]],
-    "PV-009": [["Vecina 5908", 30, "Dos árboles secos de mi cuadra pueden caerse con el viento; llevamos años pidiendo que los retiren."], ["Vecino 4173", 21, "Propongo que la poda se haga fuera de la temporada de nidos de las aves."], ["Vecina 2761", 11, "Que se publique el cronograma por cuadras para que podamos hacer seguimiento."]]
+    "PV-002": [["Lucía Ramos", 20, "El desmonte tapa la acequia y en verano se acumulan los zancudos."], ["Ricardo Vargas", 12, "Podemos aportar mano de obra el fin de semana si el distrito pone el transporte."]],
+    "PV-004": [["Rocío Mamani", 26, "Mi mamá no puede caminar hasta el centro de salud; un módulo en el parque le ayudaría mucho."], ["Gustavo Medina", 18, "Pido que se avise con anticipación el horario y las vacunas disponibles."], ["Rosa Huamán", 9, "Sería bueno contar con una silla de espera y sombra para las personas mayores."]],
+    "PV-007": [["Álvaro Campos", 22, "Trabajo hasta las 7 p. m. y la biblioteca ya está cerrada cuando llego."], ["Gabriela Núñez", 15, "Más horario también serviría para los estudiantes que preparan exámenes de admisión."]],
+    "PV-009": [["Andrea Salas", 30, "Dos árboles secos de mi cuadra pueden caerse con el viento; llevamos años pidiendo que los retiren."], ["Raúl Cárdenas", 21, "Propongo que la poda se haga fuera de la temporada de nidos de las aves."], ["Lucía Ramos", 11, "Que se publique el cronograma por cuadras para que podamos hacer seguimiento."]]
   };
   lista.forEach(function (x) {
     (comentarios[x.id] || []).forEach(function (c) { x.comentarios.push({ alias: c[0], fecha: CA.fecha(-c[1]), texto: c[2] }); });

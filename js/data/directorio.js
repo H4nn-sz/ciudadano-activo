@@ -240,7 +240,8 @@ CA.legisladores = [
     "nombre": "Susana Matute",
     "camara": "Senado",
     "bancada": "pbg",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/susana-flor-de-maria-matute-charun.jpg"
   },
   {
     "id": "carlos-david-caballero-leon",
@@ -372,7 +373,8 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Ayacucho",
     "fuente": "https://es.wikipedia.org/wiki/Humberto_Morales",
-    "resena": "Edyson Humberto Morales Ramírez es un ingeniero agrónomo y político peruano. Actualmente es senador de la república por Ayacucho."
+    "resena": "Edyson Humberto Morales Ramírez es un ingeniero agrónomo y político peruano. Actualmente es senador de la república por Ayacucho.",
+    "foto": "./assets/images/autoridades/edyson-humberto-morales-ramirez.jpg"
   },
   {
     "id": "segundo-leocadio-tapia-bernal",
@@ -737,7 +739,8 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Cajamarca",
     "fuente": "https://es.wikipedia.org/wiki/Yenifer_Paredes",
-    "resena": "Yenifer Noelia Paredes Navarro es una administradora y política peruana. Actualmente es diputada para el periodo parlamentario 2026-2031, en representación de Cajamarca."
+    "resena": "Yenifer Noelia Paredes Navarro es una administradora y política peruana. Actualmente es diputada para el periodo parlamentario 2026-2031, en representación de Cajamarca.",
+    "foto": "./assets/images/autoridades/yenifer-noelia-paredes-navarro.jpg"
   },
   {
     "id": "gabriel-robertino-gonzales-delgado",
@@ -972,7 +975,8 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "La Libertad",
     "fuente": "https://es.wikipedia.org/wiki/Gilmer_Trujillo",
-    "resena": "Gilmer Trujillo Zegarra : es un empresario, abogado, y político peruano. Actualmente es diputado para el periodo 2026-2031, por La Libertad."
+    "resena": "Gilmer Trujillo Zegarra : es un empresario, abogado, y político peruano. Actualmente es diputado para el periodo 2026-2031, por La Libertad.",
+    "foto": "./assets/images/autoridades/gilmer-trujillo-zegarra.jpg"
   },
   {
     "id": "leticia-maruja-leyva-baylon",
@@ -1083,7 +1087,8 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Jos%C3%A9_Baella",
-    "resena": "José Isidro Baella Malca es un abogado, gestor público y oficial general en situación de retiro de la Policía Nacional del Perú, con el grado de Teniente General."
+    "resena": "José Isidro Baella Malca es un abogado, gestor público y oficial general en situación de retiro de la Policía Nacional del Perú, con el grado de Teniente General.",
+    "foto": "./assets/images/autoridades/jose-isidro-baella-malca.jpg"
   },
   {
     "id": "roxana-maria-rocha-gallegos",
@@ -1217,7 +1222,8 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Diethell_Columbus",
-    "resena": "Diethell Columbus Murata es un abogado, docente universitario y analista político peruano. Fue congresista de la república durante el periodo parlamentario 2020-2021."
+    "resena": "Diethell Columbus Murata es un abogado, docente universitario y analista político peruano. Fue congresista de la república durante el periodo parlamentario 2020-2021.",
+    "foto": "./assets/images/autoridades/diethell-columbus-murata.jpg"
   },
   {
     "id": "rosangella-andrea-barbaran-reyes",
@@ -1449,7 +1455,8 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/C%C3%A9sar_Revilla",
-    "resena": "César Manuel Revilla Villanueva es un odontólogo y político peruano."
+    "resena": "César Manuel Revilla Villanueva es un odontólogo y político peruano.",
+    "foto": "./assets/images/autoridades/cesar-manuel-revilla-villanueva.jpg"
   },
   {
     "id": "eduardo-enrique-castillo-rivas",
@@ -1835,5 +1842,110 @@ CA.creditos = [
   "autor": "Andrés Hurtado",
   "licencia": "CC BY 3.0",
   "url": "https://commons.wikimedia.org/wiki/File:Norma_Yarrow_en_2021.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/alumbrado-calle.jpg",
+  "titulo": "Lima, Peru city streets at night.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ianyou78&action=edit",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lima,_Peru_city_streets_at_night.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/alumbrado-costanera.jpg",
+  "titulo": "Beach at Miraflores by Night, Lima, Peru.jpg",
+  "autor": "Christoph Strässler",
+  "licencia": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Beach_at_Miraflores_by_Night,_Lima,_Peru.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/reciclaje-estacion.jpg",
+  "titulo": "Recycling station at a supermarket in Lima, Peru.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Jon_Kolbert\" title=\"User:Jon Kolbert\"",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Recycling_station_at_a_supermarket_in_Lima,_Peru.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/reciclaje-recicladores.jpg",
+  "titulo": "Packing the Recyclables (6839019300).jpg",
+  "autor": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/3412",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Packing_the_Recyclables_(6839019300).jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/arboles-olivar.jpg",
+  "titulo": "El Olivar, San Isidro, Lima 03.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Felino_Volador\" title=\"User:Felino Vo",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:El_Olivar,_San_Isidro,_Lima_03.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/arboles-palmeras.jpg",
+  "titulo": "Palm trees in Lima, Peru.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Tremoro0&action=edit",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Palm_trees_in_Lima,_Peru.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/salud-vacunacion.jpg",
+  "titulo": "Ingreso a centro de vacunación contra la COVID-19 en San Juan de Lurigancho 4.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Ovruni\" class=\"mw-redirect\" title=\"Us",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ingreso_a_centro_de_vacunaci%C3%B3n_contra_la_COVID-19_en_San_Juan_de_Lurigancho_4.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/salud-posta.jpg",
+  "titulo": "Posta La Huayrona.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Sandra_Sofia_Montero&",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Posta_La_Huayrona.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/biblioteca-lectura.jpg",
+  "titulo": "Niños en plena lectura en la Sala de la Biblioteca Municipal \"Ciro Alegría\".jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Leonciobueno&action=",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ni%C3%B1os_en_plena_lectura_en_la_Sala_de_la_Biblioteca_Municipal_%22Ciro_Alegr%C3%ADa%22.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/biblioteca-computo.jpg",
+  "titulo": "Inicio de editatón en la biblioteca municipal de Nuevo Chimbote.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Candy_WikiAcci%C3%B3n\" class=\"mw-redi",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Inicio_de_editat%C3%B3n_en_la_biblioteca_municipal_de_Nuevo_Chimbote.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/wifi-estudiantes.jpg",
+  "titulo": "Configuración de un router.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Wcruzy&action=edit&a",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Configuraci%C3%B3n_de_un_router.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/municipalidad-lima.jpg",
+  "titulo": "Municipalidad de Lima 2021.08.03.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mcordori&action=edit",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Municipalidad_de_Lima_2021.08.03.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/palacio-miraflores.jpg",
+  "titulo": "Palacio Municipal Miraflores.jpg",
+  "autor": "Municipalidad de Miraflores",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Palacio_Municipal_Miraflores.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/mayores-kennedy.jpg",
+  "titulo": "Parque Kennedy - Elderly dance off in Lima, Peru.jpg",
+  "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ianyou78&action=edit",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Parque_Kennedy_-_Elderly_dance_off_in_Lima,_Peru.jpg"
+ },
+ {
+  "archivo": "assets/images/lugares/mayores-digital.jpg",
+  "titulo": "Sesión de inclusión digital para adultos mayores \"Escuela Digital\".jpg",
+  "autor": "Johnattan R",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sesi%C3%B3n_de_inclusi%C3%B3n_digital_para_adultos_mayores_%22Escuela_Digital%22.jpg"
  }
 ];

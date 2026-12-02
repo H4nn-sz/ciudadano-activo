@@ -28,8 +28,16 @@ class Almacen {
   migrar() {
     var ids = {};
     this.datos.iniciativas.forEach(function (i) { ids[i.id] = true; });
-    var nuevas = CA.iniciativasDistritales(CA.crearIniciativasBase()).filter(function (i) { return !ids[i.id]; });
-    if (nuevas.length || this.datos.version !== 4) {
+    var base = CA.crearIniciativasBase(), todas = CA.iniciativasDistritales(base);
+    var nuevas = todas.filter(function (i) { return !ids[i.id]; });
+    todas = base.concat(todas);
+    var imagenes = {};
+    todas.forEach(function (i) { imagenes[i.id] = i; });
+    this.datos.iniciativas.forEach(function (i) {
+      if (imagenes[i.id] && i.imagen !== imagenes[i.id].imagen) { i.imagen = imagenes[i.id].imagen; i.imagenAlt = imagenes[i.id].imagenAlt; i.cambioImagen = true; }
+    });
+    if (nuevas.length || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
+      this.datos.iniciativas.forEach(function (i) { delete i.cambioImagen; });
       this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
       this.datos.version = 4;
       this.guardar();
@@ -43,7 +51,7 @@ class Almacen {
         version: 4,
         usuarios: [{
           id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
-          alias: "Vecino 2048", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
+          alias: "Diego Salazar", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
           distrito: "Santiago de Surco", temas: ["Seguridad Ciudadana"], consentimiento: null, intentos: 0,
           bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
         }],

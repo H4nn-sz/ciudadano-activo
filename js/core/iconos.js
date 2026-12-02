@@ -47,6 +47,7 @@ CA.iconos = {
   "trash": "<path d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5'/>",
   "bot": "<rect x='4' y='8' width='16' height='11' rx='3'/><path d='M12 8V5M9 13h.01M15 13h.01M9 16h6M2 13h2M20 13h2'/><circle cx='12' cy='4' r='1'/>",
   "down": "<path d='M12 19 4 6h16z'/>",
+  "thumb-down": "<path d='M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1zm0 0-4 7a2.5 2.5 0 0 1-2.9-3.2L11 15H5a2 2 0 0 1-2-2.4l1.5-8A2 2 0 0 1 6.5 3H17'/>",
   "silueta": "<circle cx='12' cy='9' r='4.2' fill='currentColor' stroke='none'/><path d='M3.5 24c0-5.2 3.8-8.6 8.5-8.6s8.5 3.4 8.5 8.6z' fill='currentColor' stroke='none'/>"
 };
 

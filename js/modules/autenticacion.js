@@ -161,7 +161,7 @@ CA.sesion = (function () {
         codigo: U.codigo(),
         cuenta: {
           id: U.identificador("u"), dni: r[0], clave: r[1], correo: d.correo, nombre: oficial.nombre,
-          alias: "Vecino " + Math.floor(1000 + Math.random() * 9000), seudonimo: U.identificador("sd"),
+          alias: CA.nombreAleatorio(), seudonimo: U.identificador("sd"),
           departamento: "", provincia: "", distrito: "", temas: [], consentimiento: null, intentos: 0,
           bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
         }

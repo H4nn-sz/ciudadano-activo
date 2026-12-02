@@ -266,11 +266,29 @@ CA.iniciativas = (function () {
     }).join("") + "</div>";
   }
 
+  /* Respuestas a un comentario y formulario para responder */
+  function respuestasHtml(c, u) {
+    var html = "", lista = c.respuestas || [];
+    if (lista.length) {
+      html += "<ul class='respuestas' aria-label='Respuestas a " + U.esc(c.alias) + "'>" + lista.map(function (r) {
+        var perfil = U.perfilDe(r.autor), mia = u && r.autor === u.seudonimo;
+        return "<li>" + U.avatar(perfil && perfil.foto, "avatar--chico") + "<div><p class='comentario__cabecera'><strong>" + U.esc(r.alias) + "</strong><span class='meta'>" + (r.distrito ? "Vecino de " + U.esc(r.distrito) + " · " : "") + U.formatoFecha(r.fecha) + "</span></p><p>" + U.esc(r.texto) + "</p>" +
+          (mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar-respuesta='" + c.id + "|" + r.id + "'>" + CA.icono("trash") + "Eliminar mi respuesta</button>" : "") + "</div></li>";
+      }).join("") + "</ul>";
+    }
+    if (abierta.respondiendo === c.id) {
+      html += "<form class='respuesta__form' data-form-respuesta='" + c.id + "' novalidate><label class='solo-lector' for='resp-texto'>Tu respuesta a " + U.esc(c.alias) + "</label>" +
+        "<textarea id='resp-texto' rows='2' maxlength='300' placeholder='Responde con respeto y argumentos (10 a 300 caracteres)'></textarea><p class='error' id='resp-texto-error'></p>" +
+        "<button type='submit' class='btn btn--principal'>Publicar respuesta</button> <button type='button' class='btn btn--texto' data-cancelar-respuesta>Cancelar</button></form>";
+    }
+    return html;
+  }
+
   function panelDebate(i) {
     var u = CA.sesion.usuario();
     var orden = abierta.orden || "utiles", filtro = abierta.filtro || "Todos";
     var lista = comentariosDe(i.id).filter(function (c) { return filtro === "Todos" || (filtro === "Otros distritos" ? !!c.externo : c.postura === filtro && !c.externo); })
-      .sort(function (a, b) { return orden === "utiles" ? b.utiles.length - a.utiles.length : new Date(b.fecha) - new Date(a.fecha); });
+      .sort(function (a, b) { return orden === "utiles" ? (b.utiles.length - (b.noUtiles || []).length) - (a.utiles.length - (a.noUtiles || []).length) : new Date(b.fecha) - new Date(a.fecha); });
     var porque = abierta.porque && u && enConsulta(i) ? abierta.porque : null;
     var banner = porque ? "<section class='tarjeta porque' aria-labelledby='titulo-porque'><h3 id='titulo-porque'>¿Por qué elegiste «" + porque + "»?</h3>" +
       "<p>Cuéntalo en pocas palabras: así otros vecinos pueden leer tu razón y debatirla contigo. Elige el artículo que más pesó en tu decisión o «General».</p>" +
@@ -300,8 +318,10 @@ CA.iniciativas = (function () {
         var quien = [rol, c.distrito ? "Vecino de " + c.distrito : ""].filter(Boolean).join(" · ");
         return "<li>" + U.avatar(perfil && perfil.foto) + "<div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta " + (c.externo ? "etiqueta--externa" : "etiqueta--p" + POSTURAS.indexOf(c.postura)) + "'>" + (c.externo ? "Observación · otro distrito" : c.postura) + "</span><span class='meta'>" + (c.articulo ? "Artículo " + c.articulo : "General") + " · " + U.formatoFecha(c.fecha) + "</span></p>" +
           (quien ? "<p class='comentario__perfil'>" + U.esc(quien) + "</p>" : "") + (perfil && perfil.resumen ? "<p class='comentario__perfil comentario__perfil--resumen'>" + U.esc(perfil.resumen) + "</p>" : "") + "<p>" + U.esc(c.texto) + "</p>" +
-          "<button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button>" +
-          (mio ? " <button type='button' class='btn btn--texto btn--peligro' data-eliminar-comentario='" + c.id + "'>" + CA.icono("trash") + "Eliminar mi comentario</button>" : "") + "</div></li>";
+          "<div class='comentario__acciones'><button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button>" +
+          "<button type='button' class='chip' data-no-util='" + c.id + "' aria-pressed='" + !!(u && (c.noUtiles || []).indexOf(u.seudonimo) !== -1) + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-down") + "No me gusta · " + (c.noUtiles || []).length + "</button>" +
+          "<button type='button' class='chip' data-responder='" + c.id + "' aria-expanded='" + (abierta.respondiendo === c.id) + "'>" + CA.icono("message") + "Responder" + ((c.respuestas || []).length ? " · " + c.respuestas.length : "") + "</button>" +
+          (mio ? " <button type='button' class='btn btn--texto btn--peligro' data-eliminar-comentario='" + c.id + "'>" + CA.icono("trash") + "Eliminar mi comentario</button>" : "") + "</div>" + respuestasHtml(c, u) + "</div></li>";
       }).join("") : "<li class='nota'>Aún no hay aportes con este filtro.</li>") + "</ul>";
   }
 
@@ -527,9 +547,52 @@ CA.iniciativas = (function () {
       var cid = $(this).data("util"), u = CA.sesion.usuario();
       var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === cid; })[0];
       var k = c.utiles.indexOf(u.seudonimo);
-      if (k === -1) { c.utiles.push(u.seudonimo); } else { c.utiles.splice(k, 1); }
+      if (k === -1) { c.utiles.push(u.seudonimo); var q = (c.noUtiles || []).indexOf(u.seudonimo); if (q !== -1) { c.noUtiles.splice(q, 1); } } else { c.utiles.splice(k, 1); }
       CA.bd.guardar();
       detalle(abierta.id);
+    });
+    $d.on("click", "[data-no-util]", function () {
+      if (!CA.sesion.exigirCiudadano()) { return; }
+      var cid = $(this).data("no-util"), u = CA.sesion.usuario();
+      var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === cid; })[0];
+      c.noUtiles = c.noUtiles || [];
+      var k = c.noUtiles.indexOf(u.seudonimo);
+      if (k === -1) { c.noUtiles.push(u.seudonimo); var j = c.utiles.indexOf(u.seudonimo); if (j !== -1) { c.utiles.splice(j, 1); } }
+      else { c.noUtiles.splice(k, 1); }
+      CA.bd.guardar();
+      detalle(abierta.id);
+    });
+    $d.on("click", "[data-responder]", function () {
+      if (!CA.sesion.exigirCiudadano()) { return; }
+      var cid = $(this).data("responder");
+      abierta.respondiendo = abierta.respondiendo === cid ? null : cid;
+      detalle(abierta.id, "debate");
+      if (abierta.respondiendo) { $("#resp-texto").trigger("focus"); }
+    });
+    $d.on("click", "[data-cancelar-respuesta]", function () { abierta.respondiendo = null; detalle(abierta.id, "debate"); });
+    $d.on("submit", "[data-form-respuesta]", function (e) {
+      e.preventDefault();
+      var cid = $(this).data("form-respuesta"), texto = $.trim($("#resp-texto").val());
+      var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === cid; })[0];
+      if (!U.marcarError("resp-texto", texto.length >= 10 ? (texto.length <= 300 ? "" : "El máximo es 300 caracteres.") : "Escribe al menos 10 caracteres.")) { return; }
+      if (CA.moderador.esOfensivo(texto)) { $("#resp-texto-error").text("Revisa el texto: contiene expresiones ofensivas."); return; }
+      if (!CA.sesion.exigirConsentimiento(function () { detalle(abierta.id, "debate"); })) { return; }
+      var u = CA.sesion.usuario();
+      c.respuestas = c.respuestas || [];
+      c.respuestas.push({ id: U.identificador("r"), autor: u.seudonimo, alias: u.alias, fecha: new Date().toISOString(), texto: texto, distrito: u.distrito || "" });
+      CA.bd.guardar();
+      abierta.respondiendo = null;
+      detalle(abierta.id, "debate");
+      U.aviso("Respuesta publicada.");
+    });
+    $d.on("click", "[data-eliminar-respuesta]", function () {
+      var partes = String($(this).data("eliminar-respuesta")).split("|"), u = CA.sesion.usuario();
+      var c = CA.bd.datos.comentarios.filter(function (x) { return x.id === partes[0]; })[0];
+      if (!c || !u) { return; }
+      c.respuestas = (c.respuestas || []).filter(function (r) { return !(r.id === partes[1] && r.autor === u.seudonimo); });
+      CA.bd.guardar();
+      detalle(abierta.id, "debate");
+      U.aviso("Tu respuesta fue eliminada.", "info");
     });
     $d.on("click", "[data-eliminar-comentario]", function () {
       var cid = $(this).data("eliminar-comentario"), u = CA.sesion.usuario();

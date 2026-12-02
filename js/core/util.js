@@ -225,6 +225,13 @@ CA.util = (function () {
     return u && u.perfil && u.perfil.publico ? u.perfil : null;
   }
 
+  /* Nombre público inventado (nombre y apellido): protege la identidad real de cada persona */
+  var NOMBRES = ["Carlos", "Luis", "Jorge", "Diego", "Miguel", "Andrés", "Javier", "Ricardo", "Mateo", "Sergio", "María", "Lucía", "Carmen", "Rosa", "Camila", "Valeria", "Sofía", "Patricia", "Andrea", "Daniela", "Gabriela", "Elena", "Milagros", "Karen"];
+  var APELLIDOS = ["Quispe", "Ramos", "Flores", "Huamán", "Rojas", "Castro", "Mendoza", "Vega", "Salas", "Paredes", "Núñez", "Cruz", "Torres", "Gutiérrez", "Díaz", "Vargas", "Mamani", "Chávez", "Aguilar", "Soto", "Campos", "Delgado", "Ríos", "Medina"];
+  CA.nombreAleatorio = function () {
+    return NOMBRES[Math.floor(Math.random() * NOMBRES.length)] + " " + APELLIDOS[Math.floor(Math.random() * APELLIDOS.length)];
+  };
+
   return {
     avatar: avatar, perfilDe: perfilDe,
     esc: esc, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
