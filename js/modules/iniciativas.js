@@ -242,14 +242,27 @@ CA.iniciativas = (function () {
       "<button type='button' class='btn btn--secundario' data-pestana='texto'>Ver texto normativo completo</button>";
   }
 
+  /* Nivel de evidencia según el tipo de fuente: institucional o técnica = alta; vecinal o gremial = media */
+  function evidencia(fuente) {
+    return /informe|evaluaci|estudio|revisi[oó]n|t[eé]cnic|defensor|ministerio|minsa|comisi[oó]n|especialista|posta|colegio|consejo|universidad|[aá]rea de|gerencia/i.test(fuente) ? "Alta" : "Media";
+  }
+
   function panelComparativo(i) {
-    function columna(titulo, clase, icono, lista) {
-      return "<section class='columna columna--" + clase + "'><h3>" + CA.icono(icono) + titulo + " (" + lista.length + ")</h3><ul>" +
-        lista.map(function (a) { return "<li>" + U.esc(a.texto) + "<small>Fuente: " + U.esc(a.fuente) + "</small></li>"; }).join("") + "</ul></section>";
+    var filas = [];
+    function grupo(titulo, clase, icono, lista, prefijo) {
+      filas.push("<tr class='comparativo__grupo comparativo__grupo--" + clase + "'><th colspan='4' scope='colgroup'>" + CA.icono(icono) + titulo + " (" + lista.length + ")</th></tr>");
+      lista.forEach(function (a, k) {
+        var nivel = evidencia(a.fuente);
+        filas.push("<tr><th scope='row'>" + prefijo + (k + 1) + "</th><td>" + U.esc(a.texto) + "</td><td>" + U.esc(a.fuente) + "</td><td><span class='nivel nivel--" + nivel.toLowerCase() + "'>" + nivel + "</span></td></tr>");
+      });
     }
-    return "<p class='sello sello--editorial'>" + CA.icono("scale") + "Redactado por un equipo editorial cívico independiente. La autoridad proponente no puede editarlo.</p>" +
-      "<div class='comparativo'>" + columna("A favor", "respaldo", "check-circle", i.comparativo.respaldo) +
-      columna("Observaciones y riesgos", "observacion", "alert", i.comparativo.observacion) + "</div>" +
+    grupo("A favor", "respaldo", "check-circle", i.comparativo.respaldo, "A");
+    grupo("Observaciones y riesgos", "observacion", "alert", i.comparativo.observacion, "R");
+    var fuentes = i.comparativo.respaldo.concat(i.comparativo.observacion);
+    return "<p class='comparativo__resumen'><strong>" + i.comparativo.respaldo.length + "</strong> argumentos a favor · <strong>" + i.comparativo.observacion.length + "</strong> riesgos · <strong>" +
+      fuentes.filter(function (f, k) { return fuentes.findIndex(function (x) { return x.fuente === f.fuente; }) === k; }).length + "</strong> fuentes distintas</p>" +
+      "<div class='tabla-scroll'><table class='tabla-comparativa'><thead><tr><th scope='col'>Ref.</th><th scope='col'>Planteamiento</th><th scope='col'>Fuente</th><th scope='col'>Evidencia</th></tr></thead><tbody>" + filas.join("") + "</tbody></table></div>" +
+      "<p class='meta'>Evidencia: <strong>Alta</strong> = fuente institucional o técnica · <strong>Media</strong> = organización vecinal o gremial. " + CA.icono("scale") + " Redactado por un equipo editorial cívico independiente; la autoridad proponente no puede editarlo.</p>" +
       "<button type='button' class='btn btn--texto' id='btn-sesgo'>" + CA.icono("flag") + "Reportar posible sesgo editorial</button>" +
       "<form id='form-sesgo' class='formulario' novalidate hidden><div class='campo'><label for='sesgo-detalle'>¿Qué parte te parece sesgada?</label><textarea id='sesgo-detalle' rows='2'></textarea><p class='error' id='sesgo-detalle-error'></p></div><button type='submit' class='btn btn--secundario'>Enviar a moderación independiente</button></form>";
   }
@@ -306,22 +319,23 @@ CA.iniciativas = (function () {
     var lista = comentariosDe(i.id).filter(function (c) { return filtro === "Todos" || (filtro === "Otros distritos" ? !!c.externo : c.postura === filtro && !c.externo); })
       .sort(function (a, b) { return orden === "utiles" ? (b.utiles.length - (b.noUtiles || []).length) - (a.utiles.length - (a.noUtiles || []).length) : new Date(b.fecha) - new Date(a.fecha); });
     var porque = abierta.porque && u && enConsulta(i) ? abierta.porque : null;
+    var abierto = !!porque || typeof abierta.articulo === "number";
     var banner = porque ? "<section class='tarjeta porque' aria-labelledby='titulo-porque'><h3 id='titulo-porque'>¿Por qué elegiste «" + porque + "»?</h3>" +
       "<p>Cuéntalo en pocas palabras: así otros vecinos pueden leer tu razón y debatirla contigo. Elige el artículo que más pesó en tu decisión o «General».</p>" +
       "<button type='button' class='btn btn--texto' data-omitir-porque>Ahora no</button></section>" : "";
     var externo = enConsulta(i) && u && !puedeParticipar(i, u);
     var avisoExterno = externo ? "<p class='nota nota--vecinos'>" + CA.icono("map-pin") + "<span>Esta ordenanza es de <strong>" + U.esc(i.distrito) + "</strong>: solo sus vecinos dan postura y cuentan en los resultados. Desde " + (u.distrito ? U.esc(u.distrito) : "otro distrito") + " puedes dejar una <strong>observación</strong>, que se muestra aparte y no suma a los votos.</span></p>" : "";
-    var formulario = banner + (enConsulta(i) ? avisoExterno : "") + (enConsulta(i) ?
-      "<form id='form-comentario' class='formulario tarjeta' novalidate><h3>" + (porque ? "Tu razón" : "Publica tu aporte") + "</h3><div class='campos-dos'>" +
+    var formulario = banner + (enConsulta(i) ? avisoExterno : "") + (enConsulta(i) ? (abierto ? "" : "<button type='button' class='compositor compositor--debate' id='btn-abrir-aporte' aria-expanded='false' aria-controls='form-comentario'><span class='avatar'>" + CA.icono("plus") + "</span>" + (externo ? "Deja una observación…" : "Escribe tu aporte…") + "</button>") +
+      "<form id='form-comentario' class='formulario formulario--compacto' novalidate" + (abierto ? "" : " hidden") + "><div class='campos-dos'>" +
       "<div class='campo'><label for='com-articulo'>Artículo</label><select id='com-articulo'><option value=''>Selecciona</option><option value='G'" + (abierta.articulo === 0 ? " selected" : "") + ">General (toda la iniciativa)</option>" +
       i.articulos.map(function (a) { return "<option value='" + a.n + "'" + (abierta.articulo === a.n ? " selected" : "") + ">Artículo " + a.n + ". " + U.esc(a.titulo) + "</option>"; }).join("") +
       "</select><p class='error' id='com-articulo-error'></p></div>" +
       (externo ? "" : "<div class='campo'><label for='com-postura'>Postura</label><select id='com-postura'><option value=''>Selecciona</option>" +
       POSTURAS.map(function (p) { return "<option" + (porque === p ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select><p class='error' id='com-postura-error'></p></div>") + "</div>" +
-      "<div class='campo'><label for='com-texto'>" + (porque ? "¿Por qué? (20 a 600 caracteres)" : "Fundamento (20 a 600 caracteres)") + "</label><textarea id='com-texto' rows='3' maxlength='600' aria-describedby='com-contador'></textarea>" +
-      "<p class='ayuda' id='com-contador'>0 / 600 caracteres</p><p class='error' id='com-texto-error'></p></div>" +
-      "<label class='opcion'><input type='checkbox' id='com-nombre'> Autorizo mostrar mi nombre (si no, se publica con mi alias" + (u ? " «" + U.esc(u.alias) + "»" : "") + ")</label>" +
-      "<p class='mensaje-formulario' id='com-mensaje' role='alert'></p><button type='submit' class='btn btn--principal' id='btn-publicar'>" + (externo ? "Publicar observación" : "Publicar aporte") + "</button></form>" :
+      "<div class='campo'><label for='com-texto'>" + (porque ? "¿Por qué elegiste esa postura?" : "Tu aporte") + "</label><textarea id='com-texto' rows='2' maxlength='600' aria-describedby='com-contador' placeholder='Explica tu razón en pocas palabras (mínimo 20 caracteres)'></textarea>" +
+      "<p class='ayuda' id='com-contador'>0 / 600</p><p class='error' id='com-texto-error'></p></div>" +
+      "<label class='opcion opcion--chica'><input type='checkbox' id='com-nombre'> Mostrar mi nombre real" + (u ? " (si no, se usa «" + U.esc(u.alias) + "»)" : "") + "</label>" +
+      "<p class='mensaje-formulario' id='com-mensaje' role='alert'></p><div class='grupo-botones'><button type='submit' class='btn btn--principal' id='btn-publicar'>" + (externo ? "Publicar observación" : "Publicar") + "</button>" + (abierto && !porque ? "<button type='button' class='btn btn--texto' data-cerrar-aporte>Cancelar</button>" : "") + "</div></form>" :
       "<p class='nota'>La consulta está cerrada: ya no se reciben aportes.</p>");
     var totalAportes = CA.bd.aportes(i.id).aportes;
     return formulario + "<p class='conteo'>Mostrando " + lista.length + " de " + U.numero(Math.max(totalAportes, lista.length)) + " comentarios (los más útiles o recientes).</p><div class='barra-orden'><div class='chips' role='group' aria-label='Filtrar por postura'>" +
@@ -482,7 +496,7 @@ CA.iniciativas = (function () {
     CA.moderador.registrarEnvio();
     CA.bd.datos.comentarios.push({ id: U.identificador("c"), iniciativaId: id, articulo: articulo, postura: postura, alias: borrador.nombre ? u.nombre : u.alias, autor: u.seudonimo, fecha: new Date().toISOString(), utiles: [], texto: texto, distrito: u.distrito || "", externo: externo });
     CA.bd.guardar();
-    abierta.articulo = articulo; abierta.orden = "recientes"; abierta.filtro = "Todos"; abierta.porque = null;
+    abierta.articulo = undefined; abierta.orden = "recientes"; abierta.filtro = "Todos"; abierta.porque = null;
     detalle(id, "debate");
     U.aviso(externo ? "Observación publicada. Se muestra aparte y no suma a los votos del distrito." : articulo ? "Aporte publicado en el Artículo " + articulo + "." : "Aporte publicado en el debate general.");
   }
@@ -555,7 +569,9 @@ CA.iniciativas = (function () {
     $d.on("submit", "#form-postura", confirmarPostura);
     $d.on("click", "[data-omitir-porque]", function () { abierta.porque = null; detalle(abierta.id, "debate"); });
     $d.on("submit", "#form-comentario", publicarComentario);
-    $d.on("input", "#com-texto", function () { $("#com-contador").text(this.value.length + " / 600 caracteres"); });
+    $d.on("input", "#com-texto", function () { $("#com-contador").text(this.value.length + " / 600"); });
+    $d.on("click", "#btn-abrir-aporte", function () { $(this).prop("hidden", true).attr("aria-expanded", "true"); $("#form-comentario").prop("hidden", false); $("#com-articulo").trigger("focus"); });
+    $d.on("click", "[data-cerrar-aporte]", function () { abierta.articulo = undefined; detalle(abierta.id, "debate"); });
     $d.on("click", "[data-filtro-com]", function () { abierta.filtro = $(this).data("filtro-com"); detalle(abierta.id); });
     $d.on("change", "#com-orden", function () { abierta.orden = this.value; detalle(abierta.id); });
     $d.on("click", "[data-util]", function () {

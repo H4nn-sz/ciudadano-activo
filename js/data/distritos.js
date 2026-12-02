@@ -175,3 +175,29 @@ CA.crearIniciativas = function () {
   var base = CA.crearIniciativasBase();
   return base.concat(CA.iniciativasDistritales(base));
 };
+
+/* Comentarios de ejemplo para las iniciativas distritales: así el debate nunca aparece vacío */
+CA.comentariosDistritales = function (iniciativas) {
+  var NOMBRES = ["Lucía Ramos", "Carlos Mendoza", "Rosa Huamán", "Diego Salazar", "Camila Rojas", "Jorge Ramírez", "Valeria Castro", "Luis Quispe", "Sofía Mendoza", "Mateo Flores", "Patricia Vega", "Andrés Paredes", "Carmen Flores", "Javier Torres"];
+  var OCUPACIONES = ["Estudiante", "Docente o educación", "Comercio o emprendimiento", "Persona jubilada", "Transporte", "Ingeniería y tecnología", "Salud (medicina, enfermería, obstetricia)"];
+  var FRASES = {
+    "Seguridad Ciudadana": [["Respaldo", "En mi cuadra hace falta justamente esto. Ojalá se priorice donde hay más reportes de los vecinos."], ["Observo", "Está bien, pero debería decir cada cuánto se revisa y quién responde si algo falla."]],
+    "Transporte": [["Respaldo", "Lo uso todos los días y ayudaría mucho. Pediría que se avise con tiempo si hay obras."], ["Observo", "Falta precisar el presupuesto y el plazo de cada tramo; sin eso es fácil que se demore."]],
+    "Ambiente": [["Respaldo", "Se nota la diferencia donde ya se hizo algo parecido. Que no se quede en un solo sector."], ["Observo", "Necesita un responsable del mantenimiento, si no a los pocos meses queda abandonado."]],
+    "Salud": [["Respaldo", "Mucha gente mayor no va al centro de salud por falta de tiempo; esto la acerca."], ["Observo", "Pediría que los resultados se publiquen sin datos personales y con un resumen claro."]],
+    "Educación": [["Respaldo", "Mis hijos lo necesitarían por las tardes. Ojalá sea gratuito y con horarios fijos."], ["Observo", "Conviene medir resultados cada semestre para saber si de verdad ayuda."]],
+    "Presupuesto": [["Respaldo", "Poder ver en qué se gasta y qué obras faltan es lo mínimo que debería haber."], ["Rechazo", "Si no hay una fecha obligatoria para responder, termina siendo solo un portal más."]]
+  };
+  var lista = [], n = 0;
+  iniciativas.forEach(function (i, k) {
+    var frases = FRASES[i.tema] || FRASES["Presupuesto"];
+    frases.forEach(function (f, q) {
+      n++;
+      var votos = [], util = 4 + ((k * 7 + q * 5) % 22);
+      for (var v = 0; v < util; v++) { votos.push("demo-" + v); }
+      lista.push({ id: "cd-" + i.id + "-" + (q + 1), iniciativaId: i.id, articulo: 1 + ((k + q) % i.articulos.length), postura: f[0], alias: NOMBRES[(k * 3 + q * 5) % NOMBRES.length],
+        autor: "demo-distrito-" + n, fecha: CA.fecha(-(1 + ((k + q * 2) % 9))), utiles: votos, noUtiles: [], respuestas: [], texto: f[1], distrito: i.distrito, resumen: OCUPACIONES[(k + q) % OCUPACIONES.length] });
+    });
+  });
+  return lista;
+};

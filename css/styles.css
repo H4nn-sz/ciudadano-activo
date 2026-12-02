@@ -729,3 +729,40 @@ html.modo-oscuro .guia-texto { background: #16283a; }
 
 .foto-credito { margin: .35rem 0 0; padding: 0 1rem; font-size: .75rem; color: var(--texto-suave); }
 .foto-credito a { color: inherit; }
+
+/* ---------- Muro: tarjeta simple, detalle y aviso de apoyo ---------- */
+.propuesta__resumen { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--texto-suave); }
+.propuesta h3 a { color: inherit; text-decoration: none; }
+.propuesta h3 a:hover { text-decoration: underline; }
+.detalle-propuesta { padding: 0 .25rem 1rem; }
+.detalle-propuesta h2 { margin: .5rem 0 1rem; }
+.detalle-propuesta h3 { margin: 1.25rem 0 .35rem; font-size: 1rem; color: var(--dorado-texto); text-transform: uppercase; letter-spacing: .04em; }
+.apoyo { margin: 1.25rem 0; padding: 1rem 1.25rem; background: var(--azul-suave); border-radius: var(--radio); display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.apoyo p { margin: 0; flex: 1 1 260px; }
+.nota--ok { display: flex; gap: .6rem; align-items: center; }
+.lista-aviso { margin: .75rem 0 1.25rem; padding-left: 1.2rem; display: grid; gap: .55rem; }
+
+/* ---------- Debate: formulario compacto ---------- */
+.compositor--debate { min-height: 52px; margin-bottom: 1rem; }
+.formulario--compacto { padding: 1rem 1.1rem; margin-bottom: 1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); display: grid; gap: .6rem; }
+.formulario--compacto .campo { margin: 0; }
+.formulario--compacto textarea { min-height: 0; }
+.formulario--compacto .ayuda { margin: .15rem 0 0; text-align: right; font-size: .75rem; }
+.opcion--chica { min-height: 36px; font-size: .8125rem; color: var(--texto-suave); }
+
+/* ---------- A favor y en contra: tabla técnica ---------- */
+.comparativo__resumen { margin: 0 0 .75rem; color: var(--texto-suave); }
+.tabla-scroll { overflow-x: auto; margin-bottom: .75rem; }
+.tabla-comparativa { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla-comparativa th, .tabla-comparativa td { padding: .6rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+.tabla-comparativa thead th { font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--texto-suave); border-bottom: 2px solid var(--borde); }
+.tabla-comparativa tbody th[scope="row"] { width: 3rem; font-weight: 700; color: var(--azul); white-space: nowrap; }
+.comparativo__grupo th { display: table-cell; padding: .5rem .75rem; font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.comparativo__grupo--respaldo th { background: var(--exito-fondo); color: var(--exito); }
+.comparativo__grupo--observacion th { background: var(--alerta-fondo); color: var(--alerta); }
+.comparativo__grupo .icono { width: 16px; height: 16px; vertical-align: -3px; margin-right: .4rem; }
+.nivel { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.nivel--alta { background: var(--exito-fondo); color: var(--exito); }
+.nivel--media { background: var(--alerta-fondo); color: var(--alerta); }
+html.modo-oscuro .comparativo__grupo--respaldo th { background: #12301b; color: #b7e4c7; }
+html.modo-oscuro .comparativo__grupo--observacion th { background: #3a2f10; color: #f3dca0; }

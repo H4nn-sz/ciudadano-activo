@@ -231,7 +231,7 @@ window.CA_PRUEBAS = (function () {
 
   caso("HU-018", "Comparativo simétrico e independiente", async function () {
     await detalle("ORD-0142", "comparativo");
-    exigir($(".columna--respaldo li").length === $(".columna--observacion li").length, "sin simetría");
+    exigir($(".tabla-comparativa tbody th[scope='row']").filter(function () { return /^A/.test(this.textContent); }).length === $(".tabla-comparativa tbody th[scope='row']").filter(function () { return /^R/.test(this.textContent); }).length && /Evidencia/.test(texto(".tabla-comparativa")), "sin simetría o sin nivel de evidencia");
     exigir(/equipo editorial cívico independiente/.test(texto("#panel-detalle")) && $("#btn-sesgo").length === 1, "falta sello o reporte");
     await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/resumen");
     $("[data-editar-comparativo]").first().trigger("click"); await espera();
@@ -339,11 +339,15 @@ window.CA_PRUEBAS = (function () {
   caso("HU-034", "Adhesión única", async function () {
     await conConsentimiento(); await ir("#/muro");
     var antes = CA.bd.propuesta("PV-003").apoyos;
-    $("[data-apoyar='PV-003']").trigger("click"); await espera();
+    exigir($("#lista-propuestas [data-apoyar]").length === 0 && /Ver propuesta/.test(texto("#PV-003")), "la lista permite apoyar sin abrir la propuesta");
+    await ir("#/muro/PV-003");
+    exigir(!$("#modal-propuesta").prop("hidden") && /El problema/.test(texto("#contenido-propuesta")), "no abrió el detalle de la propuesta");
+    $("#modal-propuesta [data-apoyar='PV-003']").trigger("click"); await espera();
+    exigir(/Antes de apoyar/.test(texto("#titulo-mensaje")) && /una sola vez/.test(texto("#cuerpo-mensaje")) && CA.bd.propuesta("PV-003").apoyos === antes, "no mostró el aviso previo o apoyó sin confirmar");
+    $("[data-confirmar-apoyo='PV-003']").trigger("click"); await espera(200);
     exigir(CA.bd.propuesta("PV-003").apoyos === antes + 1, "no sumó");
-    var b = $("#PV-003 button").first();
-    exigir(b.prop("disabled") && /Propuesta apoyada/.test(b.text()), "permite doble apoyo");
-    salir(); await ir("#/muro"); $("[data-apoyar='PV-001']").trigger("click"); await espera();
+    exigir(/Ya apoyaste/.test(texto("#contenido-propuesta")) && $("#modal-propuesta [data-apoyar]").length === 0, "permite doble apoyo");
+    salir(); await ir("#/muro/PV-001"); $("#modal-propuesta [data-apoyar='PV-001']").trigger("click"); await espera();
     exigir(!$("#modal-acceso").prop("hidden"), "permitió apoyar sin sesión");
     salir();
   });
@@ -352,7 +356,9 @@ window.CA_PRUEBAS = (function () {
     await CA.bd.restablecer(); salir(); await conConsentimiento(); await ir("#/muro");
     exigir(/375 de 500 apoyos/.test(texto("#PV-001")) && /75 %/.test(texto("#PV-001")) && /Quedan \d+ días/.test(texto("#PV-001")), "cifra, porcentaje o días");
     CA.sesion.usuario().distrito = "Barranco"; CA.bd.guardar(); CA.muro.pintar();
-    $("[data-apoyar='PV-002']").trigger("click"); await espera();
+    await ir("#/muro/PV-002");
+    $("#modal-propuesta [data-apoyar='PV-002']").trigger("click"); await espera();
+    $("[data-confirmar-apoyo='PV-002']").trigger("click"); await espera(200);
     CA.sesion.usuario().distrito = "Santiago de Surco"; CA.bd.guardar();
     exigir(CA.bd.propuesta("PV-002").estado === "Meta alcanzada – Pendiente de respuesta", "no cambió el estado");
     await autoridad("alcaldia@surco.gob.pe"); await ir("#/panel/resumen");
@@ -472,7 +478,10 @@ window.CA_PRUEBAS = (function () {
     await detalle("PL-04521");
     exigir($("#form-postura").length === 1, "no dejó votar una ley nacional");
     await ir("#/muro");
-    exigir($("[data-apoyar='PV-001']").length === 0 && $("[data-apoyar='PV-003']").length === 1, "apoyo a propuestas de otro distrito");
+    await ir("#/muro/PV-001");
+    exigir($("#modal-propuesta [data-apoyar]").length === 0 && /Solo los vecinos de San Isidro/.test(texto("#contenido-propuesta")), "apoyo a propuestas de otro distrito");
+    await ir("#/muro/PV-003");
+    exigir($("#modal-propuesta [data-apoyar='PV-003']").length === 1, "no deja apoyar en su propio distrito");
     var antes = CA.bd.propuesta("PV-001").apoyos; CA.muro.apoyar && CA.muro.apoyar("PV-001");
     exigir(CA.bd.propuesta("PV-001").apoyos === antes, "sumó un apoyo de otro distrito");
   });

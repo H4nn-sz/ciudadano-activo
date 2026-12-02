@@ -49,6 +49,11 @@ class Almacen {
     this.datos.comentarios.forEach(function (c) { c.alias = nuevoNombre(c.alias); (c.respuestas || []).forEach(function (r) { r.alias = nuevoNombre(r.alias); }); });
     this.datos.usuarios.forEach(function (u) { u.alias = nuevoNombre(u.alias); });
     this.datos.propuestas.forEach(function (p) { p.autor = nuevoNombre(p.autor); (p.comentarios || []).forEach(function (c) { c.alias = nuevoNombre(c.alias); }); });
+    /* Comentarios de ejemplo para las iniciativas distritales que aún no tienen */
+    var conComentarios = {};
+    this.datos.comentarios.forEach(function (c) { conComentarios[c.iniciativaId] = true; });
+    var sinDebate = todas.filter(function (i) { return /^ORD-1\d{3}$/.test(i.id) && !conComentarios[i.id]; });
+    if (sinDebate.length) { this.datos.comentarios = this.datos.comentarios.concat(CA.comentariosDistritales(sinDebate)); cambioNombres = true; }
     if (nuevas.length || cambioNombres || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
       this.datos.iniciativas.forEach(function (i) { delete i.cambioImagen; });
       this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
@@ -58,7 +63,7 @@ class Almacen {
   }
 
   sembrar() {
-    var yo = this;
+    var yo = this, iniciativasSembradas = CA.crearIniciativas();
     return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
       yo.datos = {
         version: 4,
@@ -68,8 +73,8 @@ class Almacen {
           distrito: "Santiago de Surco", temas: ["Seguridad Ciudadana"], consentimiento: null, intentos: 0,
           bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
         }],
-        iniciativas: CA.crearIniciativas(),
-        comentarios: CA.crearComentarios(),
+        iniciativas: iniciativasSembradas,
+        comentarios: CA.crearComentarios().concat(CA.comentariosDistritales(iniciativasSembradas.filter(function (i) { return /^ORD-1\d{3}$/.test(i.id); }))),
         propuestas: CA.crearPropuestas(),
         foro: CA.crearForo(),
         posturas: [],

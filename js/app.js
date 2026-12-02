@@ -37,12 +37,13 @@ $(function () {
     document.title = "Ciudadano Activo | " + TITULOS[vista];
     cerrarMenus();
     $("#modal-mensaje").prop("hidden") || U.cerrarModal("modal-mensaje");
+    if (vista !== "muro" && !$("#modal-propuesta").prop("hidden")) { U.cerrarModal("modal-propuesta"); }
 
     if (vista === "inicio") { CA.contenido.inicio(); }
     if (vista === "distritos") { CA.distritos.pintar(parametro); }
     if (vista === "parlamentarios") { CA.contenido.autoridades(); }
     if (vista === "iniciativas") { CA.iniciativas.pintar(); }
-    if (vista === "muro") { CA.muro.pintar(); if (parametro) { CA.muro.mostrar(parametro); } }
+    if (vista === "muro") { CA.muro.pintar(); if (parametro) { CA.muro.mostrar(parametro); } else if (!$("#modal-propuesta").prop("hidden")) { U.cerrarModal("modal-propuesta"); } }
     if (vista === "panel") { CA.panel.pintar(parametro || "resumen", partes[2] || ""); }
 
     if (vista === "iniciativas" && parametro) {
