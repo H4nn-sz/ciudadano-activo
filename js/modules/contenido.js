@@ -114,7 +114,7 @@ CA.contenido = (function () {
     if (tipo === "terminos") {
       U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>proyecto académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
     } else if (tipo === "creditos") {
-      U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web. Las fotos de integrantes del Congreso provienen del artículo de Wikipedia de cada persona (enlace «Fuente» en su ficha), donde figuran la autoría y la licencia de cada archivo.</p><ul class='creditos'>" + CA.creditos.map(function (c) {
+      U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web. Los retratos de senadores y diputados son las fotografías oficiales publicadas por el Congreso de la República en sus portales (diputados.congreso.gob.pe y senado.congreso.gob.pe); algunas provienen de Wikipedia, donde figuran su autoría y licencia (enlace «Fuente» en la ficha).</p><ul class='creditos'>" + CA.creditos.map(function (c) {
         return "<li><a href='" + c.url + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
       }).join("") + "</ul>");
     } else {

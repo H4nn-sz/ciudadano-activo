@@ -146,7 +146,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Distrito nacional",
     "fuente": "https://es.wikipedia.org/wiki/Jaime_Quito",
-    "resena": "Bernardo Jaime Quito Sarmiento : Es un abogado y político peruano. Actualmente es Senador de la República del Perú para el período 2026-2031."
+    "resena": "Bernardo Jaime Quito Sarmiento : Es un abogado y político peruano. Actualmente es Senador de la República del Perú para el período 2026-2031.",
+    "foto": "./assets/images/autoridades/bernardo-jaime-quito-sarmiento.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/quito-sarmiento-bernardo-jaime/"
   },
   {
     "id": "saul-andres-armacanqui-morales",
@@ -155,7 +157,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Distrito nacional",
     "fuente": "https://es.wikipedia.org/wiki/Sa%C3%BAl_Armacanqui",
-    "resena": "Saúl Andrés Armacanqui Morales es un político peruano. Es senador por distrito único nacional por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Saúl Andrés Armacanqui Morales es un político peruano. Es senador por distrito único nacional por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/saul-andres-armacanqui-morales.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/armacanqui-morales-saul-andres/"
   },
   {
     "id": "iber-antenor-maravi-olarte",
@@ -184,7 +188,9 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Distrito nacional",
     "fuente": "https://es.wikipedia.org/wiki/Katherine_Ampuero",
-    "resena": "Katherine Ampuero Meza es una abogada y jurista peruana, especializada en derecho penal y gestión pública."
+    "resena": "Katherine Ampuero Meza es una abogada y jurista peruana, especializada en derecho penal y gestión pública.",
+    "foto": "./assets/images/autoridades/katherine-milagros-ampuero-meza.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/ampuero-meza-katherine-milagros/"
   },
   {
     "id": "maria-lourdes-pia-alcorta-suero",
@@ -233,7 +239,9 @@ CA.legisladores = [
     "nombre": "Patricia Iturregui",
     "camara": "Senado",
     "bancada": "pbg",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/patricia-milagros-iturregui-byrne.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/iturregui-byrne-patricia-milagros/"
   },
   {
     "id": "susana-flor-de-maria-matute-charun",
@@ -248,14 +256,18 @@ CA.legisladores = [
     "nombre": "David Caballero León",
     "camara": "Senado",
     "bancada": "pbg",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/carlos-david-caballero-leon.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/caballero-leon-carlos-david/"
   },
   {
     "id": "jorge-octavio-gavidia-rodriguez",
     "nombre": "Jorge Gavidia",
     "camara": "Senado",
     "bancada": "ind",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/jorge-octavio-gavidia-rodriguez.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/gavidia-rodriguez-jorge-octavio/"
   },
   {
     "id": "daniel-hugo-barragan-coloma",
@@ -273,21 +285,27 @@ CA.legisladores = [
     "nombre": "Agripina Flores",
     "camara": "Senado",
     "bancada": "obras",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/agripina-maria-del-pilar-flores-cordova.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/flores-cordova-agripina-maria-del-pilar/"
   },
   {
     "id": "walter-francisco-gago-rodriguez",
     "nombre": "Walter Gagó",
     "camara": "Senado",
     "bancada": "obras",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/walter-francisco-gago-rodriguez.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/gago-rodriguez-walter-francisco/"
   },
   {
     "id": "roger-miguel-astucuri-laura",
     "nombre": "Roger Astucuri",
     "camara": "Senado",
     "bancada": "obras",
-    "distrito": "Distrito nacional"
+    "distrito": "Distrito nacional",
+    "foto": "./assets/images/autoridades/roger-miguel-astucuri-laura.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/astucuri-laura-roger-miguel/"
   },
   {
     "id": "pablo-alfonso-lopez-chau-nava",
@@ -357,14 +375,18 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Apurímac",
     "fuente": "https://es.wikipedia.org/wiki/Andr%C3%A9s_Ramos_Huillcas",
-    "resena": "Andrés Avelino Ramos Huillcas es un profesor y agricultor peruano. Es senador electo por Apurímac por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Andrés Avelino Ramos Huillcas es un profesor y agricultor peruano. Es senador electo por Apurímac por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/andres-avelino-ramos-huillcas.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/ramos-huillcas-andres-avelino/"
   },
   {
     "id": "juver-nilson-flores",
     "nombre": "Juver Nilson",
     "camara": "Senado",
     "bancada": "pbg",
-    "distrito": "Arequipa"
+    "distrito": "Arequipa",
+    "foto": "./assets/images/autoridades/juver-nilson-flores.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/flores-suarez-juver-nilson/"
   },
   {
     "id": "edyson-humberto-morales-ramirez",
@@ -393,21 +415,27 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Callao",
     "fuente": "https://es.wikipedia.org/wiki/Jacques_Rodrich",
-    "resena": "Jacques Salomón Rodrich Ackerman es un empresario y político peruano. Fue congresista de la república por Lima en el periodo 2001-2006."
+    "resena": "Jacques Salomón Rodrich Ackerman es un empresario y político peruano. Fue congresista de la república por Lima en el periodo 2001-2006.",
+    "foto": "./assets/images/autoridades/jacques-salomon-rodrich-ackerman.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/rodrich-ackerman-jacques-salomon/"
   },
   {
     "id": "wilfredo-verano-saravia",
     "nombre": "Wilfredo Verano",
     "camara": "Senado",
     "bancada": "jp",
-    "distrito": "Cusco"
+    "distrito": "Cusco",
+    "foto": "./assets/images/autoridades/wilfredo-verano-saravia.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/verano-saravia-wilfredo/"
   },
   {
     "id": "joaquin-yauri-tunque",
     "nombre": "Joaquín Yauri",
     "camara": "Senado",
     "bancada": "jp",
-    "distrito": "Huancavelica"
+    "distrito": "Huancavelica",
+    "foto": "./assets/images/autoridades/joaquin-yauri-tunque.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/yauri-tunque-joaquin/"
   },
   {
     "id": "serafin-andres-lujan",
@@ -416,7 +444,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Huánuco",
     "fuente": "https://es.wikipedia.org/wiki/Seraf%C3%ADn_Andr%C3%A9s_Luj%C3%A1n",
-    "resena": "Serafín Andrés Luján es un dirigente cocalero peruano. Es senador por Huánuco del partido político Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Serafín Andrés Luján es un dirigente cocalero peruano. Es senador por Huánuco del partido político Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/serafin-andres-lujan.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/andres-lujan-serafin/"
   },
   {
     "id": "rafael-gustavo-yamashiro-ore",
@@ -433,14 +463,18 @@ CA.legisladores = [
     "nombre": "David Jiménez Heredia",
     "camara": "Senado",
     "bancada": "fp",
-    "distrito": "Junín"
+    "distrito": "Junín",
+    "foto": "./assets/images/autoridades/david-julio-jimenez-heredia.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/jimenez-heredia-david-julio/"
   },
   {
     "id": "victor-seferino-flores-ruiz",
     "nombre": "Víctor Flores Ruíz",
     "camara": "Senado",
     "bancada": "fp",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/victor-seferino-flores-ruiz.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/flores-ruiz-victor-seferino/"
   },
   {
     "id": "alejandro-aurelio-aguinaga-recuenco",
@@ -468,7 +502,9 @@ CA.legisladores = [
     "camara": "Senado",
     "bancada": "rp",
     "distrito": "Lima",
-    "fuente": "https://es.wikipedia.org/wiki/Milagros_J%C3%A1uregui"
+    "fuente": "https://es.wikipedia.org/wiki/Milagros_J%C3%A1uregui",
+    "foto": "./assets/images/autoridades/maria-de-los-milagros-jackeline-jauregui-martinez-de-aguayo.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/jauregui-martinez-maria-de-los-milagros/"
   },
   {
     "id": "nora-bonifaz-carmona",
@@ -515,7 +551,9 @@ CA.legisladores = [
     "nombre": "Hugo Ccahuana",
     "camara": "Senado",
     "bancada": "jp",
-    "distrito": "Loreto"
+    "distrito": "Loreto",
+    "foto": "./assets/images/autoridades/hugo-isaac-ccahuana-aymachoque.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/ccahuana-aymachoque-hugo-isaac/"
   },
   {
     "id": "victor-raul-cutipa-ccama",
@@ -524,14 +562,18 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Moquegua",
     "fuente": "https://es.wikipedia.org/wiki/V%C3%ADctor_Cutipa_Ccama",
-    "resena": "Víctor Raúl Cutipa Ccama es un político y abogado peruano. Es senador por Moquegua por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Víctor Raúl Cutipa Ccama es un político y abogado peruano. Es senador por Moquegua por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/victor-raul-cutipa-ccama.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/cutipa-ccama-victor-raul/"
   },
   {
     "id": "percy-herbert-osorio-palpan",
     "nombre": "Percy Osorio",
     "camara": "Senado",
     "bancada": "jp",
-    "distrito": "Pasco"
+    "distrito": "Pasco",
+    "foto": "./assets/images/autoridades/percy-herbert-osorio-palpan.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/osorio-palpan-percy-herbert/"
   },
   {
     "id": "karla-melisa-schaefer-cuculiza",
@@ -550,7 +592,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Puno",
     "fuente": "https://es.wikipedia.org/wiki/Mois%C3%A9s_Chipana",
-    "resena": "José Moisés Chipana Chipana, conocido abreviadamente como Moisés Chipana, es un dirigente sindical y profesor peruano. Es senador por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "José Moisés Chipana Chipana, conocido abreviadamente como Moisés Chipana, es un dirigente sindical y profesor peruano. Es senador por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/jose-moises-chipana-chipana.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/chipana-chipana-jaime-moises/"
   },
   {
     "id": "victor-manuel-noriega-reategui",
@@ -567,7 +611,9 @@ CA.legisladores = [
     "nombre": "Guisella Ticona",
     "camara": "Senado",
     "bancada": "obras",
-    "distrito": "Tacna"
+    "distrito": "Tacna",
+    "foto": "./assets/images/autoridades/juana-guisella-ticona-cohaila.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/ticona-cohaila-juana-guisella/"
   },
   {
     "id": "hector-jose-ventura-angel",
@@ -576,7 +622,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Tumbes",
     "fuente": "https://es.wikipedia.org/wiki/H%C3%A9ctor_Ventura",
-    "resena": "Héctor José Ventura Ángel es un abogado y político peruano."
+    "resena": "Héctor José Ventura Ángel es un abogado y político peruano.",
+    "foto": "./assets/images/autoridades/hector-jose-ventura-angel.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/ventura-angel-hector-jose/"
   },
   {
     "id": "jorge-velasquez-portocarrero",
@@ -593,28 +641,36 @@ CA.legisladores = [
     "nombre": "Miguel Ángel Velázquez",
     "camara": "Senado",
     "bancada": "rp",
-    "distrito": "Extranjero"
+    "distrito": "Extranjero",
+    "foto": "./assets/images/autoridades/miguel-angel-velazquez-garcia.jpg",
+    "fuenteFoto": "https://senado.congreso.gob.pe/senador/velasquez-garcia-miguel-angel/"
   },
   {
     "id": "royser-castro-grandez",
     "nombre": "Royser Castro",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Amazonas"
+    "distrito": "Amazonas",
+    "foto": "./assets/images/autoridades/royser-castro-grandez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/castro-grandez-royser/"
   },
   {
     "id": "mery-eliana-infantes-castaneda",
     "nombre": "Mery Infantes",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Amazonas"
+    "distrito": "Amazonas",
+    "foto": "./assets/images/autoridades/mery-eliana-infantes-castaneda.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/infantes-castaneda-mery-eliana/"
   },
   {
     "id": "luzmila-maria-del-carmen-gamarra-pita",
     "nombre": "Maka Gamarra",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Áncash"
+    "distrito": "Áncash",
+    "foto": "./assets/images/autoridades/luzmila-maria-del-carmen-gamarra-pita.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/gamarra-pita-luzmila-maria-del-carmen/"
   },
   {
     "id": "carlos-alberto-dominguez-herrera",
@@ -631,14 +687,18 @@ CA.legisladores = [
     "nombre": "Daniel Varas",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Áncash"
+    "distrito": "Áncash",
+    "foto": "./assets/images/autoridades/daniel-jefferson-varas-seguin.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/varas-seguin-daniel-jefferson/"
   },
   {
     "id": "jose-miguel-marcelo-salazar",
     "nombre": "José Marcelo Salazar",
     "camara": "Diputados",
     "bancada": "an",
-    "distrito": "Áncash"
+    "distrito": "Áncash",
+    "foto": "./assets/images/autoridades/jose-miguel-marcelo-salazar.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/marcelo-salazar-jose-miguel/"
   },
   {
     "id": "edgar-adrian-alvaron-de-la-cruz",
@@ -657,14 +717,18 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Apurímac",
     "fuente": "https://es.wikipedia.org/wiki/Jes%C3%BAs_P%C3%A9rez_Alccahuam%C3%A1n",
-    "resena": "Jesús Pérez Alccahuamán es un dirigente minero informal y operador de maquinaria pesada peruano. Es diputado electo por Apurímac por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Jesús Pérez Alccahuamán es un dirigente minero informal y operador de maquinaria pesada peruano. Es diputado electo por Apurímac por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/jesus-perez-alccahuaman.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/perez-alccahuaman-jesus/"
   },
   {
     "id": "luz-merida-soto-ferrari",
     "nombre": "Luz Mérida Soto",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Apurímac"
+    "distrito": "Apurímac",
+    "foto": "./assets/images/autoridades/luz-merida-soto-ferrari.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/soto-ferrari-luz-merida/"
   },
   {
     "id": "edgar-gonzalez-polar",
@@ -681,14 +745,18 @@ CA.legisladores = [
     "nombre": "Gloria Charito Hirache Pizarro",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Arequipa"
+    "distrito": "Arequipa",
+    "foto": "./assets/images/autoridades/gloria-charito-hirache-pizarro.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/hirache-pizarro-gloria-charito/"
   },
   {
     "id": "amalia-emilia-palomino-pacheco",
     "nombre": "Amalia Emilia Palomino Pacheco",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Arequipa"
+    "distrito": "Arequipa",
+    "foto": "./assets/images/autoridades/amalia-emilia-palomino-pacheco.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/palomino-pacheco-amalia-emilia/"
   },
   {
     "id": "mary-bibiana-armenta-valencia",
@@ -702,28 +770,36 @@ CA.legisladores = [
     "nombre": "Christian Aranda",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Arequipa"
+    "distrito": "Arequipa",
+    "foto": "./assets/images/autoridades/christian-aranda-vazquez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/aranda-vasquez-christian/"
   },
   {
     "id": "luis-aurelio-masco-caceres",
     "nombre": "Luis Aurelio Masco Cáceres",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Arequipa"
+    "distrito": "Arequipa",
+    "foto": "./assets/images/autoridades/luis-aurelio-masco-caceres.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/masco-caceres-luis-aurelio/"
   },
   {
     "id": "alejandro-jose-manay-pillaca",
     "nombre": "Alejandro Manay",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Ayacucho"
+    "distrito": "Ayacucho",
+    "foto": "./assets/images/autoridades/alejandro-jose-manay-pillaca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/manay-pillaca-alejandro-jose/"
   },
   {
     "id": "pilar-sulca-castillo",
     "nombre": "Pilar Sulca Castillo",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Ayacucho"
+    "distrito": "Ayacucho",
+    "foto": "./assets/images/autoridades/pilar-sulca-castillo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/sulca-castillo-pilar/"
   },
   {
     "id": "freshman-bruitron-martinez",
@@ -747,21 +823,27 @@ CA.legisladores = [
     "nombre": "Gabriel Gonzáles Delgado",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Cajamarca"
+    "distrito": "Cajamarca",
+    "foto": "./assets/images/autoridades/gabriel-robertino-gonzales-delgado.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/gonzales-delgado-gabriel-robertino/"
   },
   {
     "id": "jessica-roxana-guevara-ramirez",
     "nombre": "Jessica Guevara Ramírez",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Cajamarca"
+    "distrito": "Cajamarca",
+    "foto": "./assets/images/autoridades/jessica-roxana-guevara-ramirez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/guevara-ramirez-jessica-roxana/"
   },
   {
     "id": "luis-angel-jibaja-ramos",
     "nombre": "Luis Ángel Jibaja Ramos",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Cajamarca"
+    "distrito": "Cajamarca",
+    "foto": "./assets/images/autoridades/luis-angel-jibaja-ramos.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/jibaja-ramos-luis-angel/"
   },
   {
     "id": "juan-amilcar-villanueva-calderon",
@@ -780,7 +862,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Cajamarca",
     "fuente": "https://es.wikipedia.org/wiki/Segundo_Ticlla",
-    "resena": "Segundo Senovio Ticlla Rafael es un político y empresario peruano. Actualmente es diputado para el periodo 2026-2031."
+    "resena": "Segundo Senovio Ticlla Rafael es un político y empresario peruano. Actualmente es diputado para el periodo 2026-2031.",
+    "foto": "./assets/images/autoridades/segundo-senovio-ticlla-rafael.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/ticlla-rafael-segundo-senovio/"
   },
   {
     "id": "auristela-ana-obando-morgan",
@@ -797,21 +881,27 @@ CA.legisladores = [
     "nombre": "Ángel Bruno Bobadilla Galindo",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Callao"
+    "distrito": "Callao",
+    "foto": "./assets/images/autoridades/angel-bruno-bobadilla-galindo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/bobadilla-galindo-angel-bruno/"
   },
   {
     "id": "fernando-alberto-garcia-huby",
     "nombre": "Fernando Alberto García Huby",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Callao"
+    "distrito": "Callao",
+    "foto": "./assets/images/autoridades/fernando-alberto-garcia-huby.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/garcia-huby-fernando-alberto/"
   },
   {
     "id": "carlos-alberto-yalta-sotelo",
     "nombre": "Carlos Yalta Sotelo",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Callao"
+    "distrito": "Callao",
+    "foto": "./assets/images/autoridades/carlos-alberto-yalta-sotelo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/yalta-sotelo-carlos-alberto/"
   },
   {
     "id": "anali-marquez-huanca",
@@ -820,7 +910,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Cusco",
     "fuente": "https://es.wikipedia.org/wiki/Anal%C3%AD_M%C3%A1rquez",
-    "resena": "Analí Márquez Huanca es una política peruana, como integrante del partido Juntos por el Perú, actualmente ejerce como diputada del Congreso de la República del Perú por el departamento Cusco en las elecciones generales de 2026."
+    "resena": "Analí Márquez Huanca es una política peruana, como integrante del partido Juntos por el Perú, actualmente ejerce como diputada del Congreso de la República del Perú por el departamento Cusco en las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/anali-marquez-huanca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/marquez-huanca-anali/"
   },
   {
     "id": "julian-luis-perez-mallqui",
@@ -829,7 +921,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Cusco",
     "fuente": "https://es.wikipedia.org/wiki/Juli%C3%A1n_P%C3%A9rez_Mallqui",
-    "resena": "Julián Pérez Mallqui es un político y dirigente cocalero peruano. Actualmente es diputado por Cusco por el partido Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Julián Pérez Mallqui es un político y dirigente cocalero peruano. Actualmente es diputado por Cusco por el partido Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/julian-luis-perez-mallqui.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/perez-mallqui-julian-luis/"
   },
   {
     "id": "cesar-augusto-holguin-loaiza",
@@ -839,21 +933,27 @@ CA.legisladores = [
     "distrito": "Cusco",
     "portavoz": true,
     "fuente": "https://es.wikipedia.org/wiki/C%C3%A9sar_Augusto_Holgu%C3%ADn_Loaiza",
-    "resena": "César Augusto Holguín Loaiza es un economista y político peruano. Se desempeñó como consultor del Ministerio de Economía y Finanzas y como asesor de gobiernos locales."
+    "resena": "César Augusto Holguín Loaiza es un economista y político peruano. Se desempeñó como consultor del Ministerio de Economía y Finanzas y como asesor de gobiernos locales.",
+    "foto": "./assets/images/autoridades/cesar-augusto-holguin-loaiza.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/holguin-loaiza-cesar-augusto/"
   },
   {
     "id": "heber-lopez-letona",
     "nombre": "Heber López Letona",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Cusco"
+    "distrito": "Cusco",
+    "foto": "./assets/images/autoridades/heber-lopez-letona.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/lopez-letona-heber/"
   },
   {
     "id": "edwin-espinoza-huillca",
     "nombre": "Edwin Espinoza Huillca",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Cusco"
+    "distrito": "Cusco",
+    "foto": "./assets/images/autoridades/edwin-espinoza-huillca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/espinoza-huillca-edwin/"
   },
   {
     "id": "catherin-norma-palomino-casavilca",
@@ -862,28 +962,36 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Huancavelica",
     "fuente": "https://es.wikipedia.org/wiki/Catherin_Palomino",
-    "resena": "Catherin Norma Palomino Casavilca es una abogada y política peruana. Actualmente es diputada por Juntos por el Perú para el periodo parlamentario 2026-2031."
+    "resena": "Catherin Norma Palomino Casavilca es una abogada y política peruana. Actualmente es diputada por Juntos por el Perú para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/catherin-norma-palomino-casavilca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/palomino-casavilca-catherin-norma/"
   },
   {
     "id": "hector-guillen-valencia",
     "nombre": "Héctor Guillén Valencia",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Huancavelica"
+    "distrito": "Huancavelica",
+    "foto": "./assets/images/autoridades/hector-guillen-valencia.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/guillen-valencia-hector/"
   },
   {
     "id": "yuli-liliana-ambrosio-dominguez",
     "nombre": "Yuli Ambrosio",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Huánuco"
+    "distrito": "Huánuco",
+    "foto": "./assets/images/autoridades/yuli-liliana-ambrosio-dominguez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/ambrosio-dominguez-yuli-liliana/"
   },
   {
     "id": "marco-antonio-flores-valdizan",
     "nombre": "Marco Flores Valdizán",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Huánuco"
+    "distrito": "Huánuco",
+    "foto": "./assets/images/autoridades/marco-antonio-flores-valdizan.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/flores-valdizan-marco-antonio/"
   },
   {
     "id": "karina-juliza-beteta-rubin",
@@ -902,7 +1010,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Ica",
     "fuente": "https://es.wikipedia.org/wiki/Carlos_Zegarra_S%C3%A1nchez",
-    "resena": "Carlos Alberto Zegarra Sánchez es un ingeniero, docente y político peruano. Es miembro de Fuerza Popular y se desempeña como diputado de la República por Ica, para el periodo parlamentario 2026-2031."
+    "resena": "Carlos Alberto Zegarra Sánchez es un ingeniero, docente y político peruano. Es miembro de Fuerza Popular y se desempeña como diputado de la República por Ica, para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/carlos-alberto-zegarra-sanchez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/zegarra-sanchez-carlos-alberto/"
   },
   {
     "id": "jose-ricardo-yataco-torrealva",
@@ -911,7 +1021,9 @@ CA.legisladores = [
     "bancada": "obras",
     "distrito": "Ica",
     "fuente": "https://es.wikipedia.org/wiki/Jos%C3%A9_Yataco",
-    "resena": "José Ricardo Yataco Torrealva es un ingeniero de sistemas y político peruano. Es miembro del Partido Cívico Obras y se desempeña como diputado de la República por Ica, para el periodo parlamentario 2026-2031."
+    "resena": "José Ricardo Yataco Torrealva es un ingeniero de sistemas y político peruano. Es miembro del Partido Cívico Obras y se desempeña como diputado de la República por Ica, para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/jose-ricardo-yataco-torrealva.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/yataco-torrealva-jose-ricardo/"
   },
   {
     "id": "lila-marianela-prado-vallejos",
@@ -920,7 +1032,9 @@ CA.legisladores = [
     "bancada": "pbg",
     "distrito": "Ica",
     "fuente": "https://es.wikipedia.org/wiki/Lila_Prado",
-    "resena": "Lila Marianela Prado Vallejos es una contadora y política peruana. Es integrante del Partido del Buen Gobierno y se desempeña como diputada de la República por Ica para el periodo parlamentario 2026-2031."
+    "resena": "Lila Marianela Prado Vallejos es una contadora y política peruana. Es integrante del Partido del Buen Gobierno y se desempeña como diputada de la República por Ica para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/lila-marianela-prado-vallejos.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/prado-vallejos-lila-marianela/"
   },
   {
     "id": "mady-veronica-yonz-nunez",
@@ -929,28 +1043,36 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Ica",
     "fuente": "https://es.wikipedia.org/wiki/Ver%C3%B3nica_Yonz",
-    "resena": "Mady Verónica Yonz Núñez es una administradora y política peruana. Es integrante de Renovación Popular y se desempeña como diputada de la República por Ica para el periodo parlamentario 2026-2031."
+    "resena": "Mady Verónica Yonz Núñez es una administradora y política peruana. Es integrante de Renovación Popular y se desempeña como diputada de la República por Ica para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/mady-veronica-yonz-nunez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/yonz-nunez-mady-veronica/"
   },
   {
     "id": "ana-bertha-patino-urco",
     "nombre": "Ana Patiño Urco",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Junín"
+    "distrito": "Junín",
+    "foto": "./assets/images/autoridades/ana-bertha-patino-urco.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/patino-urco-ana-bertha/"
   },
   {
     "id": "cesar-augusto-muedas-balbiese",
     "nombre": "César Muedas",
     "camara": "Diputados",
     "bancada": "an",
-    "distrito": "Junín"
+    "distrito": "Junín",
+    "foto": "./assets/images/autoridades/cesar-augusto-muedas-balbiese.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/muedas-balbiese-cesar-augusto/"
   },
   {
     "id": "marlon-alberto-aguirre-ramos",
     "nombre": "Marlon Aguirre",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Junín"
+    "distrito": "Junín",
+    "foto": "./assets/images/autoridades/marlon-alberto-aguirre-ramos.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/aguirre-ramos-marlon-alberto/"
   },
   {
     "id": "maximo-peralta-jorpa",
@@ -959,14 +1081,18 @@ CA.legisladores = [
     "bancada": "obras",
     "distrito": "Junín",
     "fuente": "https://es.wikipedia.org/wiki/M%C3%A1ximo_Peralta",
-    "resena": "Máximo Peralta Jorpa es un docente, técnico mecánico automotriz y político peruano."
+    "resena": "Máximo Peralta Jorpa es un docente, técnico mecánico automotriz y político peruano.",
+    "foto": "./assets/images/autoridades/maximo-peralta-jorpa.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/peralta-jorpa-maximo/"
   },
   {
     "id": "carmen-georgina-duarte-patino-de-pezet",
     "nombre": "Gina Duarte",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Junín"
+    "distrito": "Junín",
+    "foto": "./assets/images/autoridades/carmen-georgina-duarte-patino-de-pezet.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/duarte-georgina/"
   },
   {
     "id": "gilmer-trujillo-zegarra",
@@ -983,28 +1109,36 @@ CA.legisladores = [
     "nombre": "Leticia Maruja Leyva Baylón",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/leticia-maruja-leyva-baylon.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/leiva-baylon-leticia-maruja/"
   },
   {
     "id": "geanmarco-antonio-quezada-castro",
     "nombre": "Geanmarco Antonio Quezada Castro",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/geanmarco-antonio-quezada-castro.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/quezada-castro-geanmarco-antonio/"
   },
   {
     "id": "marino-teofilo-lavado-valdivia",
     "nombre": "Marino Lavado",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/marino-teofilo-lavado-valdivia.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/lavado-valdivia-marino-teofilo/"
   },
   {
     "id": "nora-maria-llaque-linares",
     "nombre": "Nora María Llaque Linares",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/nora-maria-llaque-linares.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/llaque-linares-nora-maria/"
   },
   {
     "id": "diego-alonso-fernando-bazan-calderon",
@@ -1021,7 +1155,9 @@ CA.legisladores = [
     "nombre": "Demetrio Flavio Vallqui Calderón",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "La Libertad"
+    "distrito": "La Libertad",
+    "foto": "./assets/images/autoridades/demetrio-flavio-vallqui-calderon.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/valqui-calderon-demetrio-flavio/"
   },
   {
     "id": "jose-marvin-palma-mendoza",
@@ -1030,7 +1166,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Lambayeque",
     "fuente": "https://es.wikipedia.org/wiki/Marvin_Palma",
-    "resena": "José Marvin Palma Mendoza es un político y empresario peruano."
+    "resena": "José Marvin Palma Mendoza es un político y empresario peruano.",
+    "foto": "./assets/images/autoridades/jose-marvin-palma-mendoza.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/palma-mendoza-jose-marvin/"
   },
   {
     "id": "javier-alejandro-castro-cruz",
@@ -1039,7 +1177,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Lambayeque",
     "fuente": "https://es.wikipedia.org/wiki/Javier_Castro_Cruz",
-    "resena": "Javier Alejandro Castro Cruz es un político y comunicador radial peruano que ha sido electo diputado por Lambayeque, siendo representante de Fuerza Popular, de acuerdo a los resultados de las elecciones parlamentarias que forman parte de las generales de 2026."
+    "resena": "Javier Alejandro Castro Cruz es un político y comunicador radial peruano que ha sido electo diputado por Lambayeque, siendo representante de Fuerza Popular, de acuerdo a los resultados de las elecciones parlamentarias que forman parte de las generales de 2026.",
+    "foto": "./assets/images/autoridades/javier-alejandro-castro-cruz.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/castro-cruz-javier-alejandro/"
   },
   {
     "id": "liliana-milagros-takayama-jimenez",
@@ -1048,7 +1188,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Lambayeque",
     "fuente": "https://es.wikipedia.org/wiki/Milagros_Takayama",
-    "resena": "Liliana Milagros Takayama Jiménez es una abogada y política peruana. Se desempeña como diputada de la República por el departamento de Lambayeque para el periodo 2026-2031."
+    "resena": "Liliana Milagros Takayama Jiménez es una abogada y política peruana. Se desempeña como diputada de la República por el departamento de Lambayeque para el periodo 2026-2031.",
+    "foto": "./assets/images/autoridades/liliana-milagros-takayama-jimenez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/takayama-jimenez-liliana-milagros/"
   },
   {
     "id": "ernesto-alonzo-zunini-yerren",
@@ -1068,7 +1210,9 @@ CA.legisladores = [
     "bancada": "pbg",
     "distrito": "Lambayeque",
     "fuente": "https://es.wikipedia.org/wiki/Segundo_Castrej%C3%B3n",
-    "resena": "Segundo Juan Castrejón Fernández es un profesor y político peruano. Es diputado electo por Lambayeque por el Partido del Buen Gobierno de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Segundo Juan Castrejón Fernández es un profesor y político peruano. Es diputado electo por Lambayeque por el Partido del Buen Gobierno de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/segundo-juan-castrejon-fernandez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/castrejon-fernandez-segundo-juan/"
   },
   {
     "id": "norma-martina-yarrow-lumbreras",
@@ -1098,28 +1242,36 @@ CA.legisladores = [
     "distrito": "Lima",
     "portavoz": true,
     "fuente": "https://es.wikipedia.org/wiki/Roxana_Rocha",
-    "resena": "Roxana María Rocha Gallegos es una abogada y política peruana. Cuenta con una amplia trayectoria en la administración pública municipal, habiendo servido como Regidora Metropolitana de Lima."
+    "resena": "Roxana María Rocha Gallegos es una abogada y política peruana. Cuenta con una amplia trayectoria en la administración pública municipal, habiendo servido como Regidora Metropolitana de Lima.",
+    "foto": "./assets/images/autoridades/roxana-maria-rocha-gallegos.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/rocha-gallegos-roxana-maria/"
   },
   {
     "id": "javier-jose-luis-cipriani-thorne",
     "nombre": "Javier Cipriani",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/javier-jose-luis-cipriani-thorne.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/cipriani-thorne-javier-jose-maria/"
   },
   {
     "id": "gustavo-alexander-segura-figueroa",
     "nombre": "Alex Segura Figueroa",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/gustavo-alexander-segura-figueroa.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/segura-figueroa-gustavo-alexander/"
   },
   {
     "id": "frank-krklec-torres",
     "nombre": "Frank Krklec",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/frank-krklec-torres.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/krklec-torres-frank/"
   },
   {
     "id": "paola-isabel-martinez-paitan",
@@ -1128,7 +1280,9 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Paola_Mart%C3%ADnez",
-    "resena": "Paola Isabel Martínez Paitán es una abogada y política peruana, magíster en Ciencia Política y Gobierno. Militante de Renovación Popular, es diputada de la República por Lima Metropolitana para el periodo parlamentario 2026-2031."
+    "resena": "Paola Isabel Martínez Paitán es una abogada y política peruana, magíster en Ciencia Política y Gobierno. Militante de Renovación Popular, es diputada de la República por Lima Metropolitana para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/paola-isabel-martinez-paitan.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/martinez-paitan-paola-isabel/"
   },
   {
     "id": "leo-miguel-de-paz-lancho",
@@ -1137,7 +1291,9 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Leo_De_Paz",
-    "resena": "Leo Miguel De Paz Lancho es un comunicador y político peruano, integrante de Renovación Popular. Fue regidor metropolitano de Lima entre 2023 y 2026 y, desde julio de 2026, es diputado de la República por Lima Metropolitana."
+    "resena": "Leo Miguel De Paz Lancho es un comunicador y político peruano, integrante de Renovación Popular. Fue regidor metropolitano de Lima entre 2023 y 2026 y, desde julio de 2026, es diputado de la República por Lima Metropolitana.",
+    "foto": "./assets/images/autoridades/leo-miguel-de-paz-lancho.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/paz-lancho-leo-miguel-de/"
   },
   {
     "id": "aldo-antonio-bravo-quispe",
@@ -1146,7 +1302,9 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Aldo_Bravo",
-    "resena": "Aldo Antonio Bravo Quispe es un ingeniero industrial, docente universitario y político peruano. Es diputado de la República del Perú en representación de Lima Metropolitana para el periodo parlamentario 2026-2031."
+    "resena": "Aldo Antonio Bravo Quispe es un ingeniero industrial, docente universitario y político peruano. Es diputado de la República del Perú en representación de Lima Metropolitana para el periodo parlamentario 2026-2031.",
+    "foto": "./assets/images/autoridades/aldo-antonio-bravo-quispe.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/bravo-quispe-aldo-antonio/"
   },
   {
     "id": "oscar-de-jesus-reto-otero",
@@ -1156,14 +1314,18 @@ CA.legisladores = [
     "distrito": "Lima",
     "cargo": "Presidente de la Cámara de Diputados (2026–2027)",
     "resena": "Militar y politólogo nacido en Zorritos (Tumbes).",
-    "fuente": "https://es.wikipedia.org/wiki/%C3%93scar_Reto"
+    "fuente": "https://es.wikipedia.org/wiki/%C3%93scar_Reto",
+    "foto": "./assets/images/autoridades/oscar-de-jesus-reto-otero.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/reto-otero-oscar-de-jesus/"
   },
   {
     "id": "nathaly-milagros-molina-soto",
     "nombre": "Nathaly Molina",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/nathaly-milagros-molina-soto.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/molina-soto-nathaly-milagros/"
   },
   {
     "id": "luis-eliseo-quispe-candia",
@@ -1172,28 +1334,36 @@ CA.legisladores = [
     "bancada": "pbg",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Luis_Quispe",
-    "resena": "Luis Eliseo Quispe Candia es un ex-Guardia Civil, abogado y político peruano. Actualmente es diputado por Lima Metropolitana para el periodo 2026-2031, representando al Partido del Buen Gobierno."
+    "resena": "Luis Eliseo Quispe Candia es un ex-Guardia Civil, abogado y político peruano. Actualmente es diputado por Lima Metropolitana para el periodo 2026-2031, representando al Partido del Buen Gobierno.",
+    "foto": "./assets/images/autoridades/luis-eliseo-quispe-candia.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/quispe-candia-luis-eliseo/"
   },
   {
     "id": "hilda-judit-fernandez-de-la-torre",
     "nombre": "Hilda Fernández de la Torre",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/hilda-judit-fernandez-de-la-torre.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/fernandez-de-la-torre-hilda-judit/"
   },
   {
     "id": "jessica-benitez-barrionuevo",
     "nombre": "Jessica Benítez Barrionuevo",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/jessica-benitez-barrionuevo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/benitez-barrionuevo-jessica/"
   },
   {
     "id": "rossana-herminia-alayza-maccera",
     "nombre": "Rossana Herminia Alayza Maccera",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/rossana-herminia-alayza-maccera.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/alayza-maccera-rossana-herminia/"
   },
   {
     "id": "romina-alejandra-uribe-saenz",
@@ -1202,7 +1372,9 @@ CA.legisladores = [
     "bancada": "pbg",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Romina_Uribe",
-    "resena": "Romina Alejandra Uribe Sáenz es una abogada, activista por los derechos de las personas LGBT y política peruana."
+    "resena": "Romina Alejandra Uribe Sáenz es una abogada, activista por los derechos de las personas LGBT y política peruana.",
+    "foto": "./assets/images/autoridades/romina-alejandra-uribe-saenz.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/uribe-saenz-romina-alejandra/"
   },
   {
     "id": "cecilia-isabel-chacon-de-vettori",
@@ -1240,14 +1412,18 @@ CA.legisladores = [
     "nombre": "Pier Figari",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/pier-paolo-figari-mendoza.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/figari-mendoza-pier-paolo/"
   },
   {
     "id": "marco-antonio-pacheco-quispe",
     "nombre": "Marco Pacheco Quispe",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/marco-antonio-pacheco-quispe.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/pacheco-quispe-marco-antonio/"
   },
   {
     "id": "pierangeli-daniela-dodero-jovich",
@@ -1264,7 +1440,9 @@ CA.legisladores = [
     "nombre": "Flor de Jesús Meza Rivera",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/flor-de-jesus-meza-rivera.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/meza-rivera-flor-de-jesus/"
   },
   {
     "id": "harvey-julio-colchado-huamani",
@@ -1293,21 +1471,27 @@ CA.legisladores = [
     "bancada": "an",
     "distrito": "Lima",
     "fuente": "https://es.wikipedia.org/wiki/Jair_Manrique",
-    "resena": "Bernardino Jair Manrique Olivera es un ingeniero y político peruano."
+    "resena": "Bernardino Jair Manrique Olivera es un ingeniero y político peruano.",
+    "foto": "./assets/images/autoridades/bernardino-jair-manrique-olivera.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/manrique-olivera-bernardino-jair/"
   },
   {
     "id": "angel-renato-meneses-crispin",
     "nombre": "Ángel Meneses",
     "camara": "Diputados",
     "bancada": "an",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/angel-renato-meneses-crispin.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/meneses-crispin-angel-renato/"
   },
   {
     "id": "jenny-cristina-samanez-gonzales-vigil",
     "nombre": "Jenny Samanez",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/jenny-cristina-samanez-gonzales-vigil.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/samanez-gonzales-vigil-jeenny-cristina/"
   },
   {
     "id": "victor-eduardo-pinan-mamani",
@@ -1315,56 +1499,72 @@ CA.legisladores = [
     "camara": "Diputados",
     "bancada": "obras",
     "distrito": "Lima",
-    "portavoz": true
+    "portavoz": true,
+    "foto": "./assets/images/autoridades/victor-eduardo-pinan-mamani.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/pinan-mamani-victor-eduardo/"
   },
   {
     "id": "andrea-dayna-medina-stein",
     "nombre": "Andrea Dayna Medina Stein",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/andrea-dayna-medina-stein.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/medina-stein-andrea-dayna/"
   },
   {
     "id": "raul-jesus-camargo-porta",
     "nombre": "Raúl Jesús Camargo Porta",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/raul-jesus-camargo-porta.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/camargo-porta-raul-jesus/"
   },
   {
     "id": "giannina-iris-avendano-vilca",
     "nombre": "Giannina Iris Avendaño Vilca",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Lima"
+    "distrito": "Lima",
+    "foto": "./assets/images/autoridades/giannina-iris-avendano-vilca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/avendano-vilca-giannina-iris/"
   },
   {
     "id": "gladys-griselda-andrade-salguero-de-alvarez",
     "nombre": "Gladys Andrade",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Lima Provincias"
+    "distrito": "Lima Provincias",
+    "foto": "./assets/images/autoridades/gladys-griselda-andrade-salguero-de-alvarez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/andrade-salguero-de-alvarez-gladys-griselda/"
   },
   {
     "id": "alexander-salas-rivera",
     "nombre": "Alexander Salas Rivera",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Lima Provincias"
+    "distrito": "Lima Provincias",
+    "foto": "./assets/images/autoridades/alexander-salas-rivera.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/salas-rivera-alexander/"
   },
   {
     "id": "arturo-cesar-eusebio-padilla",
     "nombre": "Arturo César Eusebio Padilla",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Lima Provincias"
+    "distrito": "Lima Provincias",
+    "foto": "./assets/images/autoridades/arturo-cesar-eusebio-padilla.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/eusebio-padilla-arturo-cesar/"
   },
   {
     "id": "milagros-karina-santana-vera",
     "nombre": "Milagros Karina Santana Vera",
     "camara": "Diputados",
     "bancada": "pbg",
-    "distrito": "Lima Provincias"
+    "distrito": "Lima Provincias",
+    "foto": "./assets/images/autoridades/milagros-karina-santana-vera.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/santana-vera-milagros-karina/"
   },
   {
     "id": "nary-benvinda-pinasco-montenegro",
@@ -1373,21 +1573,27 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Loreto",
     "fuente": "https://es.wikipedia.org/wiki/Nary_Pinasco",
-    "resena": "Nary Benvinda Pinasco Montenegro es una administradora y política peruana. Desde julio de 2026 se desempeña como diputada de la República del Perú en representación del Departamento de Loreto para el periodo legislativo 2026-2031."
+    "resena": "Nary Benvinda Pinasco Montenegro es una administradora y política peruana. Desde julio de 2026 se desempeña como diputada de la República del Perú en representación del Departamento de Loreto para el periodo legislativo 2026-2031.",
+    "foto": "./assets/images/autoridades/nary-benvinda-pinasco-montenegro.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/pinasco-montenegro-nary-benvinda/"
   },
   {
     "id": "cesar-manuel-vidaurre-floridas",
     "nombre": "César Manuel Vidaurre Floridas",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Loreto"
+    "distrito": "Loreto",
+    "foto": "./assets/images/autoridades/cesar-manuel-vidaurre-floridas.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/vidaurre-floridas-cesar-manuel/"
   },
   {
     "id": "ana-luisa-yufra-lugo",
     "nombre": "Ana Luisa Yufra Lugo",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Loreto"
+    "distrito": "Loreto",
+    "foto": "./assets/images/autoridades/ana-luisa-yufra-lugo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/yuffra-lugo-ana-luisa/"
   },
   {
     "id": "azucena-isla-rojas",
@@ -1404,7 +1610,9 @@ CA.legisladores = [
     "nombre": "James Holguín Aguirre",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Madre de Dios"
+    "distrito": "Madre de Dios",
+    "foto": "./assets/images/autoridades/james-arturo-holguin-aguirre.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/holguin-aguirre-james-arturo/"
   },
   {
     "id": "haydee-celinda-poma-huamani",
@@ -1421,7 +1629,9 @@ CA.legisladores = [
     "nombre": "Graciela Chipana Condori",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Moquegua"
+    "distrito": "Moquegua",
+    "foto": "./assets/images/autoridades/graciela-chipana-condori.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/chipana-condori-graciela/"
   },
   {
     "id": "nery-rodolfo-fernandez-nina",
@@ -1439,14 +1649,18 @@ CA.legisladores = [
     "nombre": "Jhonn Brayam Valqui Ordoñez",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Pasco"
+    "distrito": "Pasco",
+    "foto": "./assets/images/autoridades/jhonn-brayam-valqui-ordonez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/valqui-ordonez-jhonn-brayam/"
   },
   {
     "id": "kim-tami-munoz-yurivilca",
     "nombre": "Kim Tami Muñoz Yurivilca",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Pasco"
+    "distrito": "Pasco",
+    "foto": "./assets/images/autoridades/kim-tami-munoz-yurivilca.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/munoz-yurivilca-kim-tami/"
   },
   {
     "id": "cesar-manuel-revilla-villanueva",
@@ -1465,7 +1679,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/Eduardo_Castillo_%28pol%C3%ADtico%29",
-    "resena": "Eduardo Enrique Castillo Rivas es un político peruano."
+    "resena": "Eduardo Enrique Castillo Rivas es un político peruano.",
+    "foto": "./assets/images/autoridades/eduardo-enrique-castillo-rivas.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/castillo-rivas-eduardo-enrique/"
   },
   {
     "id": "carmela-paucara-paxi",
@@ -1474,7 +1690,9 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/Carmela_Paucar%C3%A1",
-    "resena": "Carmela Paucará Paxi es una secretaria y política peruana."
+    "resena": "Carmela Paucará Paxi es una secretaria y política peruana.",
+    "foto": "./assets/images/autoridades/carmela-paucara-paxi.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/paucara-paxi-carmela/"
   },
   {
     "id": "maria-luisa-silupu-inga",
@@ -1493,7 +1711,9 @@ CA.legisladores = [
     "bancada": "pbg",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/Miguel_Huam%C3%A1n",
-    "resena": "Miguel Félix Huamán Cornejo es un cirujano dentista y político peruano. Ejerce como diputado de la República por el departamento de Piura para el periodo constitucional 2026-2031, representando al Partido del Buen Gobierno."
+    "resena": "Miguel Félix Huamán Cornejo es un cirujano dentista y político peruano. Ejerce como diputado de la República por el departamento de Piura para el periodo constitucional 2026-2031, representando al Partido del Buen Gobierno.",
+    "foto": "./assets/images/autoridades/miguel-felix-huaman-cornejo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/huaman-cornejo-miguel-felix/"
   },
   {
     "id": "felix-see-hung-chang-apuy",
@@ -1502,7 +1722,9 @@ CA.legisladores = [
     "bancada": "rp",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/F%C3%A9lix_Chang",
-    "resena": "Félix See Hung Chang Apuy es un administrador y político estadounidense-peruano. Actualmente ejerce como diputado de la República para el periodo parlamentario 2026-2031 en representación del departamento de Piura."
+    "resena": "Félix See Hung Chang Apuy es un administrador y político estadounidense-peruano. Actualmente ejerce como diputado de la República para el periodo parlamentario 2026-2031 en representación del departamento de Piura.",
+    "foto": "./assets/images/autoridades/felix-see-hung-chang-apuy.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/chang-apuy-felix-see-hung/"
   },
   {
     "id": "henry-antonio-albanil-carmona",
@@ -1511,14 +1733,18 @@ CA.legisladores = [
     "bancada": "obras",
     "distrito": "Piura",
     "fuente": "https://es.wikipedia.org/wiki/Henry_Alba%C3%B1il",
-    "resena": "Henry Antonio Albañil Carmona es un arquitecto y político peruano."
+    "resena": "Henry Antonio Albañil Carmona es un arquitecto y político peruano.",
+    "foto": "./assets/images/autoridades/henry-antonio-albanil-carmona.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/albanil-carmona-henry-antonio/"
   },
   {
     "id": "jessica-sadith-perez-quispe",
     "nombre": "Sadith Pérez",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Puno"
+    "distrito": "Puno",
+    "foto": "./assets/images/autoridades/jessica-sadith-perez-quispe.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/perez-quispe-jessica-sadith/"
   },
   {
     "id": "cesar-hugo-tito-rojas",
@@ -1527,7 +1753,9 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Puno",
     "fuente": "https://es.wikipedia.org/wiki/C%C3%A9sar_Tito_Rojas",
-    "resena": "César Hugo Tito Rojas es un político y sindicalista peruano. Es diputado por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "César Hugo Tito Rojas es un político y sindicalista peruano. Es diputado por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/cesar-hugo-tito-rojas.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/tito-rojas-cesar-hugo/"
   },
   {
     "id": "remigio-condori-flores",
@@ -1536,35 +1764,45 @@ CA.legisladores = [
     "bancada": "jp",
     "distrito": "Puno",
     "fuente": "https://es.wikipedia.org/wiki/Remigio_Condori_Flores",
-    "resena": "Remigio Condori Flores es un político y abogado peruano. Es diputado electo por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026."
+    "resena": "Remigio Condori Flores es un político y abogado peruano. Es diputado electo por Puno por Juntos por el Perú de acuerdo a los resultados de las elecciones generales de 2026.",
+    "foto": "./assets/images/autoridades/remigio-condori-flores.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/condori-flores-remigio/"
   },
   {
     "id": "helard-bladimir-sonco-villanueva",
     "nombre": "Bladimir Sonco",
     "camara": "Diputados",
     "bancada": "an",
-    "distrito": "Puno"
+    "distrito": "Puno",
+    "foto": "./assets/images/autoridades/helard-bladimir-sonco-villanueva.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/sonco-villanueva-helard-bladimir/"
   },
   {
     "id": "dina-irene-hancco-hancco",
     "nombre": "Dina Hancco",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Puno"
+    "distrito": "Puno",
+    "foto": "./assets/images/autoridades/dina-irene-hancco-hancco.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/hancco-hancco-dina-irene/"
   },
   {
     "id": "olver-pena-cordova",
     "nombre": "Olver Peña Córdova",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "San Martín"
+    "distrito": "San Martín",
+    "foto": "./assets/images/autoridades/olver-pena-cordova.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/pena-cordova-olver/"
   },
   {
     "id": "jacqueline-viviana-tapullima-insapillo",
     "nombre": "Jacqueline Viviana Tapullima Insapillo",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "San Martín"
+    "distrito": "San Martín",
+    "foto": "./assets/images/autoridades/jacqueline-viviana-tapullima-insapillo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/tapullima-insapillo-jacqueline-viviana/"
   },
   {
     "id": "luis-arturo-alegria-garcia",
@@ -1581,14 +1819,18 @@ CA.legisladores = [
     "nombre": "Francisco Javier Gatica Vega",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "San Martín"
+    "distrito": "San Martín",
+    "foto": "./assets/images/autoridades/francisco-javier-gatica-vega.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/gatica-vega-francisco-javier/"
   },
   {
     "id": "juan-cesar-cabrera-nieto",
     "nombre": "Juan César Cabrera Nieto",
     "camara": "Diputados",
     "bancada": "obras",
-    "distrito": "Tacna"
+    "distrito": "Tacna",
+    "foto": "./assets/images/autoridades/juan-cesar-cabrera-nieto.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/cabrera-nieto-juan-cesar/"
   },
   {
     "id": "svieta-valia-fernandez-gonzalez",
@@ -1605,7 +1847,9 @@ CA.legisladores = [
     "nombre": "Rafael Aldo Celiz Castillo",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Tumbes"
+    "distrito": "Tumbes",
+    "foto": "./assets/images/autoridades/rafael-aldo-celiz-castillo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/celiz-castillo-rafael-aldo/"
   },
   {
     "id": "maria-candelaria-ramos-rosales",
@@ -1614,42 +1858,54 @@ CA.legisladores = [
     "bancada": "fp",
     "distrito": "Tumbes",
     "fuente": "https://es.wikipedia.org/wiki/Mar%C3%ADa_Ramos_Rosales",
-    "resena": "María Candelaria Ramos Rosales es una comerciante y política peruana. Se desempeña como diputada de la República en representación del departamento de Tumbes para el periodo legislativo 2026-2031."
+    "resena": "María Candelaria Ramos Rosales es una comerciante y política peruana. Se desempeña como diputada de la República en representación del departamento de Tumbes para el periodo legislativo 2026-2031.",
+    "foto": "./assets/images/autoridades/maria-candelaria-ramos-rosales.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/ramos-rosales-maria-candelaria/"
   },
   {
     "id": "jessica-lizbeth-navas-sanchez",
     "nombre": "Jessica Navas",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Ucayali"
+    "distrito": "Ucayali",
+    "foto": "./assets/images/autoridades/jessica-lizbeth-navas-sanchez.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/navas-sanchez-jessica-lizbeth/"
   },
   {
     "id": "jaime-americo-abensur-pinasco",
     "nombre": "Jaime Américo Abensur Pinasco",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Ucayali"
+    "distrito": "Ucayali",
+    "foto": "./assets/images/autoridades/jaime-americo-abensur-pinasco.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/abensur-pinasco-jaime-americo/"
   },
   {
     "id": "oswar-elbis-cahuaza-mitivire",
     "nombre": "Oswar Elbis Cahuaza Mitivire",
     "camara": "Diputados",
     "bancada": "jp",
-    "distrito": "Ucayali"
+    "distrito": "Ucayali",
+    "foto": "./assets/images/autoridades/oswar-elbis-cahuaza-mitivire.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/cahuaza-mitivire-oswar-elbis/"
   },
   {
     "id": "jorge-arturo-zeballos-aponte",
     "nombre": "Jorge Zeballos Aponte",
     "camara": "Diputados",
     "bancada": "rp",
-    "distrito": "Extranjero"
+    "distrito": "Extranjero",
+    "foto": "./assets/images/autoridades/jorge-arturo-zeballos-aponte.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/zeballos-aponte-jorge-arturo/"
   },
   {
     "id": "liz-huli-mendoza-bernedo",
     "nombre": "Liz Huli Mendoza Bernedo",
     "camara": "Diputados",
     "bancada": "fp",
-    "distrito": "Extranjero"
+    "distrito": "Extranjero",
+    "foto": "./assets/images/autoridades/liz-huli-mendoza-bernedo.jpg",
+    "fuenteFoto": "https://diputados.congreso.gob.pe/diputado/mendoza-bernedo-liz-huli/"
   }
 ];
 
