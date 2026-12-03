@@ -9,7 +9,8 @@ Plataforma de deliberación ciudadano-legislativa. **Prototipo académico** del 
 - HTML5 semántico
 - CSS3 con variables, Flexbox, Grid y media queries
 - JavaScript con jQuery 3.7.1 (CDN de Google)
-- Almacenamiento local del navegador (sitio estático, sin servidor)
+- Almacenamiento local del navegador (la web es estática, sin servidor propio)
+- Cloudflare Worker como intermediario del asistente con IA (API de Groq)
 - GitHub Pages
 
 ## Estructura del proyecto
@@ -22,13 +23,16 @@ ciudadano-activo/
 │   └── responsive.css      Adaptación a tableta y móvil
 ├── js/
 │   ├── app.js              Navegación y arranque
-│   ├── core/               Utilidades, almacenamiento, validaciones e iconos
+│   ├── config.js           Dirección del asistente con IA (sin claves)
+│   ├── core/               Utilidades, almacenamiento, validaciones, iconos, PDF e inicio
 │   ├── data/               Datos de demostración y directorio
-│   └── modules/            Autenticación, iniciativas, muro, paneles, contenidos y mensajes
+│   └── modules/            Autenticación, cámara, iniciativas, muro, paneles, distritos,
+│                           contenidos, asistente y términos
 ├── assets/
 │   ├── images/             brand (logotipo), autoridades y lugares
 │   └── docs/               Documentos PDF de demostración
-├── tests/aceptacion.js     Pruebas de aceptación de las 30 historias core
+├── worker/                 Proxy de IA para Cloudflare y su guía
+├── tests/                  Pruebas de aceptación (navegador) y del Worker (Node)
 ├── docs/                   Trazabilidad y resultados de pruebas
 └── CREDITOS.md             Autoría y licencia de cada fotografía
 ```
@@ -43,7 +47,9 @@ El directorio muestra el Poder Ejecutivo y los 190 legisladores del periodo 2026
 
 ## Asistente virtual
 
-El botón **Asistente** abre «Cívica», que responde dudas puntuales sobre el uso de la plataforma (registro, acceso, posturas, Muro, privacidad, accesibilidad). Funciona con una base de respuestas escritas por el equipo y palabras clave: no usa un modelo de lenguaje ni ofrece asesoría legal o política.
+El botón de **Cívica** responde dudas sobre el uso de la plataforma y sobre lo que se está viendo. Algunas preguntas se contestan con respuestas escritas por el equipo; las demás se envían a un modelo de lenguaje de **Groq** a través de un Cloudflare Worker que guarda la clave ([guía](worker/README.md)). Si la IA no responde, se usa la base de respuestas.
+
+A la IA se envían los últimos mensajes del chat y un contexto de la pantalla (fecha, sección, seudónimo, distrito y contenido de la iniciativa). No se envían DNI, contraseña, correo ni fotografías. Sus respuestas pueden equivocarse y no son asesoría legal ni política.
 
 ## Ejecutar en local
 
@@ -73,10 +79,10 @@ El botón **Restablecer datos de prueba** (pie de página) devuelve el sitio a s
 1. Datos: DNI de 8 dígitos, dígito verificador, fecha de emisión, **fecha de nacimiento**, correo y contraseña (mínimo 8 caracteres, una mayúscula y un número).
 2. Los cuatro datos del DNI deben coincidir con un **padrón de demostración** (`CA.padron`). No hay conexión con RENIEC.
 3. **3 intentos fallidos** bloquean el registro 15 minutos en ese navegador (el inicio de sesión se bloquea tras 5).
-4. Solo mayores de 18 años, y una sola cuenta por DNI y por correo.
-5. **Verificación de identidad:** foto del frente del DNI (no se guarda ni se envía), verificación facial simulada y declaración de que el DNI es propio.
+4. Solo mayores de 18 años, fechas reales dentro de un rango lógico, y una sola cuenta por DNI y por correo.
+5. **Verificación de identidad:** fotos de la parte delantera y trasera del DNI (no se guardan ni se envían), cámara con análisis facial **simulado** y declaración de que el DNI es propio.
 6. Código de activación mostrado en pantalla; **3 códigos incorrectos** obligan a empezar de nuevo.
-7. El DNI y la contraseña se guardan como resumen PBKDF2-SHA256.
+7. El DNI y la contraseña se guardan como resumen PBKDF2-SHA256; cada contraseña usa una sal propia.
 
 Límite honesto: todo ocurre en el navegador, así que alguien con conocimientos técnicos podría saltarse estos controles. Una versión real debe verificar la identidad en un servidor contra el servicio oficial.
 
@@ -97,10 +103,16 @@ Enlace para saltar al contenido, navegación por teclado, foco visible, etiqueta
 
 ## Pruebas
 
-Con el sitio abierto, ejecuta en la consola del navegador:
+Aceptación (30 historias core y escenarios adicionales): con el sitio abierto, ejecuta en la consola del navegador. Restablece los datos de prueba de ese navegador.
 
 ```js
 var s = document.createElement("script"); s.src = "./tests/aceptacion.js"; s.onload = () => CA_PRUEBAS.ejecutar().then(console.table); document.body.append(s);
+```
+
+Proxy de IA (Node, sin llamar al servicio real):
+
+```bash
+node tests/worker.test.mjs
 ```
 
 Ver [resultados](docs/pruebas-aceptacion.md) y [trazabilidad](docs/trazabilidad.md).

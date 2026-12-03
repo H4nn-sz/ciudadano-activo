@@ -1,6 +1,7 @@
 /* =========================================================
    aceptacion.js — Pruebas de aceptación de las 30 Historias
-   de Usuario core (escenarios Gherkin 1 y 2).
+   de Usuario core (escenarios Gherkin 1 y 2) y escenarios
+   adicionales y de seguridad.
    Uso: abrir el sitio, abrir la consola del navegador y pegar:
      var s = document.createElement("script"); s.src = "./tests/aceptacion.js"; s.onload = () => CA_PRUEBAS.ejecutar().then(console.table); document.body.append(s);
    (La política CSP impide usar $.getScript.)

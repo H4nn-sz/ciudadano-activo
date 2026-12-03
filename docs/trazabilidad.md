@@ -4,7 +4,7 @@ HU → sección de la Landing Page → archivo y función que la implementa.
 
 | HU | Historia | Dónde verla | Código |
 |---|---|---|---|
-| HU-001 | Registro verificado con DNI y cuenta única | Iniciar sesión › Registrarme | `js/modules/autenticacion.js` · `registrar`, `activar` |
+| HU-001 | Registro verificado con DNI y cuenta única | Iniciar sesión › Registrarme | `js/modules/autenticacion.js` · `registrar`, `activar`; `js/modules/camara.js` · `verificar` |
 | HU-002 | Inicio de sesión ciudadano con bloqueo | Iniciar sesión | `js/modules/autenticacion.js` · `ingresar` |
 | HU-003 | Acreditación de líder vecinal | Mi panel › Líder vecinal | `js/modules/panel.js` · `vistas.liderazgo` |
 | HU-004 | Acceso de autoridad con 2FA | Iniciar sesión › Autoridad | `js/modules/autenticacion.js` · `ingresarAutoridad` |
