@@ -116,3 +116,8 @@ node tests/worker.test.mjs
 ```
 
 Ver [resultados](docs/pruebas-aceptacion.md) y [trazabilidad](docs/trazabilidad.md).
+
+## Ciberseguridad
+
+- [Informe Red Team](docs/informe-red-team.pdf): hallazgos, evidencia y gravedad.
+- [Informe Blue Team](docs/informe-blue-team.pdf): defensas, verificación y riesgo residual.
