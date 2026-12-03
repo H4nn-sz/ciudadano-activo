@@ -894,3 +894,6 @@ html.modo-oscuro .articulo-argumentos > div + div { background: #3a2f10; }
 .contexto div { padding: .75rem 1rem; border-left: 4px solid var(--dorado-texto); border-radius: var(--radio-s); background: var(--fondo-2); }
 .contexto dt { font-weight: 700; }
 .contexto dd { margin: .25rem 0 0; }
+
+/* ---------- Fotos del equipo ---------- */
+.integrante__foto { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid var(--borde); }
