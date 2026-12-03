@@ -5,28 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ciudadano Activo: plataforma independiente de deliberación ciudadano-legislativa.">
   <meta name="theme-color" content="#0b3b60">
-  <script>try { if (localStorage.getItem("ca.oscuro") === "si" && localStorage.getItem("ca.contraste") !== "si") { document.documentElement.classList.add("modo-oscuro"); } } catch (e) { /* sin almacenamiento */ }</script>
-  <!-- GitHub Pages no permite configurar cabeceras HTTP propias. La directiva CSP
-       frame-ancestors solo surte efecto si llega como cabecera real: los navegadores
-       la ignoran si se declara en <meta> (hallazgo CA-2026-03). Por eso la mitigación
-       real contra clickjacking es el framebuster de script.js, no esta etiqueta. -->
+  <!-- Política de seguridad de contenido (OWASP A05). GitHub Pages no permite cabeceras propias, por eso va en <meta>;
+       «frame-ancestors» no funciona aquí y el enmarcado se controla en js/core/inicio.js (CA-2026-03). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://civica.giancarlogarcia09011.workers.dev; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <!-- Mitigación de clickjacking (CA-2026-03): GitHub Pages no permite enviar la
-       cabecera X-Frame-Options/CSP real. El framebuster clásico (top.location = ...)
-       se probó contra un iframe cruzado y Chrome lo bloquea por política propia
-       ("Unsafe attempt to initiate navigation ... without a user gesture"), así que
-       no sirve como mitigación. La que sí funciona es ocultar el contenido con CSS
-       hasta confirmar que la página no está enmarcada, porque eso no necesita
-       permiso de navegación entre orígenes. -->
   <style>html.posible-marco-externo { display: none !important; }</style>
-  <script>
-    (function () {
-      var oculto = false;
-      try { oculto = window.top !== window.self; }
-      catch (e) { oculto = true; }   // acceso a window.top bloqueado: también está enmarcada
-      if (oculto) { document.documentElement.classList.add("posible-marco-externo"); }
-    })();
-  </script>
+  <script src="./js/core/inicio.js"></script>
   <title>Ciudadano Activo | Opina antes, no después</title>
   <link rel="icon" href="./assets/images/brand/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -352,11 +336,11 @@
       </div>
       <h2 class="titulo-bloque">Nuestro equipo</h2>
       <ul class="equipo">
-          <li><img class="integrante__foto" src="./assets/images/equipo/sebastian-challco.jpg" alt="Foto de Sebastian del Piero Challco Zapata" width="96" height="96" loading="lazy"><div><h3>Sebastian del Piero Challco Zapata</h3><p class="integrante__rol">Líder del equipo</p><p>Escenarios To-Be e historias de usuario</p></div></li>
-          <li><img class="integrante__foto" src="./assets/images/equipo/giancarlo-garcia.jpg" alt="Foto de Giancarlo Gadiel Garcia Chiara" width="96" height="96" loading="lazy"><div><h3>Giancarlo Gadiel Garcia Chiara</h3><p class="integrante__rol">Segundo líder</p><p>Diseño UX/UI: flujos, wireframes y mockups</p></div></li>
-          <li><img class="integrante__foto" src="./assets/images/equipo/christian-alvites.jpg" alt="Foto de Christian Miguelangel Alvites Tovar" width="96" height="96" loading="lazy"><div><h3>Christian Miguelangel Alvites Tovar</h3><p class="integrante__rol">Integrante</p><p>Impact Mapping y Product Backlog</p></div></li>
-          <li><img class="integrante__foto" src="./assets/images/equipo/andy-huapaya.jpg" alt="Foto de Andy Farid Huapaya Antayhua" width="96" height="96" loading="lazy"><div><h3>Andy Farid Huapaya Antayhua</h3><p class="integrante__rol">Integrante</p><p>Perfil de la startup y de la solución</p></div></li>
-          <li><img class="integrante__foto" src="./assets/images/equipo/gonzalo-mendoza.jpg" alt="Foto de Gonzalo Enrique Mendoza Huarco" width="96" height="96" loading="lazy"><div><h3>Gonzalo Enrique Mendoza Huarco</h3><p class="integrante__rol">Integrante</p><p>Análisis de referentes y levantamiento de requisitos</p></div></li>
+          <li><img class="integrante__foto" src="./assets/images/equipo/sebastian-challco.jpg" alt="Foto de Sebastian del Piero Challco Zapata" width="96" height="96" loading="lazy"><div><h3>Sebastian del Piero Challco Zapata</h3><p class="integrante__rol">Líder del equipo</p></div></li>
+          <li><img class="integrante__foto" src="./assets/images/equipo/giancarlo-garcia.jpg" alt="Foto de Giancarlo Gadiel Garcia Chiara" width="96" height="96" loading="lazy"><div><h3>Giancarlo Gadiel Garcia Chiara</h3><p class="integrante__rol">Segundo líder</p></div></li>
+          <li><img class="integrante__foto" src="./assets/images/equipo/christian-alvites.jpg" alt="Foto de Christian Miguelangel Alvites Tovar" width="96" height="96" loading="lazy"><div><h3>Christian Miguelangel Alvites Tovar</h3><p class="integrante__rol">Integrante</p></div></li>
+          <li><img class="integrante__foto" src="./assets/images/equipo/andy-huapaya.jpg" alt="Foto de Andy Farid Huapaya Antayhua" width="96" height="96" loading="lazy"><div><h3>Andy Farid Huapaya Antayhua</h3><p class="integrante__rol">Integrante</p></div></li>
+          <li><img class="integrante__foto" src="./assets/images/equipo/gonzalo-mendoza.jpg" alt="Foto de Gonzalo Enrique Mendoza Huarco" width="96" height="96" loading="lazy"><div><h3>Gonzalo Enrique Mendoza Huarco</h3><p class="integrante__rol">Integrante</p></div></li>
       </ul>
       <section class="contacto" aria-labelledby="titulo-contacto">
         <div class="contacto__info">
@@ -465,8 +449,8 @@
             <div class="campo"><label for="reg-digito">Dígito verificador</label><input type="text" id="reg-digito" inputmode="numeric" maxlength="1" autocomplete="off" required><p class="error" id="reg-digito-error"></p></div>
           </div>
           <div class="campos-dos">
-            <div class="campo"><label for="reg-emision">Fecha de emisión del DNI</label><input type="date" id="reg-emision" required><p class="error" id="reg-emision-error"></p></div>
-            <div class="campo"><label for="reg-nacimiento">Fecha de nacimiento</label><input type="date" id="reg-nacimiento" required><p class="error" id="reg-nacimiento-error"></p></div>
+            <div class="campo"><label for="reg-emision">Fecha de emisión del DNI</label><input type="date" id="reg-emision" min="1990-01-01" max="2099-12-31" required><p class="error" id="reg-emision-error"></p></div>
+            <div class="campo"><label for="reg-nacimiento">Fecha de nacimiento</label><input type="date" id="reg-nacimiento" min="1900-01-01" max="2099-12-31" required><p class="error" id="reg-nacimiento-error"></p></div>
           </div>
           <div class="campo"><label for="reg-correo">Correo electrónico personal</label><input type="email" id="reg-correo" autocomplete="off" required><p class="error" id="reg-correo-error"></p></div>
           <div class="campo"><label for="reg-clave">Contraseña</label><input type="password" id="reg-clave" autocomplete="new-password" aria-describedby="reg-clave-ayuda reg-clave-error" required><p class="ayuda" id="reg-clave-ayuda">Mínimo 8 caracteres, con una mayúscula y un número.</p><p class="error" id="reg-clave-error"></p></div>
@@ -477,14 +461,17 @@
           <button type="submit" class="btn btn--principal btn--bloque">Crear cuenta</button>
         </form>
         <form id="form-reg-identidad" novalidate hidden>
-          <p class="ayuda"><strong>Verifica que el DNI es tuyo.</strong> La foto solo se revisa en tu navegador: no se guarda ni se envía.</p>
-          <div class="campo"><label class="soltar" for="reg-foto"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Arrastra la foto del frente de tu DNI</strong><span class="soltar__ayuda">o haz clic para elegirla · JPG o PNG, máx. 5 MB</span><input type="file" class="soltar__input" id="reg-foto" accept="image/jpeg,image/png"></label><p class="error" id="reg-foto-error"></p></div>
+          <p class="ayuda"><strong>Verifica que el DNI es tuyo.</strong> Sube las dos caras de tu DNI. Las fotos y la cámara solo se usan en tu navegador: no se guardan ni se envían.</p>
+          <div class="campos-dos dni-lados">
+            <div class="campo"><label class="soltar" for="reg-foto"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Parte delantera del DNI</strong><span class="soltar__ayuda">arrastra la foto o haz clic · JPG o PNG, máx. 5 MB</span><input type="file" class="soltar__input" id="reg-foto" accept="image/jpeg,image/png"></label><p class="error" id="reg-foto-error"></p></div>
+            <div class="campo"><label class="soltar" for="reg-dorso"><span class="soltar__icono" aria-hidden="true" data-icono="image"></span><strong>Parte trasera del DNI</strong><span class="soltar__ayuda">arrastra la foto o haz clic · JPG o PNG, máx. 5 MB</span><input type="file" class="soltar__input" id="reg-dorso" accept="image/jpeg,image/png"></label><p class="error" id="reg-dorso-error"></p></div>
+          </div>
           <div class="verificacion">
-            <div><strong>Verificación facial</strong><p class="ayuda" id="reg-facial-estado" role="status">Pendiente: sube primero la foto de tu DNI.</p></div>
+            <div><strong>Verificación facial</strong><p class="ayuda" id="reg-facial-estado" role="status">Pendiente: sube primero las dos caras de tu DNI.</p></div>
             <button type="button" class="btn btn--secundario" id="btn-reg-facial" disabled>Iniciar</button>
           </div>
           <label class="opcion"><input type="checkbox" id="reg-declaro"> Declaro que el DNI es mío y que los datos son verdaderos.</label>
-          <p class="ayuda">En este proyecto la verificación facial se simula.</p>
+          <p class="ayuda">El análisis del rostro es una simulación.</p>
           <p class="mensaje-formulario" id="reg-identidad-mensaje" role="alert"></p>
           <button type="submit" class="btn btn--principal btn--bloque">Continuar</button>
         </form>
@@ -513,7 +500,7 @@
           <p class="ayuda">Esta cuenta tiene poder de decisión en la plataforma, por eso se exige una verificación de identidad adicional.</p>
           <div class="campos-dos">
             <div class="campo"><label for="aut-dni">DNI del titular</label><input type="text" id="aut-dni" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="error" id="aut-dni-error"></p></div>
-            <div class="campo"><label for="aut-nacimiento">Fecha de nacimiento</label><input type="date" id="aut-nacimiento" required><p class="error" id="aut-nacimiento-error"></p></div>
+            <div class="campo"><label for="aut-nacimiento">Fecha de nacimiento</label><input type="date" id="aut-nacimiento" min="1900-01-01" max="2099-12-31" required><p class="error" id="aut-nacimiento-error"></p></div>
           </div>
           <div class="verificacion">
             <div><strong>Verificación facial</strong><p class="ayuda" id="facial-estado" role="status">Pendiente: prueba de vida y comparación con el DNI.</p></div>
@@ -523,7 +510,7 @@
             <div><strong>Videoconfirmación</strong><p class="ayuda" id="video-estado" role="status">Pendiente: confirmación con un operador de validación.</p></div>
             <button type="button" class="btn btn--secundario" id="btn-video" disabled>Solicitar</button>
           </div>
-          <p class="ayuda">La verificación facial y la videoconfirmación se simulan en este entorno.</p>
+          <p class="ayuda">El análisis del rostro y la videoconfirmación son una simulación.</p>
           <p class="mensaje-formulario" id="identidad-mensaje" role="alert"></p>
           <button type="submit" class="btn btn--principal btn--bloque">Ingresar al Panel de Autoridad</button>
         </form>
@@ -640,6 +627,7 @@
   <script src="./js/core/pdf.js"></script>
   <script src="./js/core/almacen.js"></script>
   <script src="./js/core/validaciones.js"></script>
+  <script src="./js/modules/camara.js"></script>
   <script src="./js/modules/autenticacion.js"></script>
   <script src="./js/modules/iniciativas.js"></script>
   <script src="./js/modules/muro.js"></script>

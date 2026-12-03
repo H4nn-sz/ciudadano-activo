@@ -11,6 +11,15 @@ CA.util = (function () {
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* Direcciones admitidas en src/href: rutas del propio sitio, https e imágenes incrustadas.
+     Cualquier otra (javascript:, data:text/html…) se descarta. Devuelve el valor ya escapado. */
+  function direccionValida(u) {
+    u = String(u === undefined || u === null ? "" : u);
+    return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) ||
+      (/^(\.\/|assets\/|#|https:\/\/|blob:)/.test(u) && !/["'<>\\\u0000-\u001f]/.test(u));
+  }
+  function urlSegura(u) { return direccionValida(u) ? esc(u) : ""; }
+
   function normalizar(texto) {
     return String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   }
@@ -44,37 +53,49 @@ CA.util = (function () {
 
   function numero(n) { return Number(n).toLocaleString("es-PE"); }
 
-  function codigo() { return String(Math.floor(100000 + Math.random() * 900000)); }
+  /* Entero uniforme entre 0 y max-1 con el generador criptográfico del navegador (CWE-330) */
+  function aleatorio(max) {
+    var caja = new Uint32Array(1), tope = Math.floor(4294967296 / max) * max;
+    do { window.crypto.getRandomValues(caja); } while (caja[0] >= tope);
+    return caja[0] % max;
+  }
+
+  function codigo() { return String(100000 + aleatorio(900000)); }
 
   function identificador(prefijo) {
-    return prefijo + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    return prefijo + "-" + Date.now().toString(36) + aleatorio(1e9).toString(36);
+  }
+
+  /* Sal nueva de 128 bits para cada contraseña (CWE-759) */
+  function nuevaSal() {
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
   }
 
   /* Derivación lenta (PBKDF2-SHA256, 150 000 iteraciones) para no guardar DNI ni
-     contraseñas en claro. No sustituye a un backend: en un sistema real, el DNI y
-     la contraseña se verifican en servidor con sal propia por usuario. Aquí solo
-     busca elevar el costo de un ataque de fuerza bruta sobre el dato guardado en
-     este navegador frente a un hash simple sin iterar (hallazgo CA-2026-01). */
+     contraseñas en claro. Las contraseñas usan una sal propia por cuenta; el DNI
+     usa solo la sal del sitio porque hay que poder buscar la cuenta con él. No
+     sustituye a un servidor (hallazgo CA-2026-01). */
   var ITERACIONES_PBKDF2 = 150000;
 
-  function resumir(texto) {
+  function resumir(texto, sal) {
     var datos = "ciudadano-activo|" + texto;
-    if (window.crypto && window.crypto.subtle) {
-      return window.crypto.subtle.importKey("raw", new TextEncoder().encode(datos), "PBKDF2", false, ["deriveBits"])
-        .then(function (clave) {
-          return window.crypto.subtle.deriveBits({
-            name: "PBKDF2", hash: "SHA-256", iterations: ITERACIONES_PBKDF2,
-            salt: new TextEncoder().encode("ciudadano-activo.sal.v1")
-          }, clave, 256);
-        }).then(function (bits) {
-          return Array.prototype.map.call(new Uint8Array(bits), function (b) {
-            return ("0" + b.toString(16)).slice(-2);
-          }).join("");
-        });
+    if (!(window.crypto && window.crypto.subtle)) {
+      /* Sin criptografía segura no se degrada a un resumen débil: se rechaza */
+      return Promise.reject(new Error("Este navegador no ofrece criptografía segura. Abre el sitio por https o desde localhost."));
     }
-    var h = 0;
-    for (var i = 0; i < datos.length; i++) { h = (h * 31 + datos.charCodeAt(i)) | 0; }
-    return Promise.resolve("s" + h);
+    return window.crypto.subtle.importKey("raw", new TextEncoder().encode(datos), "PBKDF2", false, ["deriveBits"])
+      .then(function (clave) {
+        return window.crypto.subtle.deriveBits({
+          name: "PBKDF2", hash: "SHA-256", iterations: ITERACIONES_PBKDF2,
+          salt: new TextEncoder().encode("ciudadano-activo.sal.v1" + (sal ? "|" + sal : ""))
+        }, clave, 256);
+      }).then(function (bits) {
+        return Array.prototype.map.call(new Uint8Array(bits), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      });
   }
 
   /* Aviso flotante anunciado a lectores de pantalla (role="status") */
@@ -234,7 +255,7 @@ CA.util = (function () {
     return nombres[n % nombres.length] + " " + APELLIDOS[(n * 7) % APELLIDOS.length];
   };
   CA.nombreAleatorio = function () {
-    return NOMBRES[Math.floor(Math.random() * NOMBRES.length)] + " " + APELLIDOS[Math.floor(Math.random() * APELLIDOS.length)];
+    return NOMBRES[aleatorio(NOMBRES.length)] + " " + APELLIDOS[aleatorio(APELLIDOS.length)];
   };
 
   /* ---------- Zona para arrastrar y soltar archivos ---------- */
@@ -242,6 +263,18 @@ CA.util = (function () {
     return "<label class='soltar' for='" + id + "'><span class='soltar__icono' aria-hidden='true'>" + CA.icono("image") + "</span><strong>" + titulo + "</strong>" +
       "<span class='soltar__ayuda'>" + ayuda + "</span><input type='file' id='" + id + "' class='soltar__input' " + (atributos || "") + "></label>";
   }
+  /* Muestra la imagen elegida dentro de su zona */
+  function vistaEnZona(entrada, direccion, alt) {
+    var $z = $(entrada).closest(".soltar");
+    quitarVista($z);
+    $z.addClass("soltar--con-vista").prepend($("<img class='soltar__vista'>").attr({ src: direccion, alt: alt }));
+  }
+  function quitarVista(sel) {
+    var $s = $(sel);
+    $s.find(".soltar__vista").remove();
+    $s.find(".soltar").addBack(".soltar").removeClass("soltar--con-vista");
+  }
+
   $(document).on("dragenter dragover", ".soltar", function (e) { e.preventDefault(); $(this).addClass("soltar--encima"); });
   $(document).on("dragleave dragend", ".soltar", function (e) { if (!this.contains(e.originalEvent.relatedTarget)) { $(this).removeClass("soltar--encima"); } });
   $(document).on("drop", ".soltar", function (e) {
@@ -275,11 +308,11 @@ CA.util = (function () {
   }
 
   return {
-    zonaSoltar: zonaSoltar, reducirImagen: reducirImagen,
+    zonaSoltar: zonaSoltar, vistaEnZona: vistaEnZona, quitarVista: quitarVista, reducirImagen: reducirImagen,
     avatar: avatar, perfilDe: perfilDe,
-    esc: esc, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
+    esc: esc, urlSegura: urlSegura, direccionValida: direccionValida, normalizar: normalizar, formatoFecha: formatoFecha, formatoFechaHora: formatoFechaHora,
     diasRestantes: diasRestantes, diasHabiles: diasHabiles, numero: numero, codigo: codigo,
-    identificador: identificador, resumir: resumir, aviso: aviso, marcarError: marcarError,
+    identificador: identificador, resumir: resumir, nuevaSal: nuevaSal, aviso: aviso, marcarError: marcarError,
     limpiarErrores: limpiarErrores, abrirModal: abrirModal, cerrarModal: cerrarModal, mensaje: mensaje,
     descargarTexto: descargarTexto, opciones: opciones, cascada: cascada, fijarUbicacion: fijarUbicacion
   };

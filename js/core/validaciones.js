@@ -21,6 +21,38 @@ CA.validar = {
       return "El archivo supera el límite máximo de " + CA.config.maximoMB + " MB.";
     }
     return "";
+  },
+
+  /* Fecha real con año de 4 dígitos y dentro de un rango (valores en formato AAAA-MM-DD) */
+  fecha: function (valor, nombre, desde, hasta) {
+    if (!valor) { return "Escribe " + nombre + " completa."; }
+    var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+    var d = p && new Date(Number(p[1]), Number(p[2]) - 1, Number(p[3]));
+    if (!p || d.getMonth() !== Number(p[2]) - 1) { return "La fecha no es válida: el año debe tener 4 dígitos."; }
+    var ver = function (f) { return f.split("-").reverse().join("/"); };
+    if (valor < desde || valor > hasta) { return "La fecha debe estar entre " + ver(desde) + " y " + ver(hasta) + "."; }
+    return "";
+  },
+
+  hoy: function () {
+    var d = new Date(), dos = function (n) { return ("0" + n).slice(-2); };
+    return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate());
+  },
+
+  /* La extensión no prueba nada: se leen los primeros bytes del archivo (CWE-434).
+     Devuelve una promesa con el mensaje de error, o "" si el contenido coincide. */
+  contenido: function (archivo) {
+    var FIRMAS = {
+      pdf: [[0x25, 0x50, 0x44, 0x46, 0x2D]], png: [[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]],
+      jpg: [[0xFF, 0xD8, 0xFF]], jpeg: [[0xFF, 0xD8, 0xFF]]
+    };
+    var ext = archivo.name.split(".").pop().toLowerCase();
+    var mal = "El contenido del archivo no corresponde a un " + ext.toUpperCase() + " válido.";
+    return archivo.slice(0, 8).arrayBuffer().then(function (buffer) {
+      var b = new Uint8Array(buffer);
+      var ok = (FIRMAS[ext] || []).some(function (f) { return f.every(function (x, k) { return b[k] === x; }); });
+      return ok ? "" : mal;
+    }).catch(function () { return "No se pudo leer el archivo."; });
   }
 };
 
@@ -49,7 +81,7 @@ class Moderador {
 
   esPublicidad(texto) {
     var t = CA.util.normalizar(texto);
-    if (/(https?:\/\/|www\.|\.(com|net|xyz|ru|top)\b)/.test(t)) { return true; }
+    if (/(https?:\/\/|www\.|\.(com|net|org|pe|io|info|xyz|ru|top|ly|shop|online|site)\b)/.test(t)) { return true; }
     for (var i = 0; i < this.publicidad.length; i++) {
       if (t.indexOf(this.publicidad[i]) !== -1) { return true; }
     }

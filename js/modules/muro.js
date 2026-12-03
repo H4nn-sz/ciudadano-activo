@@ -62,13 +62,13 @@ CA.muro = (function () {
     var mia = u && p.autorSeudonimo && p.autorSeudonimo === u.seudonimo && !p.respuesta;
     var eliminar = mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar='" + p.id + "'>" + CA.icono("trash") + "Eliminar publicación<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></button>" : "";
     return "<article class='tarjeta propuesta' id='" + p.id + "' tabindex='-1'>" +
-      (principal ? "<img class='propuesta__foto' src='" + principal.url + "' alt='" + U.esc(principal.alt) + "' loading='lazy'>" : "") +
+      (principal ? "<img class='propuesta__foto' src='" + U.urlSegura(principal.url) + "' alt='" + U.esc(principal.alt) + "' loading='lazy'>" : "") +
       "<div class='propuesta__cuerpo'><div class='propuesta__autor'>" + U.avatar((U.perfilDe(p.autorSeudonimo) || {}).foto) +
       "<p><strong>" + U.esc(p.autor) + "</strong><br><span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
       "<span class='etiqueta " + (abierta ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
-      "<h3><a href='#/muro/" + p.id + "'>" + U.esc(p.titulo) + "</a></h3><p class='propuesta__resumen'>" + U.esc(p.problema) + "</p>" +
+      "<h3><a href='#/muro/" + U.esc(p.id) + "'>" + U.esc(p.titulo) + "</a></h3><p class='propuesta__resumen'>" + U.esc(p.problema) + "</p>" +
       (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) + progreso(p) +
-      "<div class='acciones'><a class='btn btn--principal' href='#/muro/" + p.id + "'>Ver propuesta<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></a>" +
+      "<div class='acciones'><a class='btn btn--principal' href='#/muro/" + U.esc(p.id) + "'>Ver propuesta<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></a>" +
       "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" + eliminar +
       "<span class='meta propuesta__debate'>" + CA.icono("message") + totalDebate(p) + " en el debate</span></div></div></article>";
   }
@@ -212,13 +212,13 @@ CA.muro = (function () {
     else { zona = "<div class='apoyo'><p>Lee la propuesta completa antes de apoyarla. Tu apoyo se registra de forma seudónima y cuenta una sola vez.</p><button type='button' class='btn btn--principal' data-apoyar='" + p.id + "'>" + CA.icono("thumb-up") + "Apoyar esta propuesta</button></div>"; }
     var mia = u && p.autorSeudonimo && p.autorSeudonimo === u.seudonimo && !p.respuesta;
     $("#contenido-propuesta").html(
-      (p.evidencias[0] ? "<img class='detalle__foto' src='" + p.evidencias[0].url + "' alt='" + U.esc(p.evidencias[0].alt) + "'>" : "") +
+      (p.evidencias[0] ? "<img class='detalle__foto' src='" + U.urlSegura(p.evidencias[0].url) + "' alt='" + U.esc(p.evidencias[0].alt) + "'>" : "") +
       "<div class='detalle-propuesta'><div class='propuesta__autor'>" + U.avatar((U.perfilDe(p.autorSeudonimo) || {}).foto) +
       "<p><strong>" + U.esc(p.autor) + "</strong><br><span class='meta'>" + U.esc(p.distrito) + " · " + U.formatoFecha(p.creada) + " · " + p.id + "</span></p>" +
       "<span class='etiqueta " + (p.estado === "Reuniendo apoyos" ? "etiqueta--consulta" : "etiqueta--respondida") + "'>" + U.esc(p.estado) + "</span></div>" +
       "<h2 id='titulo-propuesta'>" + U.esc(p.titulo) + "</h2>" +
       "<h3>El problema</h3><p>" + U.esc(p.problema) + "</p><h3>La propuesta</h3><p>" + U.esc(p.solucion) + "</p>" +
-      (p.evidencias.length > 1 ? "<div class='miniaturas'>" + p.evidencias.slice(1).map(function (x) { return "<figure><img src='" + x.url + "' alt='" + U.esc(x.alt) + "'></figure>"; }).join("") + "</div>" : "") +
+      (p.evidencias.length > 1 ? "<div class='miniaturas'>" + p.evidencias.slice(1).map(function (x) { return "<figure><img src='" + U.urlSegura(x.url) + "' alt='" + U.esc(x.alt) + "'></figure>"; }).join("") + "</div>" : "") +
       (p.pdf ? "<p class='meta'>" + CA.icono("file") + " " + U.esc(p.pdf) + "</p>" : "") +
       (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) + progreso(p) + zona +
       "<div class='acciones'><button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" +
@@ -301,7 +301,7 @@ CA.muro = (function () {
 
   function pintarMiniaturas() {
     $("#miniaturas").html(imagenes.map(function (m, k) {
-      return "<figure><img src='" + m.url + "' alt='" + U.esc(m.alt) + "'><label for='alt-" + k + "'>Texto alternativo</label>" +
+      return "<figure><img src='" + U.urlSegura(m.url) + "' alt='" + U.esc(m.alt) + "'><label for='alt-" + k + "'>Texto alternativo</label>" +
         "<input type='text' id='alt-" + k + "' data-alt='" + k + "' value='" + U.esc(m.alt) + "'>" +
         "<button type='button' class='enlace' data-quitar-imagen='" + k + "'>Quitar</button></figure>";
     }).join(""));
@@ -333,8 +333,12 @@ CA.muro = (function () {
     if (!a) { return; }
     var error = V.archivo(a, ["pdf"], "Solo se permiten documentos PDF.");
     if (error) { U.marcarError("prop-pdf", error); this.value = ""; return; }
-    documento = a.name;
-    $("#prop-pdf-estado").text("Documento listo: " + a.name);
+    var entrada = this;
+    V.contenido(a).then(function (problema) {
+      if (problema) { U.marcarError("prop-pdf", problema); entrada.value = ""; return; }
+      documento = a.name;
+      $("#prop-pdf-estado").text("Documento listo: " + a.name);
+    });
   }
 
   /* Fecha desde la que la persona puede volver a publicar (o null si ya puede) */

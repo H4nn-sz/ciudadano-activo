@@ -21,7 +21,7 @@ CA.panel = (function () {
   function listaAvisos(lista) {
     if (!lista.length) { return "<li class='nota'>Todavía no tienes notificaciones.</li>"; }
     return lista.map(function (n) {
-      return "<li class='" + (n.leida ? "" : "sin-leer") + "'><a href='" + n.enlace + "' data-notificacion='" + n.id + "'><strong>" + U.esc(n.texto) + "</strong><span>" + U.esc(n.detalle) + " · " + U.formatoFechaHora(n.fecha) + (n.leida ? "" : " · Nueva") + "</span></a></li>";
+      return "<li class='" + (n.leida ? "" : "sin-leer") + "'><a href='" + U.urlSegura(n.enlace) + "' data-notificacion='" + n.id + "'><strong>" + U.esc(n.texto) + "</strong><span>" + U.esc(n.detalle) + " · " + U.formatoFechaHora(n.fecha) + (n.leida ? "" : " · Nueva") + "</span></a></li>";
     }).join("");
   }
 
@@ -85,7 +85,7 @@ CA.panel = (function () {
       "<fieldset><legend>Temas</legend><div class='opciones'>" + CA.temas.map(function (t) { return "<label class='opcion'><input type='checkbox' name='alerta-tema' value='" + t + "'" + (a.temas.indexOf(t) !== -1 ? " checked" : "") + "> " + t + "</label>"; }).join("") + "</div></fieldset>" +
       "<div class='campo'><label for='alerta-frecuencia'>Frecuencia</label><select id='alerta-frecuencia'><option value='inmediata'" + (a.frecuencia === "inmediata" ? " selected" : "") + ">Inmediata</option><option value='semanal'" + (a.frecuencia === "semanal" ? " selected" : "") + ">Resumen semanal</option></select></div>" +
       "<p class='mensaje-formulario' id='alerta-mensaje' role='alert'></p><button type='submit' class='btn btn--principal'>Guardar alertas</button></form>" +
-      "<h2>Correos simulados</h2><ul class='lista-avisos'>" + (correos.length ? correos.map(function (c) { return "<li><a href='" + c.enlace + "'><strong>" + U.esc(c.asunto) + "</strong><span>" + U.esc(c.cuerpo) + "</span></a></li>"; }).join("") : "<li class='nota'>Aún no se enviaron correos.</li>") + "</ul>";
+      "<h2>Correos simulados</h2><ul class='lista-avisos'>" + (correos.length ? correos.map(function (c) { return "<li><a href='" + U.urlSegura(c.enlace) + "'><strong>" + U.esc(c.asunto) + "</strong><span>" + U.esc(c.cuerpo) + "</span></a></li>"; }).join("") : "<li class='nota'>Aún no se enviaron correos.</li>") + "</ul>";
   };
 
   vistas.notificaciones = function () { return "<h2>Notificaciones</h2><ul class='lista-avisos'>" + listaAvisos(mias()) + "</ul>"; };
@@ -147,16 +147,16 @@ CA.panel = (function () {
       "<h2>Mis consultas</h2><div class='tabla-desliza'><table><thead><tr><th scope='col'>Iniciativa</th><th scope='col'>Estado</th><th scope='col'>Participantes</th><th scope='col'>Acciones</th></tr></thead><tbody>" +
       propias(a).map(function (i) {
         var revision = CA.iniciativas.estado(i).clase === "revision", titulo = i.id + " · " + U.esc(i.titulo);
-        return "<tr><th scope='row'>" + (revision ? "<a href='#/panel/responder/" + i.id + "'>" + titulo + "</a>" : titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + i.id + "'>Ver</a>" +
-          (revision ? " · <a href='#/panel/responder/" + i.id + "'>Responder</a>" : "") + " · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";
+        return "<tr><th scope='row'>" + (revision ? "<a href='#/panel/responder/" + U.esc(i.id) + "'>" + titulo + "</a>" : titulo) + "</th><td>" + CA.iniciativas.estado(i).texto + "</td><td>" + CA.bd.resultados(i.id).participantes + "</td><td><a href='#/iniciativas/" + U.esc(i.id) + "'>Ver</a>" +
+          (revision ? " · <a href='#/panel/responder/" + U.esc(i.id) + "'>Responder</a>" : "") + " · <button type='button' class='enlace' data-editar-comparativo='" + i.id + "'>Editar comparativo</button></td></tr>";
       }).join("") + "</tbody></table></div>" +
       (borradores.length ? "<h2>Borradores en revisión editorial</h2><ul class='lista-avisos'>" + borradores.map(function (b) {
         return "<li><div><strong>" + U.esc(b.codigo + " · " + b.titulo) + "</strong><span>En revisión editorial independiente · apertura programada al validarse · cierre " + U.formatoFecha(b.cierre) + "</span></div><button type='button' class='btn btn--texto' data-validar='" + b.codigo + "'>Demostración: validar ficha editorial</button></li>";
       }).join("") + "</ul>" : "") +
       "<h2>Propuestas vecinales con meta alcanzada</h2><ul class='lista-avisos'>" + (metas.length ? metas.map(function (p) {
         var info = "<strong>" + U.esc(p.titulo) + "</strong><span>" + U.numero(p.apoyos) + " apoyos · " + U.esc(p.distrito) + " · " + U.esc(p.estado) + "</span>";
-        return "<li class='fila-accion'><a href='#/muro/" + p.id + "'>" + info + "</a>" +
-          (p.respuesta ? "<span class='etiqueta etiqueta--respondida'>Respondida</span>" : "<a class='btn btn--secundario' href='#/panel/responder/" + p.id + "'>Responder<span class='solo-lector'> a " + U.esc(p.titulo) + "</span></a>") + "</li>";
+        return "<li class='fila-accion'><a href='#/muro/" + U.esc(p.id) + "'>" + info + "</a>" +
+          (p.respuesta ? "<span class='etiqueta etiqueta--respondida'>Respondida</span>" : "<a class='btn btn--secundario' href='#/panel/responder/" + U.esc(p.id) + "'>Responder<span class='solo-lector'> a " + U.esc(p.titulo) + "</span></a>") + "</li>";
       }).join("") : "<li class='nota'>" + (distrital ? "Ninguna por ahora." : "Las propuestas vecinales son distritales: las atiende la alcaldía de cada distrito, por eso este despacho no las recibe.") + "</li>") + "</ul>";
   };
 
@@ -167,7 +167,7 @@ CA.panel = (function () {
       "<div class='campo'><label for='bor-codigo'>Código de expediente</label><input type='text' id='bor-codigo' value='" + codigo + "' placeholder='" + codigo + "' aria-describedby='bor-codigo-ayuda bor-codigo-error'><p class='ayuda' id='bor-codigo-ayuda'>Sugerido con el prefijo " + prefijo(a) + "-; puedes modificarlo.</p><p class='error' id='bor-codigo-error'></p></div></div>" +
       "<div class='campos-dos'><div class='campo'><label for='bor-tema'>Tema</label><select id='bor-tema'></select><p class='error' id='bor-tema-error'></p></div>" +
       "<div class='campo'><label for='bor-ambito'>Ámbito territorial</label><select id='bor-ambito'></select><p class='error' id='bor-ambito-error'></p></div></div>" +
-      "<div class='campo'><label for='bor-cierre'>Fecha límite de consulta (mínimo 5 días hábiles)</label><input type='date' id='bor-cierre'><p class='error' id='bor-cierre-error'></p></div>" +
+      "<div class='campo'><label for='bor-cierre'>Fecha límite de consulta (mínimo 5 días hábiles)</label><input type='date' id='bor-cierre' max='2099-12-31'><p class='error' id='bor-cierre-error'></p></div>" +
       "<div class='campo'><label for='bor-pdf'>Texto articulado en PDF (máx. 5 MB)</label><input type='file' id='bor-pdf' accept='.pdf'><p class='error' id='bor-pdf-error'></p></div>" +
       "<fieldset><legend>Borrador de ficha en lenguaje claro</legend><div class='campo'><label for='bor-propone'>¿Qué propone?</label><textarea id='bor-propone' rows='2' maxlength='600'></textarea><p class='error' id='bor-propone-error'></p></div>" +
       "<div class='campo'><label for='bor-afecta'>¿A quién afecta?</label><textarea id='bor-afecta' rows='2' maxlength='600'></textarea><p class='error' id='bor-afecta-error'></p></div>" +
@@ -316,7 +316,7 @@ CA.panel = (function () {
     var ok = [
       U.marcarError("bor-titulo", V.obligatorio(d.titulo, "Título")), U.marcarError("bor-codigo", errorCodigo),
       U.marcarError("bor-tema", V.obligatorio(d.tema, "Tema")), U.marcarError("bor-ambito", V.obligatorio(d.ambito, "Ámbito territorial")),
-      U.marcarError("bor-cierre", errorCierre),
+      U.marcarError("bor-cierre", (d.cierre && V.fecha(d.cierre, "la fecha límite", V.hoy(), (new Date().getFullYear() + 2) + "-12-31")) || errorCierre),
       U.marcarError("bor-pdf", archivo ? V.archivo(archivo, ["pdf"], "El articulado debe ser un PDF.") : "Adjunta el texto articulado en PDF."),
       U.marcarError("bor-propone", largo(d.propone, "¿Qué propone?")), U.marcarError("bor-afecta", largo(d.afecta, "¿A quién afecta?")), U.marcarError("bor-costo", largo(d.costo, "de impacto o costo"))
     ].every(Boolean);
@@ -324,7 +324,11 @@ CA.panel = (function () {
     d.autoridad = a.id;
     d.cierre = new Date(d.cierre + "T23:59:00").toISOString();
     d.archivo = archivo.name;
-    leerPdf(archivo).then(function (contenido) {
+    V.contenido(archivo).then(function (problema) {
+      if (problema) { U.marcarError("bor-pdf", problema); return null; }
+      return leerPdf(archivo);
+    }).then(function (contenido) {
+      if (contenido === null) { return; }
       d.pdf = contenido;
       CA.bd.datos.borradores.push(d);
       CA.bd.guardar();
@@ -382,6 +386,13 @@ CA.panel = (function () {
       U.marcarError("res-documento", archivo ? V.archivo(archivo, ["pdf"], "El documento debe ser un PDF.") : "")
     ].every(Boolean);
     if (!ok) { return; }
+    (archivo ? V.contenido(archivo) : Promise.resolve("")).then(function (problema) {
+      if (problema) { U.marcarError("res-documento", problema); return; }
+      enviarRespuesta(a, id, archivo, r);
+    });
+  }
+
+  function enviarRespuesta(a, id, archivo, r) {
     var ahora = new Date().toISOString(), firma = a.nombre + " · " + a.cargo + " · " + (a.comision || a.jurisdiccion);
     if (/^PV-/.test(id)) {
       var prop = CA.bd.propuesta(id);
@@ -505,7 +516,18 @@ CA.panel = (function () {
       var a = this.files[0];
       var error = a ? V.archivo(a, ["pdf", "png", "jpg", "jpeg"], "Solo se permiten archivos en formato PDF, PNG o JPG") : "";
       U.marcarError("lider-archivo", error);
-      if (error) { this.value = ""; }
+      $(this).siblings(".vista-adjunto").remove();
+      if (error) { this.value = ""; return; }
+      if (!a) { return; }
+      var entrada = this;
+      V.contenido(a).then(function (problema) {
+        if (problema) { U.marcarError("lider-archivo", problema); entrada.value = ""; return; }
+        if (/^image\//.test(a.type)) {
+          var lector = new FileReader();
+          lector.onload = function () { $(entrada).after($("<img class='vista-adjunto' alt='Vista previa del documento'>").attr("src", lector.result)); };
+          lector.readAsDataURL(a);
+        }
+      });
     });
     $p.on("submit", "#form-lider", function (e) {
       e.preventDefault();
@@ -513,10 +535,13 @@ CA.panel = (function () {
       var ok = [U.marcarError("lider-organizacion", V.obligatorio(org, "Nombre de la organización")),
         U.marcarError("lider-archivo", a ? V.archivo(a, ["pdf", "png", "jpg", "jpeg"], "Solo se permiten archivos en formato PDF, PNG o JPG") : "Adjunta tu resolución o acta.")].every(Boolean);
       if (!ok) { return; }
-      CA.sesion.usuario().lider = { estado: "En revisión", organizacion: org, archivo: a.name, fecha: new Date().toISOString() };
-      CA.bd.guardar();
-      pintar();
-      U.aviso("Solicitud enviada: En revisión. Plazo máximo de 48 horas hábiles.");
+      V.contenido(a).then(function (problema) {
+        if (problema) { U.marcarError("lider-archivo", problema); return; }
+        CA.sesion.usuario().lider = { estado: "En revisión", organizacion: org, archivo: a.name, fecha: new Date().toISOString() };
+        CA.bd.guardar();
+        pintar();
+        U.aviso("Solicitud enviada: En revisión. Plazo máximo de 48 horas hábiles.");
+      });
     });
     $p.on("click", "#btn-aprobar-lider", function () { CA.sesion.usuario().lider.estado = "Aprobado"; CA.bd.guardar(); pintar(); U.aviso("Perfil verificado como Líder Vecinal."); });
     $p.on("click", "[data-editar-comparativo]", function () {
@@ -527,10 +552,13 @@ CA.panel = (function () {
       e.preventDefault();
       var a = $("#doc-tecnico")[0].files[0];
       if (!U.marcarError("doc-tecnico", a ? V.archivo(a, ["pdf"], "El documento debe ser un PDF.") : "Adjunta el documento técnico.")) { return; }
-      CA.bd.datos.reportes.push({ fecha: new Date().toISOString(), documento: a.name });
-      CA.bd.guardar();
-      U.cerrarModal("modal-mensaje");
-      U.aviso("Documentación enviada al equipo editorial.");
+      V.contenido(a).then(function (problema) {
+        if (problema) { U.marcarError("doc-tecnico", problema); return; }
+        CA.bd.datos.reportes.push({ fecha: new Date().toISOString(), documento: a.name });
+        CA.bd.guardar();
+        U.cerrarModal("modal-mensaje");
+        U.aviso("Documentación enviada al equipo editorial.");
+      });
     });
     $p.on("submit", "#form-borrador", enviarBorrador);
     $p.on("click", "[data-validar]", function () { validarBorrador($(this).data("validar")); });

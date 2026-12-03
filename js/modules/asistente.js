@@ -14,7 +14,7 @@ CA.asistente = (function () {
   /* Base de conocimiento: claves ya sin tildes ni mayúsculas */
   var BASE = [
     { claves: ["registr", "crear cuenta", "crear mi cuenta", "nueva cuenta", "darme de alta", "inscrib"],
-      r: "Pulsa «Iniciar sesión» y elige «Registrarme». Te pediremos tu DNI de 8 dígitos, el dígito verificador, la fecha de emisión, tu fecha de nacimiento (solo mayores de 18), un correo personal y una contraseña (mínimo 8 caracteres, con una mayúscula y un número). Después verificas tu identidad con una foto del frente del DNI (no se guarda) y una verificación facial simulada, y escribes el código de activación. Tras 3 intentos fallidos el registro se bloquea 15 minutos. Hay una sola cuenta por DNI.",
+      r: "Pulsa «Iniciar sesión» y elige «Registrarme». Te pediremos tu DNI de 8 dígitos, el dígito verificador, la fecha de emisión, tu fecha de nacimiento (solo mayores de 18), un correo personal y una contraseña (mínimo 8 caracteres, con una mayúscula y un número). Después verificas tu identidad con fotos de la parte delantera y trasera del DNI (no se guardan) y un análisis de tu rostro con la cámara, que es una simulación,, y escribes el código de activación. Tras 3 intentos fallidos el registro se bloquea 15 minutos. Hay una sola cuenta por DNI.",
       ir: [["Ir a registrarme", "registro"]] },
     { claves: ["iniciar sesion", "acceder", "entrar", "ingresar", "login", "no puedo entrar"],
       r: "Pulsa «Iniciar sesión», elige «Acceder» y luego «Ciudadano» (o «Parlamentario o autoridad»). Tras 5 intentos fallidos el acceso se bloquea 15 minutos por seguridad.",
@@ -59,7 +59,7 @@ CA.asistente = (function () {
       r: "En Parlamentarios encuentras al Poder Ejecutivo y a los senadores y diputados del periodo 2026–2031 agrupados por bancada, con datos de Wikipedia. La plataforma no les atribuye opiniones ni iniciativas, y ellos solo observan las consultas y propuestas ciudadanas; no reciben mensajes.",
       ir: [["Ir a Parlamentarios", "#/parlamentarios"]] },
     { claves: ["soy autoridad", "acceso institucional", "2fa", "doble factor", "verificacion facial", "biometri", "alcalde", "despacho"],
-      r: "Las autoridades acceden con «Iniciar sesión › Acceder › Parlamentario o autoridad»: correo institucional (.gob.pe), contraseña, código 2FA y una verificación de identidad con DNI, fecha de nacimiento, verificación facial y videoconfirmación." },
+      r: "Las autoridades acceden con «Iniciar sesión › Acceder › Parlamentario o autoridad»: correo institucional (.gob.pe), contraseña, código 2FA y una verificación de identidad con DNI, fecha de nacimiento, análisis del rostro con la cámara (simulado) y videoconfirmación." },
     { claves: ["neutral", "sesgo", "pros y contras", "a favor y en contra", "imparcial", "editorial"],
       r: "El análisis «A favor y en contra» lo redacta un equipo editorial cívico independiente; la autoridad que propone la norma no puede editarlo. Si ves un posible sesgo, usa «Reportar posible sesgo editorial»." },
     { claves: ["cerrar sesion", "salir", "inactiv", "sesion expir"],
@@ -370,7 +370,7 @@ CA.asistente = (function () {
   /* Consulta a la IA (Groq vía proxy). Devuelve una promesa; si falla, se usa la respuesta por reglas */
   function consultarIA(texto) {
     var mensajes = historial.filter(function (m) { return !m.pensando; }).slice(-6).map(function (m) {
-      return { role: m.de === "yo" ? "user" : "assistant", content: m.texto };
+      return { role: m.de === "yo" ? "user" : "assistant", content: String(m.texto).slice(0, 400) };
     });
     var ctl = window.AbortController ? new AbortController() : null;
     var corte = window.setTimeout(function () { if (ctl) { ctl.abort(); } }, 12000);

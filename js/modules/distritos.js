@@ -107,7 +107,7 @@ CA.distritos = (function () {
     return "<ul class='criticas'>" + orden.map(function (c) {
       var ultimo = lista.filter(function (r) { return r.categoria === c; }).sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); })[0];
       return "<li><strong>" + U.esc(c) + "</strong><span>" + cuenta[c] + (cuenta[c] === 1 ? " reporte vecino" : " reportes vecinos") + " · último: «" + U.esc(ultimo.titulo) + "»</span></li>";
-    }).join("") + (propuestas.length ? "<li><strong>Propuestas reuniendo apoyos</strong><span>" + propuestas.length + " en el Muro ciudadano: " + propuestas.slice(0, 2).map(function (p) { return "<a href='#/muro/" + p.id + "'>" + U.esc(p.titulo) + "</a>"; }).join(", ") + "</span></li>" : "") + "</ul>";
+    }).join("") + (propuestas.length ? "<li><strong>Propuestas reuniendo apoyos</strong><span>" + propuestas.length + " en el Muro ciudadano: " + propuestas.slice(0, 2).map(function (p) { return "<a href='#/muro/" + U.esc(p.id) + "'>" + U.esc(p.titulo) + "</a>"; }).join(", ") + "</span></li>" : "") + "</ul>";
   }
 
   /* Tarjeta de la autoridad del distrito: el alcalde o la alcaldesa */
@@ -154,7 +154,7 @@ CA.distritos = (function () {
       "<section class='tarjeta'><h2>Autoridad del distrito</h2>" + tarjetaAlcaldia(nombre, i, alcaldia) + "</section>" +
       "<section class='tarjeta'><h2>Situaciones que más reportan los vecinos</h2>" + criticas(nombre) + "<p class='meta'>Se calcula con los reportes publicados en este foro y las propuestas del Muro. Son datos de demostración.</p></section>" +
       "</div><div><section class='tarjeta'><h2>" + (metro ? "Iniciativas nacionales" : "Iniciativas del distrito") + "</h2><ul class='lista-enlaces'>" + (iniciativas.length ? iniciativas.slice(0, 6).map(function (x) {
-        return "<li><a href='#/iniciativas/" + x.id + "'><strong>" + U.esc(x.titulo) + "</strong><span class='meta'>" + U.esc(x.id) + " · " + U.esc(x.tema) + "</span></a></li>";
+        return "<li><a href='#/iniciativas/" + U.esc(x.id) + "'><strong>" + U.esc(x.titulo) + "</strong><span class='meta'>" + U.esc(x.id) + " · " + U.esc(x.tema) + "</span></a></li>";
       }).join("") : "<li class='nota'>Sin iniciativas por ahora.</li>") + "</ul></section></div></div>" +
       "<section class='foro' aria-labelledby='titulo-foro'><h2 id='titulo-foro'>Foro de " + U.esc(nombre) + "</h2>" +
       "<p class='subtitulo'>Fotos y reportes del día a día enviados por los vecinos. Un encargado los revisa antes de publicarlos.</p>" +
@@ -277,7 +277,7 @@ CA.distritos = (function () {
       if (a.size > CA.config.maximoMB * 1048576) { U.marcarError("rep-foto", "La imagen supera " + CA.config.maximoMB + " MB."); return; }
       leerFoto(a).then(function (url) {
         fotoReporte = url;
-        $("#rep-vista").html("<img class='reporte__vista' src='" + url + "' alt='Vista previa de tu foto'>");
+        $("#rep-vista").html("<img class='reporte__vista' src='" + U.urlSegura(url) + "' alt='Vista previa de tu foto'>");
         $("#campo-rep-alt").prop("hidden", false);
       }).catch(function () { U.marcarError("rep-foto", "No se pudo leer la imagen."); });
     });

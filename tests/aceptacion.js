@@ -2,7 +2,8 @@
    aceptacion.js — Pruebas de aceptación de las 30 Historias
    de Usuario core (escenarios Gherkin 1 y 2).
    Uso: abrir el sitio, abrir la consola del navegador y pegar:
-     $.getScript("./tests/aceptacion.js", () => CA_PRUEBAS.ejecutar());
+     var s = document.createElement("script"); s.src = "./tests/aceptacion.js"; s.onload = () => CA_PRUEBAS.ejecutar().then(console.table); document.body.append(s);
+   (La política CSP impide usar $.getScript.)
    Atención: restablece los datos de prueba del navegador.
    ========================================================= */
 window.CA_PRUEBAS = (function () {
@@ -17,9 +18,30 @@ window.CA_PRUEBAS = (function () {
   async function enviar(sel) { $(sel).trigger("submit"); await espera(160); }
   function archivo(sel, nombre, bytes, tipo) {
     var dt = new DataTransfer();
-    dt.items.add(new File([new Uint8Array(bytes)], nombre, { type: tipo }));
+    /* Archivo de prueba con la firma real de su tipo */
+    var datos = new Uint8Array(bytes), firma = { pdf: [37, 80, 68, 70, 45], png: [137, 80, 78, 71, 13, 10, 26, 10], jpg: [255, 216, 255], jpeg: [255, 216, 255] }[nombre.split(".").pop().toLowerCase()];
+    if (firma && datos.length >= firma.length) { datos.set(firma); }
+    dt.items.add(new File([datos], nombre, { type: tipo }));
     $(sel)[0].files = dt.files;
     $(sel).trigger("change");
+  }
+  /* Cámara y fotos de DNI de prueba: la cámara real no se enciende durante las pruebas */
+  function camaraDePrueba() {
+    var lienzo = document.createElement("canvas"); lienzo.width = 320; lienzo.height = 240;
+    lienzo.getContext("2d").fillRect(0, 0, 320, 240);
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: function () { return Promise.resolve(lienzo.captureStream(5)); } } });
+  }
+  async function fotoDni(sel, color) {
+    var lienzo = document.createElement("canvas"); lienzo.width = 400; lienzo.height = 250;
+    var c = lienzo.getContext("2d"); c.fillStyle = color; c.fillRect(0, 0, 400, 250);
+    var blob = await new Promise(function (r) { lienzo.toBlob(r, "image/png"); });
+    var dt = new DataTransfer(); dt.items.add(new File([blob], color + ".png", { type: "image/png" }));
+    $(sel)[0].files = dt.files; $(sel).trigger("change"); await espera(500);
+  }
+  async function rostro(boton) {
+    camaraDePrueba();
+    $(boton).trigger("click");
+    for (var k = 0; k < 40 && $(boton).text() !== "Verificado"; k++) { await espera(250); }
   }
   function salir() { if (CA.sesion.usuario() || CA.sesion.autoridad()) { CA.sesion.cerrar(); } $(".modal").each(function () { CA.util.cerrarModal(this.id); }); }
   async function ciudadano() {
@@ -28,6 +50,7 @@ window.CA_PRUEBAS = (function () {
     CA.sesion.abrir("ingreso");
     llenar({ "ingreso-dni": "11111111", "ingreso-clave": "Demo1234" });
     await enviar("#form-ingreso");
+    for (var k = 0; k < 30 && !CA.sesion.usuario(); k++) { await espera(150); }   // PBKDF2 tarda según el equipo
     exigir(CA.sesion.usuario(), "no se pudo iniciar la sesión de prueba");
   }
   async function conConsentimiento() {
@@ -45,7 +68,7 @@ window.CA_PRUEBAS = (function () {
     exigir(!$("#form-identidad").prop("hidden"), "no pidió la verificación de identidad de " + correo);
     var cuenta = CA.autoridades.filter(function (a) { return a.correo === correo; })[0];
     llenar({ "aut-dni": cuenta.dni, "aut-nacimiento": cuenta.nacimiento });
-    $("#btn-facial").trigger("click"); await espera(800);
+    await rostro("#btn-facial");
     $("#btn-video").trigger("click"); await espera(800);
     await enviar("#form-identidad");
     exigir(CA.sesion.autoridad(), "no ingresó la autoridad " + correo);
@@ -72,10 +95,12 @@ window.CA_PRUEBAS = (function () {
     llenar(datos); await enviar("#form-registro"); await espera(300);
     exigir(!$("#form-reg-identidad").prop("hidden") && $("#form-otp").prop("hidden"), "no pidió verificar la identidad");
     await enviar("#form-reg-identidad");
-    exigir(/foto del frente/.test(texto("#reg-foto-error")), "continuó sin foto del DNI");
-    archivo("#reg-foto", "dni.png", 2048, "image/png"); await enviar("#form-reg-identidad");
+    exigir(/delantera/.test(texto("#reg-foto-error")) && /trasera/.test(texto("#reg-dorso-error")), "continuó sin las fotos del DNI");
+    await fotoDni("#reg-foto", "navy");
+    exigir($("#btn-reg-facial").prop("disabled") && $("#form-reg-identidad .soltar__vista").length === 1, "no mostró la imagen o habilitó la cámara con una sola cara");
+    await fotoDni("#reg-dorso", "olive"); await enviar("#form-reg-identidad");
     exigir(/verificación facial/.test(texto("#reg-identidad-mensaje")), "continuó sin verificación facial");
-    $("#btn-reg-facial").trigger("click"); await espera(800); await enviar("#form-reg-identidad");
+    await rostro("#btn-reg-facial"); await enviar("#form-reg-identidad");
     exigir(/declaración/.test(texto("#reg-identidad-mensaje")), "continuó sin la declaración");
     $("#reg-declaro").prop("checked", true); await enviar("#form-reg-identidad");
     exigir(!$("#form-otp").prop("hidden"), "no pidió el código OTP");
@@ -138,7 +163,7 @@ window.CA_PRUEBAS = (function () {
     exigir(!$("#form-identidad").prop("hidden") && !CA.sesion.autoridad(), "no pidió la verificación de identidad");
     llenar({ "aut-dni": "10203040", "aut-nacimiento": "1974-06-18" }); await enviar("#form-identidad");
     exigir(/Completa la verificación facial/.test(texto("#identidad-mensaje")) && !CA.sesion.autoridad(), "dejó entrar sin verificación facial");
-    $("#btn-facial").trigger("click"); await espera(800); $("#btn-video").trigger("click"); await espera(800);
+    await rostro("#btn-facial"); $("#btn-video").trigger("click"); await espera(800);
     llenar({ "aut-dni": "99999999" }); await enviar("#form-identidad");
     exigir(/no coinciden/.test(texto("#identidad-mensaje")) && !CA.sesion.autoridad(), "aceptó datos personales ajenos");
     await autoridad("alcaldia@surco.gob.pe");
@@ -603,6 +628,62 @@ window.CA_PRUEBAS = (function () {
     await enviar("#form-contacto");
     exigir(!$("#contacto-listo").prop("hidden") && /Gracias, Ana/.test(texto("#resultado-contacto")), "no confirmó el envío");
     $("#btn-otro-mensaje").trigger("click");
+  });
+
+  caso("HU-001", "Fechas imposibles se rechazan en el registro", async function () {
+    exigir(CA.validar.fecha("202222-01-01", "la fecha", "1900-01-01", CA.validar.hoy()) !== "", "aceptó un año de 6 dígitos");
+    exigir(CA.validar.fecha("2021-02-30", "la fecha", "1900-01-01", CA.validar.hoy()) !== "", "aceptó un día inexistente");
+    exigir(CA.validar.fecha("2099-01-01", "la fecha", "1900-01-01", CA.validar.hoy()) !== "", "aceptó una fecha futura");
+    exigir(CA.validar.fecha("2020-03-15", "la fecha", "1900-01-01", CA.validar.hoy()) === "", "rechazó una fecha válida");
+    salir(); await espera(); CA.sesion.abrir("registro");
+    llenar({ "reg-emision": "2050-01-01", "reg-nacimiento": "1850-01-01" }); await enviar("#form-registro");
+    exigir(/entre/.test(texto("#reg-emision-error")) && /entre/.test(texto("#reg-nacimiento-error")), "no marcó las fechas fuera de rango");
+    salir();
+  });
+
+  caso("SEG-V03", "Datos alterados no ejecutan código y la CSP bloquea el código en línea", async function () {
+    window.__seg = 0;
+    var mala = "x' onerror='window.__seg=1";
+    CA.bd.datos.comentarios.push({ id: "seg'1", iniciativaId: "ORD-0142", articulo: 1, postura: "<img src=x onerror=window.__seg=2>", alias: "Prueba", autor: "z", fecha: new Date().toISOString(), utiles: [], noUtiles: [], respuestas: [], texto: "prueba", distrito: "Santiago de Surco", fotos: [mala, "javascript:window.__seg=3"] });
+    await detalle("ORD-0142", "debate");
+    await espera(400);
+    exigir(window.__seg === 0, "se ejecutó código desde un atributo: " + window.__seg);
+    CA.bd.sanear();
+    var c = CA.bd.datos.comentarios[CA.bd.datos.comentarios.length - 1];
+    exigir(c.id === "seg1" && !c.fotos.length && c.postura === "Observo", "no se limpiaron los datos alterados");
+    CA.bd.datos.comentarios.pop();
+    $("body").append("<img id='seg-img' src='./no-existe.png' onerror='window.__seg=4'>");
+    await espera(500); $("#seg-img").remove();
+    exigir(window.__seg === 0, "la CSP no bloqueó el manejador en línea");
+    exigir(CA.util.urlSegura("javascript:alert(1)") === "" && CA.util.urlSegura("data:text/html,x") === "" && CA.util.urlSegura("./assets/a.jpg") !== "", "filtro de direcciones incorrecto");
+  });
+
+  caso("SEG-V05", "La dirección de la página no cambia el plazo de inactividad", async function () {
+    var antes = window.location.pathname + window.location.search + window.location.hash;
+    salir(); await espera(); window.history.replaceState(null, "", "?inactividad=1#/inicio");
+    try {
+      await ciudadano(); await espera(1600); $("body").trigger("click"); document.body.click(); await espera();
+      exigir(CA.sesion.usuario(), "el parámetro acortó o alteró la sesión");
+    } finally { window.history.replaceState(null, "", antes); }
+  });
+
+  caso("SEG-V07", "Cada contraseña tiene su propia sal y las cuentas antiguas se actualizan", async function () {
+    salir(); await espera();
+    var u = CA.bd.datos.usuarios.filter(function (x) { return x.id === "u-demo"; })[0];
+    exigir(/^[0-9a-f]{32}$/.test(u.sal || ""), "la cuenta no tiene sal propia");
+    var otra = await CA.util.resumir("Demo1234", CA.util.nuevaSal());
+    exigir(otra !== u.clave, "dos cuentas con la misma contraseña tendrían el mismo resumen");
+    delete u.sal; u.clave = await CA.util.resumir("Demo1234");
+    await ciudadano(); await espera(900);
+    exigir(u.sal && u.clave === await CA.util.resumir("Demo1234", u.sal), "no actualizó la cuenta antigua");
+  });
+
+  caso("SEG-V08", "Se rechaza un archivo cuyo contenido no coincide con su extensión", async function () {
+    var falso = new File(["esto no es un pdf"], "falso.pdf", { type: "application/pdf" });
+    var bueno = new File(["%PDF-1.7 prueba"], "bueno.pdf", { type: "application/pdf" });
+    exigir(/no corresponde/.test(await CA.validar.contenido(falso)), "aceptó un PDF falso");
+    exigir(await CA.validar.contenido(bueno) === "", "rechazó un PDF válido");
+    exigir(CA.moderador.esPublicidad("visita mitienda.pe ahora"), "no detectó un dominio .pe");
   });
 
   caso("HU-029", "Debates con varias personas en iniciativas y propuestas", async function () {

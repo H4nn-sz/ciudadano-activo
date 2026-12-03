@@ -15,7 +15,7 @@ CA.contenido = (function () {
   }
 
   function retrato(x, clase) {
-    return x.foto ? "<img class='" + clase + "' src='" + x.foto + "' alt='' loading='lazy'>" : "<span class='" + clase + " sin-foto' aria-hidden='true'>" + U.esc(iniciales(x.nombre)) + "</span>";
+    return x.foto ? "<img class='" + clase + "' src='" + U.urlSegura(x.foto) + "' alt='' loading='lazy'>" : "<span class='" + clase + " sin-foto' aria-hidden='true'>" + U.esc(iniciales(x.nombre)) + "</span>";
   }
 
   /* Los cargos de gobierno que además son legisladores se referencian por id */
@@ -49,7 +49,7 @@ CA.contenido = (function () {
     $("#tendencias-inicio").html(abiertas.slice(1, 4).map(CA.iniciativas.tarjeta).join(""));
 
     var jefa = CA.gobierno[0];
-    $("#presidencia-inicio").html("<article class='presidencia'><img src='" + jefa.foto + "' alt='Fotografía de " + U.esc(jefa.nombre) + "' loading='lazy'><div><p class='presidencia__cargo'>" + U.esc(jefa.cargo) + "</p><h3>" + U.esc(jefa.nombre) + "</h3><p>" + U.esc(jefa.resena) + "</p>" + botones(jefa, "btn--secundario") + "</div></article>");
+    $("#presidencia-inicio").html("<article class='presidencia'><img src='" + U.urlSegura(jefa.foto) + "' alt='Fotografía de " + U.esc(jefa.nombre) + "' loading='lazy'><div><p class='presidencia__cargo'>" + U.esc(jefa.cargo) + "</p><h3>" + U.esc(jefa.nombre) + "</h3><p>" + U.esc(jefa.resena) + "</p>" + botones(jefa, "btn--secundario") + "</div></article>");
     var voceros = CA.legisladores.filter(function (l) { return l.camara === "Senado" && l.portavoz; })
       .sort(function (a, b) { return CA.bancadas.indexOf(bancada(a.bancada)) - CA.bancadas.indexOf(bancada(b.bancada)); });
     $("#rostros-inicio").html(voceros.map(function (x) {
@@ -106,7 +106,7 @@ CA.contenido = (function () {
       (a.distrito && a.distrito !== "Distrito nacional" && !a.cargo ? "<dt>Representa a</dt><dd>" + U.esc(a.distrito) + "</dd>" : "");
     U.mensaje(a.nombre, "<div class='ficha-persona'>" + retrato(a, "ficha-persona__foto") + "<div><p><strong>" + U.esc(cargo) + "</strong></p>" + (a.resena ? "<p>" + U.esc(a.resena) + "</p>" : "") + "</div></div>" +
       (datos ? "<dl class='datos'>" + datos + "</dl>" : "") +
-      "<p><a href='" + (a.fuente || CA.fuenteListas) + "' data-externo='Wikipedia'>Fuente: Wikipedia</a></p>" +
+      "<p><a href='" + U.urlSegura((a.fuente || CA.fuenteListas)) + "' data-externo='Wikipedia'>Fuente: Wikipedia</a></p>" +
       "<p class='meta'>Perfil informativo. Esta persona no participa en la plataforma ni se le atribuyen iniciativas u opiniones.</p>");
   }
 
@@ -115,7 +115,7 @@ CA.contenido = (function () {
       U.mensaje("Términos y datos personales", CA.terminos.TEXTO);
     } else if (tipo === "creditos") {
       U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web. Las fotos de los alcaldes distritales son las publicadas en la página de funcionarios de cada municipalidad en gob.pe (portal del Estado peruano) o, en algunos casos, del portal de la municipalidad, de Wikipedia o de medios periodísticos (TV Perú, Panamericana, Exitosa), con el enlace a la fuente en cada ficha. Los retratos de senadores y diputados son las fotografías oficiales publicadas por el Congreso de la República en sus portales (diputados.congreso.gob.pe y senado.congreso.gob.pe); algunas provienen de Wikipedia, donde figuran su autoría y licencia (enlace «Fuente» en la ficha).</p><ul class='creditos'>" + CA.creditos.map(function (c) {
-        return "<li><a href='" + c.url + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
+        return "<li><a href='" + U.urlSegura(c.url) + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
       }).join("") + "</ul>");
     } else {
       U.mensaje("Declaración de accesibilidad", "<p>El diseño toma como referencia WCAG 2.1 nivel AA:</p><ul><li>Navegación completa con teclado y foco visible.</li><li>Enlace para saltar al contenido.</li><li>Etiquetas y mensajes de error asociados a cada campo.</li><li>Estados con texto, no solo color.</li><li>Opciones de alto contraste y texto grande.</li><li>Áreas táctiles de al menos 44 × 44 px.</li></ul>");

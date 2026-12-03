@@ -100,7 +100,7 @@ Enlace para saltar al contenido, navegación por teclado, foco visible, etiqueta
 Con el sitio abierto, ejecuta en la consola del navegador:
 
 ```js
-$.getScript("./tests/aceptacion.js", () => CA_PRUEBAS.ejecutar().then(console.table));
+var s = document.createElement("script"); s.src = "./tests/aceptacion.js"; s.onload = () => CA_PRUEBAS.ejecutar().then(console.table); document.body.append(s);
 ```
 
 Ver [resultados](docs/pruebas-aceptacion.md) y [trazabilidad](docs/trazabilidad.md).

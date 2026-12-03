@@ -110,7 +110,7 @@ CA.iniciativas = (function () {
   }
 
   function foto(i, clase) {
-    return i.imagen ? "<img" + (clase ? " class='" + clase + "'" : "") + " src='" + i.imagen + "' alt='" + U.esc(i.imagenAlt || "") + "' loading='lazy'>" : "";
+    return i.imagen ? "<img" + (clase ? " class='" + clase + "'" : "") + " src='" + U.urlSegura(i.imagen) + "' alt='" + U.esc(i.imagenAlt || "") + "' loading='lazy'>" : "";
   }
 
   function tarjeta(i) {
@@ -121,7 +121,7 @@ CA.iniciativas = (function () {
         e.clase === "consulta" ? "" : "<span class='etiqueta etiqueta--" + e.clase + "'>" + e.texto + "</span>") + "</div></div>" +
       "<div class='iniciativa__cuerpo'>" +
       "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tema) + "</p>" +
-      "<h3><a href='#/iniciativas/" + i.id + "'>" + U.esc(i.titulo) + "</a></h3>" +
+      "<h3><a href='#/iniciativas/" + U.esc(i.id) + "'>" + U.esc(i.titulo) + "</a></h3>" +
       (i.foco ? "<p class='iniciativa__foco'>" + U.esc(i.foco) + "</p>" : "") +
       "<div class='iniciativa__pie'>" + barra(p) +
       "<p class='meta meta--fila'><span><strong>" + p[0] + " %</strong> respalda · " + U.numero(r.participantes) + " posturas</span><span>" + (enConsulta(i) ? textoCierre(i) : "Cerrada") + "</span></p>" +
@@ -293,7 +293,7 @@ CA.iniciativas = (function () {
         "<span class='acordeon__resumen'>" + U.esc(resumen) + "</span></span>" +
         "<span class='acordeon__meta'>" + U.numero(n) + " comentarios" + (n ? "<span class='acordeon__barra'>" + barra(p) + "</span>" : "") + "</span>" + CA.icono("chevron") + "</button></h3>" +
         "<div class='acordeon__cuerpo' id='art-" + a.n + "'" + (abierto ? "" : " hidden") + "><p class='articulo__texto'>" + U.esc(CA.articuloExtenso(i, a).breve) + "</p>" +
-        "<p><a class='enlace-flecha' href='#/iniciativas/" + i.id + "/articulo/" + a.n + "'>Leer artículo " + a.n + " completo " + CA.icono("arrow-right") + "</a></p>" +
+        "<p><a class='enlace-flecha' href='#/iniciativas/" + U.esc(i.id) + "/articulo/" + a.n + "'>Leer artículo " + a.n + " completo " + CA.icono("arrow-right") + "</a></p>" +
         (n ? "<p class='meta'>Lo que opinan quienes comentaron este artículo:</p>" + barraPosturas(valores) : "<p class='meta'>Aún nadie opinó sobre este artículo. Sé la primera persona.</p>") +
         "<button type='button' class='btn btn--principal' data-comentar='" + a.n + "'>Opinar sobre este artículo</button></div></section>";
     }).join("") + "</div>";
@@ -352,7 +352,7 @@ CA.iniciativas = (function () {
         var perfil = U.perfilDe(c.autor) || (c.resumen ? { ocupacion: c.resumen } : null);
         var rol = perfil ? (perfil.ocupacion || "") : "";
         var quien = [rol, c.distrito ? "Vecino de " + c.distrito : ""].filter(Boolean).join(" · ");
-        return "<li>" + U.avatar(perfil && perfil.foto) + "<div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta " + (c.externo ? "etiqueta--externa" : "etiqueta--p" + POSTURAS.indexOf(c.postura)) + "'>" + (c.externo ? "Observación · otro distrito" : c.postura) + "</span><span class='meta'>" + (c.articulo ? "Artículo " + c.articulo : "General") + " · " + U.formatoFecha(c.fecha) + "</span>" +
+        return "<li>" + U.avatar(perfil && perfil.foto) + "<div><p class='comentario__cabecera'><strong>" + U.esc(c.alias) + "</strong><span class='etiqueta " + (c.externo ? "etiqueta--externa" : "etiqueta--p" + POSTURAS.indexOf(c.postura)) + "'>" + (c.externo ? "Observación · otro distrito" : U.esc(c.postura)) + "</span><span class='meta'>" + (c.articulo ? "Artículo " + c.articulo : "General") + " · " + U.formatoFecha(c.fecha) + "</span>" +
           (mio ? "<button type='button' class='comentario__borrar' data-eliminar-comentario='" + c.id + "' aria-label='Eliminar mi comentario' title='Eliminar mi comentario'>" + CA.icono("trash") + "</button>" : "") + "</p>" +
           (quien ? "<p class='comentario__perfil'>" + U.esc(quien) + "</p>" : "") + (perfil && perfil.resumen ? "<p class='comentario__perfil comentario__perfil--resumen'>" + U.esc(perfil.resumen) + "</p>" : "") + "<p>" + U.esc(c.texto) + "</p>" + fotosHtml(c.fotos, c.alias) +
           "<div class='comentario__acciones'><button type='button' class='chip' data-util='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + c.utiles.length + "</button>" +
@@ -458,11 +458,11 @@ CA.iniciativas = (function () {
     var x = CA.articuloExtenso(i, a), aut = CA.autoridadDelAmbito(i), k = i.articulos.indexOf(a);
     var v = CA.bd.aportes(id).filas[k].valores, total = v[0] + v[1] + v[2];
     var base = "#/iniciativas/" + id + "/articulo/";
-    function paso(art, texto, clase) { return art ? "<a class='articulo-nav__paso " + clase + "' href='" + base + art.n + "'><span>" + texto + "</span><strong>Artículo " + art.n + ". " + U.esc(art.titulo) + "</strong></a>" : "<span></span>"; }
+    function paso(art, texto, clase) { return art ? "<a class='articulo-nav__paso " + clase + "' href='" + U.esc(base) + art.n + "'><span>" + texto + "</span><strong>Artículo " + art.n + ". " + U.esc(art.titulo) + "</strong></a>" : "<span></span>"; }
     function lista(titulo, items) { return "<h2>" + titulo + "</h2><ul>" + items.map(function (t) { return "<li>" + U.esc(t) + "</li>"; }).join("") + "</ul>"; }
     $("#contenido-articulo").html(
-      "<nav class='migas' aria-label='Ruta'><a href='#/iniciativas'>Iniciativas</a> › <a href='#/iniciativas/" + id + "'>" + U.esc(i.id) + "</a> › <span aria-current='page'>Artículo " + a.n + "</span></nav>" +
-      "<header class='articulo-portada'><img src='" + i.imagen + "' alt='" + U.esc(i.imagenAlt || "") + "'><div class='articulo-portada__texto'><p>" + U.esc(i.titulo) + "</p><h1 id='titulo-articulo'>Artículo " + a.n + ". " + U.esc(a.titulo) + "</h1><p>" + CA.icono("map-pin") + U.esc(ambito(i)) + " · " + U.esc(i.tema) + "</p></div></header>" +
+      "<nav class='migas' aria-label='Ruta'><a href='#/iniciativas'>Iniciativas</a> › <a href='#/iniciativas/" + U.esc(id) + "'>" + U.esc(i.id) + "</a> › <span aria-current='page'>Artículo " + a.n + "</span></nav>" +
+      "<header class='articulo-portada'><img src='" + U.urlSegura(i.imagen) + "' alt='" + U.esc(i.imagenAlt || "") + "'><div class='articulo-portada__texto'><p>" + U.esc(i.titulo) + "</p><h1 id='titulo-articulo'>Artículo " + a.n + ". " + U.esc(a.titulo) + "</h1><p>" + CA.icono("map-pin") + U.esc(ambito(i)) + " · " + U.esc(i.tema) + "</p></div></header>" +
       "<div class='articulo-columnas'><div class='articulo-cuerpo'>" +
       "<section class='articulo-simple'><h2>En palabras simples</h2><p>" + U.esc(x.simple) + "</p></section>" +
       "<h2>Texto completo del artículo</h2><ol class='articulo-incisos'>" + x.incisos.map(function (t, m) { return "<li" + (m === 0 ? " class='articulo-incisos__base'" : "") + "><span>" + a.n + "." + (m + 1) + "</span><p>" + U.esc(t) + "</p></li>"; }).join("") + "</ol>" +
@@ -485,11 +485,11 @@ CA.iniciativas = (function () {
   /* ---------- Fotos adjuntas en el debate ---------- */
   var adjuntos = [], adjuntoRespuesta = "";
   function miniAdjuntos() {
-    return adjuntos.map(function (f, k) { return "<figure><img src='" + f + "' alt='Foto adjunta " + (k + 1) + "'><button type='button' class='btn btn--texto btn--peligro' data-quitar-adjunto='" + k + "'>" + CA.icono("x") + "Quitar</button></figure>"; }).join("");
+    return adjuntos.map(function (f, k) { return "<figure><img src='" + U.urlSegura(f) + "' alt='Foto adjunta " + (k + 1) + "'><button type='button' class='btn btn--texto btn--peligro' data-quitar-adjunto='" + k + "'>" + CA.icono("x") + "Quitar</button></figure>"; }).join("");
   }
   function fotosHtml(lista, alias) {
     if (!lista || !lista.length) { return ""; }
-    return "<div class='comentario__fotos'>" + lista.map(function (f, k) { return "<button type='button' data-ampliar aria-label='Ampliar foto " + (k + 1) + " de " + U.esc(alias) + "'><img src='" + f + "' alt='Foto " + (k + 1) + " aportada por " + U.esc(alias) + "' loading='lazy'></button>"; }).join("") + "</div>";
+    return "<div class='comentario__fotos'>" + lista.map(function (f, k) { return "<button type='button' data-ampliar aria-label='Ampliar foto " + (k + 1) + " de " + U.esc(alias) + "'><img src='" + U.urlSegura(f) + "' alt='Foto " + (k + 1) + " aportada por " + U.esc(alias) + "' loading='lazy'></button>"; }).join("") + "</div>";
   }
   function leerFotos(archivos, idError, maximo, hay) {
     U.marcarError(idError, "");
@@ -704,9 +704,9 @@ CA.iniciativas = (function () {
     });
     $d.on("click", "[data-quitar-adjunto]", function () { adjuntos.splice($(this).data("quitar-adjunto"), 1); $("#com-adjuntos").html(miniAdjuntos()); });
     $d.on("change", "#resp-foto", function () {
-      leerFotos(this.files, "resp-foto", 1, 0).then(function (r) { adjuntoRespuesta = r[0] || ""; $("#resp-adjunto").html(adjuntoRespuesta ? "<figure><img src='" + adjuntoRespuesta + "' alt='Foto de tu respuesta'></figure>" : ""); });
+      leerFotos(this.files, "resp-foto", 1, 0).then(function (r) { adjuntoRespuesta = r[0] || ""; $("#resp-adjunto").html(adjuntoRespuesta ? "<figure><img src='" + U.urlSegura(adjuntoRespuesta) + "' alt='Foto de tu respuesta'></figure>" : ""); });
     });
-    $d.on("click", "[data-ampliar]", function () { var img = $(this).find("img"); U.mensaje("Foto del aporte", "<img class='foto-grande' src='" + img.attr("src") + "' alt='" + U.esc(img.attr("alt")) + "'>"); });
+    $d.on("click", "[data-ampliar]", function () { var img = $(this).find("img"); U.mensaje("Foto del aporte", "<img class='foto-grande' src='" + U.urlSegura(img.attr("src")) + "' alt='" + U.esc(img.attr("alt")) + "'>"); });
     $d.on("click", "[data-responder], [data-cancelar-respuesta]", function () { adjuntoRespuesta = ""; });
     var $art = $("#vista-articulo");
     $art.on("click", "[data-opinar-articulo]", function () {

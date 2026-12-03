@@ -18,10 +18,35 @@ class Almacen {
     }
     if (guardado && (guardado.version === 3 || guardado.version === 4)) {
       this.datos = guardado;
+      this.sanear();
       this.migrar();
       return Promise.resolve();
     }
     return this.sembrar();
+  }
+
+  /* Lo guardado en el navegador no es de confianza: otra página del mismo origen
+     podría alterarlo. Antes de usarlo se limpian identificadores y direcciones. */
+  sanear() {
+    var POSTURAS = ["Respaldo", "Observo", "Rechazo", "Observación de otro distrito"];
+    function recorrer(o) {
+      if (!o || typeof o !== "object") { return; }
+      Object.keys(o).forEach(function (k) {
+        var v = o[k];
+        if (typeof v === "string") {
+          if (/^(id|iniciativaId|propuestaId)$/.test(k)) { o[k] = v.replace(/[^A-Za-z0-9_.:\-]/g, ""); }
+          else if (/^(foto|url|imagen|enlace)$/.test(k) && v && !CA.util.direccionValida(v)) { o[k] = ""; }
+          else if (k === "postura" && v && POSTURAS.indexOf(v) === -1) { o[k] = "Observo"; }
+        } else if (k === "fotos" && Array.isArray(v)) {
+          o[k] = v.filter(CA.util.direccionValida);
+        } else {
+          if (k === "articulo" && v && typeof v === "object") { return; }
+          recorrer(v);
+        }
+      });
+      if (typeof o.articulo === "string" && o.iniciativaId !== undefined) { o.articulo = Number(o.articulo) || 0; }
+    }
+    recorrer(this.datos);
   }
 
   /* Añade las iniciativas distritales nuevas sin borrar cuentas ni posturas guardadas */
@@ -82,11 +107,13 @@ class Almacen {
 
   sembrar() {
     var yo = this, iniciativasSembradas = CA.crearIniciativas();
-    return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234")]).then(function (r) {
+    var sal = CA.util.nuevaSal();
+    return Promise.all([CA.util.resumir("11111111"), CA.util.resumir("Demo1234", sal)])
+      .catch(function (e) { CA.util.aviso(e.message, "error"); return ["", ""]; }).then(function (r) {
       yo.datos = {
         version: 4,
         usuarios: [{
-          id: "u-demo", dni: r[0], clave: r[1], correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
+          id: "u-demo", dni: r[0], clave: r[1], sal: sal, correo: "persona.prueba@example.com", nombre: "Persona de Prueba Uno",
           alias: "Diego Salazar", seudonimo: "sd-demo-2048", departamento: "Lima", provincia: "Lima",
           distrito: "Santiago de Surco", temas: ["Seguridad Ciudadana"], consentimiento: null, intentos: 0,
           bloqueadoHasta: 0, lider: null, siguiendo: [], alertas: null
