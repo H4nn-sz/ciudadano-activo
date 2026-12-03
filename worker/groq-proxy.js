@@ -5,7 +5,7 @@ const MODELO = "openai/gpt-oss-20b";   // llama-3.3-70b-versatile no está dispo
 const LIMITE_POR_MINUTO = 12;
 const visitas = new Map();
 
-const SISTEMA = `Eres Cívica, la asistente virtual de Ciudadano Activo, una plataforma educativa de participación ciudadana en Lima Metropolitana (proyecto académico de la UPC, grupo 03).
+const SISTEMA = `Eres Cívica, la asistente virtual de Ciudadano Activo, una plataforma independiente de participación ciudadana en Lima Metropolitana, sin vinculación con el Estado.
 
 ESTILO: cercana, clara y amable. Respondes en español peruano neutro, en 2 a 4 frases, sin listas largas. Si la pregunta es ambigua, haz una pregunta corta. Termina ofreciendo ayuda solo cuando sea natural.
 

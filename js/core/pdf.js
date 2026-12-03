@@ -400,7 +400,7 @@ CA.pdf = (function () {
       d.vinetas(refs);
       d.y += 14;
       d.subtitulo("Sobre este documento");
-      d.texto2(["Expediente elaborado por Ciudadano Activo, proyecto académico de la Universidad Peruana de Ciencias Aplicadas, con fines de aprendizaje y deliberación. No es una norma aprobada ni un documento emitido por una municipalidad o por el Congreso de la República. El contenido de la iniciativa, sus cifras y argumentos fueron preparados para la plataforma; los datos de autoridades provienen de fuentes públicas y no se les atribuye esta propuesta."]);
+      d.texto2(["Expediente elaborado por Ciudadano Activo, plataforma independiente, con fines de información y deliberación. No es una norma aprobada ni un documento emitido por una municipalidad o por el Congreso de la República. El contenido de la iniciativa, sus cifras y argumentos fueron preparados para la plataforma; los datos de autoridades provienen de fuentes públicas y no se les atribuye esta propuesta."]);
 
       /* Índice */
       d.p = paginaIndice; d.y = M + 22;
@@ -415,7 +415,7 @@ CA.pdf = (function () {
       d.y += 10;
       d.imagen(img[5], M, d.y, A - 2 * M, 150);
 
-      return d.generar("Ciudadano Activo  |  " + i.id + "  |  Proyecto académico, documento no oficial");
+      return d.generar("Ciudadano Activo  |  " + i.id + "  |  Documento no oficial");
     });
   }
 
