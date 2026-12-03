@@ -283,8 +283,8 @@
           <form class="tarjeta formulario" id="form-propuesta" novalidate hidden>
             <h2>Nueva propuesta vecinal</h2>
             <div class="campo"><label for="prop-titulo">Título</label><input type="text" id="prop-titulo" maxlength="90" required><p class="error" id="prop-titulo-error"></p></div>
-            <div class="campo"><label for="prop-problema">Descripción del problema</label><textarea id="prop-problema" rows="3" required></textarea><p class="error" id="prop-problema-error"></p></div>
-            <div class="campo"><label for="prop-solucion">Propuesta de solución</label><textarea id="prop-solucion" rows="3" required></textarea><p class="error" id="prop-solucion-error"></p></div>
+            <div class="campo"><label for="prop-problema">Descripción del problema</label><textarea id="prop-problema" rows="3" maxlength="800" required></textarea><p class="error" id="prop-problema-error"></p></div>
+            <div class="campo"><label for="prop-solucion">Propuesta de solución</label><textarea id="prop-solucion" rows="3" maxlength="800" required></textarea><p class="error" id="prop-solucion-error"></p></div>
             <div class="campos-dos">
               <div class="campo"><label for="prop-categoria">Categoría</label><select id="prop-categoria" required></select><p class="error" id="prop-categoria-error"></p></div>
               <div class="campo"><label for="prop-distrito">Distrito</label><select id="prop-distrito" required></select><p class="ayuda" id="prop-distrito-ayuda"></p><p class="error" id="prop-distrito-error"></p></div>
@@ -358,16 +358,34 @@
           <li><img class="integrante__foto" src="./assets/images/equipo/andy-huapaya.jpg" alt="Foto de Andy Farid Huapaya Antayhua" width="96" height="96" loading="lazy"><div><h3>Andy Farid Huapaya Antayhua</h3><p class="integrante__rol">Integrante</p><p>Perfil de la startup y de la solución</p></div></li>
           <li><img class="integrante__foto" src="./assets/images/equipo/gonzalo-mendoza.jpg" alt="Foto de Gonzalo Enrique Mendoza Huarco" width="96" height="96" loading="lazy"><div><h3>Gonzalo Enrique Mendoza Huarco</h3><p class="integrante__rol">Integrante</p><p>Análisis de referentes y levantamiento de requisitos</p></div></li>
       </ul>
-      <form class="tarjeta formulario formulario--medio" id="form-contacto" novalidate>
-        <h2>Contáctanos</h2>
-        <div class="campos-dos">
-          <div class="campo"><label for="contacto-nombre">Nombre</label><input type="text" id="contacto-nombre" required><p class="error" id="contacto-nombre-error"></p></div>
-          <div class="campo"><label for="contacto-correo">Correo electrónico</label><input type="email" id="contacto-correo" required><p class="error" id="contacto-correo-error"></p></div>
+      <section class="contacto" aria-labelledby="titulo-contacto">
+        <div class="contacto__info">
+          <h2 id="titulo-contacto">Contáctanos</h2>
+          <p>Cuéntanos qué podemos mejorar. Elige el motivo y escribe tu mensaje.</p>
+          <ul>
+            <li><span data-icono="message" aria-hidden="true"></span><div><strong>Sugerencias</strong><span>Ideas para que participar sea más fácil.</span></div></li>
+            <li><span data-icono="flag" aria-hidden="true"></span><div><strong>Problemas</strong><span>Algo que no funciona o un dato que está mal.</span></div></li>
+            <li><span data-icono="landmark" aria-hidden="true"></span><div><strong>Municipalidades y organizaciones</strong><span>Si quieren abrir una consulta con sus vecinos.</span></div></li>
+          </ul>
+          <p class="contacto__nota">Es un canal con el equipo, no con las autoridades. En esta versión el envío está simulado.</p>
         </div>
-        <div class="campo"><label for="contacto-mensaje">Mensaje</label><textarea id="contacto-mensaje" rows="4" required></textarea><p class="error" id="contacto-mensaje-error"></p></div>
-        <button type="submit" class="btn btn--principal">Enviar mensaje</button>
-        <p class="resultado" id="resultado-contacto" role="status"></p>
-      </form>
+        <div class="tarjeta contacto__caja">
+          <form class="formulario" id="form-contacto" novalidate>
+            <div class="campo"><label for="contacto-motivo">Motivo</label><select id="contacto-motivo" required><option value="">Selecciona</option><option>Sugerencia</option><option>Reportar un problema</option><option>Municipalidad u organización</option><option>Otro</option></select><p class="error" id="contacto-motivo-error"></p></div>
+            <div class="campos-dos">
+              <div class="campo"><label for="contacto-nombre">Nombre</label><input type="text" id="contacto-nombre" maxlength="60" autocomplete="name" placeholder="Tu nombre" required><p class="error" id="contacto-nombre-error"></p></div>
+              <div class="campo"><label for="contacto-correo">Correo electrónico</label><input type="email" id="contacto-correo" maxlength="80" autocomplete="email" placeholder="nombre@correo.com" required><p class="error" id="contacto-correo-error"></p></div>
+            </div>
+            <div class="campo"><label for="contacto-mensaje">Mensaje</label><textarea id="contacto-mensaje" rows="5" maxlength="500" aria-describedby="contacto-contador" placeholder="Escribe tu mensaje (mínimo 20 caracteres)" required></textarea><p class="ayuda contacto__contador" id="contacto-contador">0 / 500</p><p class="error" id="contacto-mensaje-error"></p></div>
+            <button type="submit" class="btn btn--principal btn--bloque">Enviar mensaje</button>
+          </form>
+          <div class="contacto__listo" id="contacto-listo" hidden>
+            <span class="contacto__check" data-icono="check-circle" aria-hidden="true"></span>
+            <p class="resultado" id="resultado-contacto" role="status"></p>
+            <button type="button" class="btn btn--secundario" id="btn-otro-mensaje">Escribir otro mensaje</button>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- ===================== MI PANEL ===================== -->

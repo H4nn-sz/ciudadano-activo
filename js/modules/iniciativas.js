@@ -267,7 +267,7 @@ CA.iniciativas = (function () {
       "<div class='tabla-scroll'><table class='tabla-comparativa'><thead><tr><th scope='col'>Ref.</th><th scope='col'>Planteamiento</th><th scope='col'>Fuente</th><th scope='col'>Evidencia</th></tr></thead><tbody>" + filas.join("") + "</tbody></table></div>" +
       "<p class='meta'>Evidencia: <strong>Alta</strong> = fuente institucional o técnica · <strong>Media</strong> = organización vecinal o gremial. " + CA.icono("scale") + " Redactado por un equipo editorial cívico independiente; la autoridad proponente no puede editarlo.</p>" +
       "<button type='button' class='btn btn--texto' id='btn-sesgo'>" + CA.icono("flag") + "Reportar posible sesgo editorial</button>" +
-      "<form id='form-sesgo' class='formulario' novalidate hidden><div class='campo'><label for='sesgo-detalle'>¿Qué parte te parece sesgada?</label><textarea id='sesgo-detalle' rows='2'></textarea><p class='error' id='sesgo-detalle-error'></p></div><button type='submit' class='btn btn--secundario'>Enviar a moderación independiente</button></form>";
+      "<form id='form-sesgo' class='formulario' novalidate hidden><div class='campo'><label for='sesgo-detalle'>¿Qué parte te parece sesgada?</label><textarea id='sesgo-detalle' rows='2' maxlength='400'></textarea><p class='error' id='sesgo-detalle-error'></p></div><button type='submit' class='btn btn--secundario'>Enviar a moderación independiente</button></form>";
   }
 
   function comentariosDe(id) {

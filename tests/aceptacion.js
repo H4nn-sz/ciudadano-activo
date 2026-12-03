@@ -590,6 +590,21 @@ window.CA_PRUEBAS = (function () {
     exigir(/términos/.test(texto("#reg-terminos-error")), "registró sin aceptar los términos");
   });
 
+  caso("HU-011", "Contacto con motivo, límite de texto y sin estirar", async function () {
+    await ir("#/nosotros");
+    $("#btn-otro-mensaje").trigger("click"); $("#form-contacto")[0].reset();
+    await enviar("#form-contacto");
+    exigir(/Elige un motivo/.test(texto("#contacto-motivo-error")), "envió sin motivo");
+    llenar({ "contacto-motivo": "Sugerencia", "contacto-nombre": "Ana Prueba", "contacto-correo": "ana@example.com", "contacto-mensaje": "Muy corto" });
+    await enviar("#form-contacto");
+    exigir(/20 caracteres/.test(texto("#contacto-mensaje-error")), "aceptó un mensaje muy corto");
+    exigir($("#contacto-mensaje").attr("maxlength") === "500" && $("#contacto-mensaje").css("resize") === "none", "el campo se puede estirar o no tiene límite");
+    llenar({ "contacto-mensaje": "Sería útil poder filtrar las consultas por fecha de cierre." });
+    await enviar("#form-contacto");
+    exigir(!$("#contacto-listo").prop("hidden") && /Gracias, Ana/.test(texto("#resultado-contacto")), "no confirmó el envío");
+    $("#btn-otro-mensaje").trigger("click");
+  });
+
   caso("HU-029", "Debates con varias personas en iniciativas y propuestas", async function () {
     var pocos = CA.bd.datos.iniciativas.filter(function (i) { return i.id !== "ORD-0300" && CA.bd.datos.comentarios.filter(function (c) { return c.iniciativaId === i.id; }).length < 3; });
     exigir(!pocos.length, "iniciativas con menos de 3 comentarios: " + pocos.slice(0, 5).map(function (i) { return i.id; }).join(", "));

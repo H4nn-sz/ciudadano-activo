@@ -206,17 +206,32 @@ CA.contenido = (function () {
     $("#buscar-autoridad").on("input", autoridades);
     $("#lista-autoridades, #lista-gobierno, #rostros-inicio, #presidencia-inicio").on("click", "[data-referente]", function () { referente($(this).data("referente")); });
     $("[data-informacion]").on("click", function () { informacion($(this).data("informacion")); });
+    $("#contacto-mensaje").on("input", function () { $("#contacto-contador").text(this.value.length + " / 500"); });
     $("#form-contacto").on("submit", function (e) {
       e.preventDefault();
-      $("#resultado-contacto").text("");
+      var nombre = $.trim($("#contacto-nombre").val()), mensaje = $.trim($("#contacto-mensaje").val());
+      var problema = V.obligatorio(mensaje, "Mensaje") || (mensaje.length < 20 ? "Escribe al menos 20 caracteres." : "") ||
+        (CA.moderador.esOfensivo(mensaje) ? "Revisa el texto: contiene expresiones ofensivas." : "") ||
+        (CA.moderador.sinSentido(mensaje) ? "Revisa el texto: hay letras repetidas o palabras sin espacios." : "");
       var ok = [
-        U.marcarError("contacto-nombre", V.obligatorio($("#contacto-nombre").val(), "Nombre")),
+        U.marcarError("contacto-motivo", $("#contacto-motivo").val() ? "" : "Elige un motivo."),
+        U.marcarError("contacto-nombre", V.obligatorio(nombre, "Nombre")),
         U.marcarError("contacto-correo", V.correo($.trim($("#contacto-correo").val()))),
-        U.marcarError("contacto-mensaje", V.obligatorio($("#contacto-mensaje").val(), "Mensaje"))
+        U.marcarError("contacto-mensaje", problema)
       ].every(Boolean);
-      if (!ok) { return; }
+      if (!ok) { $(this).find("[aria-invalid='true']").first().trigger("focus"); return; }
       this.reset();
-      $("#resultado-contacto").text("Mensaje registrado (envío simulado).");
+      $("#contacto-contador").text("0 / 500");
+      $(this).prop("hidden", true);
+      $("#contacto-listo").prop("hidden", false);
+      $("#resultado-contacto").text("Gracias, " + nombre.split(" ")[0] + ". Mensaje registrado (envío simulado).");
+      $("#btn-otro-mensaje").trigger("focus");
+    });
+    $("#btn-otro-mensaje").on("click", function () {
+      $("#contacto-listo").prop("hidden", true);
+      $("#resultado-contacto").text("");
+      $("#form-contacto").prop("hidden", false);
+      $("#contacto-motivo").trigger("focus");
     });
   }
 

@@ -169,9 +169,9 @@ CA.panel = (function () {
       "<div class='campo'><label for='bor-ambito'>Ámbito territorial</label><select id='bor-ambito'></select><p class='error' id='bor-ambito-error'></p></div></div>" +
       "<div class='campo'><label for='bor-cierre'>Fecha límite de consulta (mínimo 5 días hábiles)</label><input type='date' id='bor-cierre'><p class='error' id='bor-cierre-error'></p></div>" +
       "<div class='campo'><label for='bor-pdf'>Texto articulado en PDF (máx. 5 MB)</label><input type='file' id='bor-pdf' accept='.pdf'><p class='error' id='bor-pdf-error'></p></div>" +
-      "<fieldset><legend>Borrador de ficha en lenguaje claro</legend><div class='campo'><label for='bor-propone'>¿Qué propone?</label><textarea id='bor-propone' rows='2'></textarea><p class='error' id='bor-propone-error'></p></div>" +
-      "<div class='campo'><label for='bor-afecta'>¿A quién afecta?</label><textarea id='bor-afecta' rows='2'></textarea><p class='error' id='bor-afecta-error'></p></div>" +
-      "<div class='campo'><label for='bor-costo'>¿Cuál es su impacto o costo?</label><textarea id='bor-costo' rows='2'></textarea><p class='error' id='bor-costo-error'></p></div></fieldset>" +
+      "<fieldset><legend>Borrador de ficha en lenguaje claro</legend><div class='campo'><label for='bor-propone'>¿Qué propone?</label><textarea id='bor-propone' rows='2' maxlength='600'></textarea><p class='error' id='bor-propone-error'></p></div>" +
+      "<div class='campo'><label for='bor-afecta'>¿A quién afecta?</label><textarea id='bor-afecta' rows='2' maxlength='600'></textarea><p class='error' id='bor-afecta-error'></p></div>" +
+      "<div class='campo'><label for='bor-costo'>¿Cuál es su impacto o costo?</label><textarea id='bor-costo' rows='2' maxlength='600'></textarea><p class='error' id='bor-costo-error'></p></div></fieldset>" +
       "<button type='submit' class='btn btn--principal'>Enviar a consulta pública</button></form>";
   };
 
@@ -256,9 +256,9 @@ CA.panel = (function () {
       "<div class='campo'><label for='res-iniciativa'>Consulta cerrada</label><select id='res-iniciativa'>" +
       (pend.consultas.length ? "<optgroup label='Consultas cerradas'>" + pend.consultas.map(function (i) { return opcion(i.id, i.titulo); }).join("") + "</optgroup>" : "") +
       (pend.propuestas.length ? "<optgroup label='Propuestas vecinales con meta alcanzada'>" + pend.propuestas.map(function (p) { return opcion(p.id, p.titulo); }).join("") + "</optgroup>" : "") + "</select></div>" +
-      "<div class='campo'><label for='res-resumen'>Resumen de la decisión</label><textarea id='res-resumen' rows='2'></textarea><p class='error' id='res-resumen-error'></p></div>" +
-      "<div class='campo'><label for='res-acogidos'>Aportes acogidos</label><textarea id='res-acogidos' rows='3'></textarea><p class='error' id='res-acogidos-error'></p></div>" +
-      "<div class='campo'><label for='res-noacogidos'>Sustento técnico de las observaciones no acogidas</label><textarea id='res-noacogidos' rows='3'></textarea><p class='error' id='res-noacogidos-error'></p></div>" +
+      "<div class='campo'><label for='res-resumen'>Resumen de la decisión</label><textarea id='res-resumen' rows='2' maxlength='800'></textarea><p class='error' id='res-resumen-error'></p></div>" +
+      "<div class='campo'><label for='res-acogidos'>Aportes acogidos</label><textarea id='res-acogidos' rows='3' maxlength='1200'></textarea><p class='error' id='res-acogidos-error'></p></div>" +
+      "<div class='campo'><label for='res-noacogidos'>Sustento técnico de las observaciones no acogidas</label><textarea id='res-noacogidos' rows='3' maxlength='1200'></textarea><p class='error' id='res-noacogidos-error'></p></div>" +
       "<div class='campo'><label for='res-documento'>Documento de respaldo (opcional, PDF)</label><input type='file' id='res-documento' accept='.pdf'><p class='error' id='res-documento-error'></p></div>" +
       "<button type='submit' class='btn btn--principal'>Publicar respuesta oficial</button></form>" +
       "<aside class='tarjeta aportes' id='res-aportes' aria-label='Aportes ciudadanos recibidos'>" + aportesDe(elegido) + "</aside></div>";
