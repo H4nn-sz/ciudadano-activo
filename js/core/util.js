@@ -137,14 +137,15 @@ CA.util = (function () {
   }
 
   $(document).on("click", "[data-cerrar]", function () { cerrarModal($(this).closest(".modal").attr("id")); });
-  $(document).on("mousedown", ".modal", function (e) { if (e.target === this) { cerrarModal(this.id); } });
+  $(document).on("mousedown", ".modal", function (e) { if (e.target === this && !this.hasAttribute("data-obligatorio")) { cerrarModal(this.id); } });
   $(document).on("keydown", function (e) {
     var $abiertos = $(".modal").filter(function () { return !this.hidden; });
     if (!$abiertos.length) { return; }
-    var $m = $abiertos.last();
-    if (e.key === "Escape") { cerrarModal($m.attr("id")); return; }
+    var $obligatorio = $abiertos.filter("[data-obligatorio]");
+    var $m = $obligatorio.length ? $obligatorio : $abiertos.last();
+    if (e.key === "Escape") { if (!$obligatorio.length) { cerrarModal($m.attr("id")); } return; }
     if (e.key === "Tab") {
-      var $foco = $m.find("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary").filter(":visible");
+      var $foco = $m.find("[tabindex='0'], a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary").filter(":visible");
       if (!$foco.length) { return; }
       var primero = $foco[0], ultimo = $foco[$foco.length - 1];
       if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }

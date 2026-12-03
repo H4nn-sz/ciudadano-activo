@@ -54,7 +54,25 @@ class Almacen {
     this.datos.comentarios.forEach(function (c) { conComentarios[c.iniciativaId] = true; });
     var sinDebate = todas.filter(function (i) { return /^ORD-1\d{3}$/.test(i.id) && !conComentarios[i.id]; });
     if (sinDebate.length) { this.datos.comentarios = this.datos.comentarios.concat(CA.comentariosDistritales(sinDebate)); cambioNombres = true; }
-    if (nuevas.length || cambioNombres || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
+    /* Las iniciativas nacionales se reescribieron con contexto: se actualizan sus textos */
+    var sinTextos = this.datos.textos !== 1;
+    if (sinTextos) {
+      this.datos.iniciativas.forEach(function (i) {
+        var n = imagenes[i.id];
+        if (!n || !n.contexto) { return; }
+        ["titulo", "ficha", "cifras", "articulos", "comparativo", "contexto", "foco", "aportes"].forEach(function (k) { i[k] = n[k]; });
+      });
+      this.datos.textos = 1;
+    }
+    /* Debates de demostración con respuestas entre personas (se añaden una sola vez) */
+    var sinDebates = this.datos.debates !== 1;
+    if (sinDebates) {
+      this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
+      nuevas = [];
+      CA.completarDebates(this.datos);
+      this.datos.debates = 1;
+    }
+    if (sinTextos || sinDebates || nuevas.length || cambioNombres || this.datos.version !== 4 || this.datos.iniciativas.some(function (i) { return i.cambioImagen; })) {
       this.datos.iniciativas.forEach(function (i) { delete i.cambioImagen; });
       this.datos.iniciativas = this.datos.iniciativas.concat(nuevas);
       this.datos.version = 4;
@@ -84,6 +102,9 @@ class Almacen {
         reportes: [],
         borradores: []
       };
+      CA.completarDebates(yo.datos);
+      yo.datos.debates = 1;
+      yo.datos.textos = 1;
       yo.guardar();
     });
   }
@@ -97,7 +118,7 @@ class Almacen {
   }
 
   restablecer() {
-    try { window.localStorage.removeItem(this.clave); window.localStorage.removeItem("ciudadanoActivo.limites"); } catch (e) { /* sin almacenamiento */ }
+    try { window.localStorage.removeItem(this.clave); window.localStorage.removeItem("ciudadanoActivo.limites"); window.localStorage.removeItem("ciudadanoActivo.terminos"); } catch (e) { /* sin almacenamiento */ }
     return this.sembrar();
   }
 

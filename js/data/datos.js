@@ -122,6 +122,8 @@ CA.crearIniciativas = function () {
         respaldo: o.favor.map(function (a) { return { texto: a[0], fuente: a[1] }; }),
         observacion: o.riesgo.map(function (a) { return { texto: a[0], fuente: a[1] }; })
       },
+      contexto: o.contexto ? { problema: o.contexto[0], primero: o.contexto[1], limite: o.contexto[2] } : null,
+      foco: o.foco || "",
       base: base,
       aportes: CA.repartirAportes(base, o.articulos.length, o.id)
     };
@@ -157,8 +159,14 @@ CA.crearIniciativas = function () {
       base: { "Santiago de Surco": [560, 260, 190], "San Miguel": [88, 40, 30], "Miraflores": [5, 2, 1], "San Isidro": [3, 3, 2] }
     }),
     iniciativa({
-      id: "PL-04521", titulo: "Transporte público accesible para todas las personas", tema: "Transporte",
+      id: "PL-04521", titulo: "Transporte público accesible, empezando por las rutas más usadas", tema: "Transporte",
       foto: "metropolitano", alt: "Estación del Metropolitano de Lima", autoridad: "a2", inicio: -28, cierra: 2,
+      foco: "Primero rutas troncales y paraderos junto a hospitales",
+      contexto: [
+        "Quien usa silla de ruedas, bastón o va con un coche de bebé depende de que alguien lo ayude a subir. Renovar toda la flota de golpe no es realista para las empresas pequeñas.",
+        "Primero las rutas con más pasajeros y los paraderos cercanos a hospitales, postas y colegios; las rutas pequeñas entran en los años siguientes.",
+        "No cambia las tarifas ni financia por sí sola veredas o rampas fuera de los paraderos."
+      ],
       ficha: [
         "Exigir de forma gradual que las unidades de transporte público tengan rampa o piso bajo, espacios reservados y señalización visual y sonora en cada paradero principal.",
         "A personas con movilidad reducida, adultos mayores, familias con coches de bebé, empresas de transporte y municipalidades que administran paraderos.",
@@ -186,6 +194,12 @@ CA.crearIniciativas = function () {
     iniciativa({
       id: "PL-05340", titulo: "Protección del transporte público contra la extorsión", tema: "Seguridad Ciudadana",
       foto: "metropolitano", alt: "Bus del transporte público en un corredor de Lima", autoridad: "a2", inicio: -12, cierra: 21, pdf: "./assets/docs/ORD-0142.pdf",
+      foco: "Denuncia reservada y protección en rutas amenazadas",
+      contexto: [
+        "Choferes y cobradores sufren cobros ilegales bajo amenaza y muchos no denuncian porque temen ser identificados.",
+        "Primero las rutas y paraderos con amenazas reportadas, porque la Policía no puede custodiar todas las unidades al mismo tiempo.",
+        "No reemplaza la investigación policial y fiscal, ni garantiza custodia permanente a cada unidad."
+      ],
       ficha: [
         "Crear un canal de denuncia reservada para choferes, cobradores y empresas de transporte que sufren cobros ilegales, con protección para quien denuncia y sanciones más severas para quienes extorsionan.",
         "A choferes, cobradores y empresas de transporte, a las personas que usan el servicio cada día, a los comercios de los paraderos y a la Policía y la Fiscalía que atienden las denuncias.",
@@ -239,19 +253,26 @@ CA.crearIniciativas = function () {
       base: { "Miraflores": [300, 160, 110], "San Isidro": [18, 4, 2], "Santiago de Surco": [20, 10, 6] }
     }),
     iniciativa({
-      id: "PL-03310", titulo: "Internet en todos los colegios rurales", tema: "Educación",
+      id: "PL-03310", titulo: "Conectar primero los colegios rurales que no tienen señal", tema: "Educación",
       foto: "escuela-rural", alt: "Escuela rural peruana en la mañana", autoridad: "a5", inicio: -2, cierra: 25,
-      ficha: [
-        "Garantizar internet funcional en los colegios públicos rurales, con equipos mínimos, soporte técnico y publicación del avance cada seis meses.",
-        "A estudiantes y docentes de zonas rurales, a las direcciones regionales de educación y a las comunidades que comparten la conexión.",
-        "Financiamiento progresivo del sector Educación, priorizando las provincias con menor cobertura."
+      foco: "Por etapas · primero los colegios sin señal",
+      contexto: [
+        "Decir «internet para todos» no basta: el dinero y los técnicos son limitados, incluso en las ciudades hay colegios mal conectados, y en el campo muchos locales ni siquiera tienen energía estable.",
+        "Primero los colegios rurales sin ninguna señal y más alejados; después los que tienen una conexión intermitente; al final los que solo necesitan más velocidad.",
+        "No promete conectar a todos de inmediato ni reemplaza otras necesidades del local escolar, como agua, techo o docentes."
       ],
-      cifras: [["2 etapas", "de cobertura"], ["Semestral", "reporte regional"], ["Rural", "ámbito prioritario"]],
+      ficha: [
+        "No conectar todo a la vez: ordenar los colegios públicos rurales según su aislamiento y atender primero los que no tienen ninguna señal. Mientras llega la conexión, entregarles contenidos educativos que funcionen sin internet.",
+        "A estudiantes y docentes de zonas rurales, a las direcciones regionales de educación y a las comunidades que podrían compartir la conexión fuera del horario de clases.",
+        "El presupuesto del sector Educación no alcanza para todo en un solo año: se reparte en tres etapas, publicando qué colegios entran en cada una y cuánto cuesta."
+      ],
+      cifras: [["3 etapas", "según aislamiento"], ["Sin señal", "se atiende primero"], ["Semestral", "avance por colegio"]],
       articulos: [
-        ["Objeto", "El Estado garantiza conectividad en las instituciones educativas públicas rurales."],
-        ["Energía", "Donde no exista energía estable se evaluarán paneles solares junto con la conexión."],
-        ["Soporte", "Cada institución contará con un canal de soporte técnico y capacitación docente."],
-        ["Reporte", "Se publicará un reporte semestral del avance por región."]
+        ["Objeto", "El Estado conecta por etapas las instituciones educativas públicas rurales, empezando por las que no tienen ninguna señal y están más lejos de la capital provincial."],
+        ["Energía", "Antes de instalar la conexión se verifica la energía del local. Donde no sea estable se presupuestan paneles solares y baterías en el mismo proyecto."],
+        ["Soporte", "Cada red de colegios cuenta con un técnico que puede acudir en persona, un plazo máximo de reparación y capacitación para docentes."],
+        ["Reporte", "Cada seis meses se publica, colegio por colegio, cuáles tienen conexión, a qué velocidad, cuáles siguen pendientes y por qué."],
+        ["Etapas y presupuesto", "Mientras un colegio espera su turno recibe contenidos que funcionan sin internet. No se inicia una etapa sin presupuesto asegurado para operar y mantener la anterior."]
       ],
       favor: [
         ["Reduce la brecha digital entre estudiantes.", "Informe educativo"],
@@ -259,15 +280,21 @@ CA.crearIniciativas = function () {
         ["La conexión puede servir también a la comunidad.", "Organizaciones comunales"]
       ],
       riesgo: [
-        ["Algunas zonas carecen de energía eléctrica estable.", "Docentes rurales"],
-        ["Sin presupuesto para soporte, los equipos pueden quedar sin uso.", "Revisión técnica"],
-        ["No se define una velocidad mínima de conexión.", "Especialistas en telecomunicaciones"]
+        ["El presupuesto es limitado y también hay colegios urbanos con mala conexión que competirán por los mismos recursos.", "Revisión presupuestal"],
+        ["Sin energía estable ni mantenimiento, los equipos pueden quedar sin uso.", "Docentes rurales"],
+        ["Las zonas más aisladas son las más caras de conectar y podrían volver a postergarse.", "Especialistas en telecomunicaciones"]
       ],
       base: { "San Juan de Lurigancho": [300, 110, 90], "Comas": [170, 70, 60], "Ate": [95, 40, 35], "Lince": [12, 4, 3] }
     }),
     iniciativa({
-      id: "PL-05102", titulo: "Salud mental en el primer nivel de atención", tema: "Salud",
+      id: "PL-05102", titulo: "Salud mental en postas: primera cita en 15 días donde más se espera", tema: "Salud",
       foto: "salud-posta", alt: "Posta médica de atención primaria en Lima", autoridad: "a5", inicio: -15, cierra: 9,
+      foco: "Primero las zonas con esperas más largas",
+      contexto: [
+        "Pedir ayuda y recibir cita semanas o meses después hace que muchas personas abandonen. No hay psicólogos suficientes para cubrir todos los establecimientos a la vez.",
+        "Primero los centros de salud con mayor demanda y esperas más largas, y la derivación desde colegios.",
+        "No crea hospitales psiquiátricos ni asegura el plazo en todo el país desde el primer año."
+      ],
       ficha: [
         "Asegurar atención psicológica en los centros de salud de primer nivel, con citas oportunas, derivación clara y acompañamiento a escuelas.",
         "A pacientes y familias, estudiantes, personal de salud y centros comunitarios.",
@@ -393,7 +420,7 @@ CA.crearIniciativas = function () {
       base: { "San Miguel": [330, 140, 230], "Miraflores": [18, 10, 12] }
     }),
     iniciativa({
-      id: "PL-02876", titulo: "Menos plásticos de un solo uso en entidades públicas", tema: "Ambiente",
+      id: "PL-02876", titulo: "Entidades públicas sin descartables de plástico, con un año para adaptarse", tema: "Ambiente",
       foto: "reciclaje-estacion", alt: "Estación de reciclaje con contenedores por tipo de residuo", autoridad: "a2", inicio: -90, cierra: -45,
       etapas: { revision: CA.fecha(-45), respuesta: CA.fecha(-20) },
       respuesta: {
@@ -402,6 +429,12 @@ CA.crearIniciativas = function () {
         noAcogidos: "No se amplía al sector privado porque requiere una norma distinta.",
         documento: "", autoridad: "Despacho de demostración · Diputado · Comisión de Transporte", fecha: CA.fecha(-20)
       },
+      foco: "Solo compras del Estado · un año de adecuación",
+      contexto: [
+        "Las oficinas públicas compran descartables que se usan unos minutos, aunque existan alternativas reutilizables para gran parte de esos usos.",
+        "Primero vasos, cubiertos y envases de comedores y reuniones, que son los más fáciles de reemplazar; salud y emergencias quedan exceptuados.",
+        "No obliga a empresas privadas ni a las familias."
+      ],
       ficha: [
         "Dejar de comprar vasos, cubiertos y envases de plástico de un solo uso en las entidades públicas y reemplazarlos por alternativas reutilizables.",
         "A entidades públicas, su personal y las empresas proveedoras del Estado.",

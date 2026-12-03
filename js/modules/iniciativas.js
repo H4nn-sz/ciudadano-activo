@@ -122,6 +122,7 @@ CA.iniciativas = (function () {
       "<div class='iniciativa__cuerpo'>" +
       "<p class='codigo'>" + U.esc(i.id) + " · " + U.esc(i.tema) + "</p>" +
       "<h3><a href='#/iniciativas/" + i.id + "'>" + U.esc(i.titulo) + "</a></h3>" +
+      (i.foco ? "<p class='iniciativa__foco'>" + U.esc(i.foco) + "</p>" : "") +
       "<div class='iniciativa__pie'>" + barra(p) +
       "<p class='meta meta--fila'><span><strong>" + p[0] + " %</strong> respalda · " + U.numero(r.participantes) + " posturas</span><span>" + (enConsulta(i) ? textoCierre(i) : "Cerrada") + "</span></p>" +
       "</div></div></article>";
@@ -235,7 +236,9 @@ CA.iniciativas = (function () {
       return "<section>" + CA.icono(icono) + "<h3>" + titulo + "</h3><p>" + U.esc(texto) + "</p></section>";
     }
     var cifras = (i.cifras || []).map(function (c) { return "<li><strong>" + U.esc(c[0]) + "</strong><span>" + U.esc(c[1]) + "</span></li>"; }).join("");
-    return (cifras ? "<ul class='cifras'>" + cifras + "</ul>" : "") + "<div class='ficha'>" +
+    var ctx = i.contexto ? "<dl class='contexto'><div><dt>El problema</dt><dd>" + U.esc(i.contexto.problema) + "</dd></div><div><dt>Por dónde se empieza</dt><dd>" + U.esc(i.contexto.primero) +
+      "</dd></div><div><dt>Lo que no resuelve</dt><dd>" + U.esc(i.contexto.limite) + "</dd></div></dl>" : "";
+    return (cifras ? "<ul class='cifras'>" + cifras + "</ul>" : "") + ctx + "<div class='ficha'>" +
       bloque("info", "¿Qué propone?", i.ficha.propone) +
       bloque("users", "¿A quién afecta?", i.ficha.afecta) +
       bloque("wallet", "¿Cuál es su impacto o costo?", i.ficha.costo) + "</div>" +
@@ -302,7 +305,7 @@ CA.iniciativas = (function () {
     if (lista.length) {
       html += "<ul class='respuestas' aria-label='Respuestas a " + U.esc(c.alias) + "'>" + lista.map(function (r) {
         var perfil = U.perfilDe(r.autor), mia = u && r.autor === u.seudonimo;
-        return "<li>" + U.avatar(perfil && perfil.foto, "avatar--chico") + "<div><p class='comentario__cabecera'><strong>" + U.esc(r.alias) + "</strong><span class='meta'>" + (r.distrito ? "Vecino de " + U.esc(r.distrito) + " · " : "") + U.formatoFecha(r.fecha) + "</span>" + (mia ? "<button type='button' class='comentario__borrar' data-eliminar-respuesta='" + c.id + "|" + r.id + "' aria-label='Eliminar mi respuesta' title='Eliminar mi respuesta'>" + CA.icono("trash") + "</button>" : "") + "</p><p>" + U.esc(r.texto) + "</p>" + fotosHtml(r.fotos, r.alias) +
+        return "<li>" + U.avatar(perfil && perfil.foto, "avatar--chico") + "<div><p class='comentario__cabecera'><strong>" + U.esc(r.alias) + "</strong><span class='meta'>" + (r.para ? "Responde a " + U.esc(r.para) + " · " : "") + (r.distrito ? "Vecino de " + U.esc(r.distrito) + " · " : "") + U.formatoFecha(r.fecha) + "</span>" + (mia ? "<button type='button' class='comentario__borrar' data-eliminar-respuesta='" + c.id + "|" + r.id + "' aria-label='Eliminar mi respuesta' title='Eliminar mi respuesta'>" + CA.icono("trash") + "</button>" : "") + "</p><p>" + U.esc(r.texto) + "</p>" + fotosHtml(r.fotos, r.alias) +
           "</div></li>";
       }).join("") + "</ul>";
     }

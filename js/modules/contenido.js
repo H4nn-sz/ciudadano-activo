@@ -112,7 +112,7 @@ CA.contenido = (function () {
 
   function informacion(tipo) {
     if (tipo === "terminos") {
-      U.mensaje("Términos y datos personales", "<p>Este sitio es un <strong>proyecto académico</strong>. No uses datos personales reales.</p><p>Los datos se guardan solo en tu navegador. El DNI y la contraseña se almacenan como resumen criptográfico, y la postura se separa de la identidad conforme a los principios de la Ley N.° 29733.</p><p>La verificación de identidad, el envío de correos, el código 2FA y la validación editorial están <strong>simulados</strong>. Las consultas, cifras, fuentes y comentarios son ficticios.</p>");
+      U.mensaje("Términos y datos personales", CA.terminos.TEXTO);
     } else if (tipo === "creditos") {
       U.mensaje("Créditos de imágenes", "<p>Fotografías de Wikimedia Commons, redimensionadas para la web. Las fotos de los alcaldes distritales son las publicadas en la página de funcionarios de cada municipalidad en gob.pe (portal del Estado peruano) o, en algunos casos, del portal de la municipalidad, de Wikipedia o de medios periodísticos (TV Perú, Panamericana, Exitosa), con el enlace a la fuente en cada ficha. Los retratos de senadores y diputados son las fotografías oficiales publicadas por el Congreso de la República en sus portales (diputados.congreso.gob.pe y senado.congreso.gob.pe); algunas provienen de Wikipedia, donde figuran su autoría y licencia (enlace «Fuente» en la ficha).</p><ul class='creditos'>" + CA.creditos.map(function (c) {
         return "<li><a href='" + c.url + "' data-externo='Wikimedia Commons'>" + U.esc(c.titulo) + "</a><br>" + U.esc(c.autor || "Autoría en la fuente") + " · " + U.esc(c.licencia) + "</li>";
@@ -172,8 +172,33 @@ CA.contenido = (function () {
     }, 4500);
   }
 
+  /* «Cómo funciona»: el recorrido avanza solo; se detiene al pasar el puntero o al elegir un paso */
+  function ciclo() {
+    var $c = $("#ciclo"), $pasos = $c.find(".ciclo__paso"), total = $pasos.length, k = 0, elegido = false, encima = false;
+    if (!total) { return; }
+    function mostrar(n) {
+      k = n;
+      $pasos.removeClass("activo hecho").each(function (i) { $(this).toggleClass("hecho", i < n).toggleClass("activo", i === n); });
+      $pasos.find("button").attr("aria-pressed", "false").eq(n).attr("aria-pressed", "true");
+      $c.css("--avance", (n / (total - 1)).toFixed(3));
+      var $e = $("#ciclo-ejemplo").text($pasos.eq(n).find(".ciclo__detalle").text()).removeClass("entra");
+      void $e[0].offsetWidth;          // reinicia la animación de entrada
+      $e.addClass("entra");
+    }
+    $c.on("click", "[data-paso]", function () { elegido = true; mostrar(Number($(this).data("paso"))); });
+    $c.on("mouseenter focusin", function () { encima = true; }).on("mouseleave focusout", function () { encima = false; });
+    mostrar(0);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    window.setInterval(function () {
+      var r = $c[0].getBoundingClientRect();
+      if (elegido || encima || document.hidden || !r.height || r.bottom < 0 || r.top > window.innerHeight) { return; }
+      mostrar((k + 1) % total);
+    }, 3200);
+  }
+
   function iniciarModulo() {
     carrusel();
+    ciclo();
     aprendiendo();
     $("#chips-cargo").on("click", "[data-cargo]", function () { bancadaActiva = $(this).data("cargo"); autoridades(); $("#chips-cargo [data-cargo='" + bancadaActiva + "']").trigger("focus"); });
     $("#pestanas-camara").on("click", "[data-camara]", function () { camara = $(this).data("camara"); autoridades(); $("#pestanas-camara [data-camara='" + camara + "']").trigger("focus"); });

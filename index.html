@@ -147,12 +147,16 @@
       <div class="seccion seccion--gris">
         <div class="contenedor">
           <div class="seccion__cabecera"><div><h2>Cómo funciona</h2><p>Un circuito de ida y vuelta entre la ciudadanía y sus representantes.</p></div></div>
-          <ol class="pasos">
-            <li><span class="pasos__icono" data-icono="file"></span><h3>Se publica el borrador</h3><p>Con resumen en lenguaje claro y análisis neutral.</p></li>
-            <li><span class="pasos__icono" data-icono="message"></span><h3>La ciudadanía delibera</h3><p>Respalda, observa o rechaza y comenta por artículo.</p></li>
-            <li><span class="pasos__icono" data-icono="users"></span><h3>Se suman apoyos</h3><p>Las propuestas vecinales que llegan a la meta pasan a revisión.</p></li>
-            <li><span class="pasos__icono" data-icono="check-circle"></span><h3>Llega la respuesta</h3><p>La autoridad responde y quienes participaron son notificados.</p></li>
+          <div class="ciclo" id="ciclo">
+          <div class="ciclo__linea" aria-hidden="true"><span id="ciclo-avance"></span><i id="ciclo-punto"></i></div>
+          <ol class="ciclo__pasos">
+            <li class="ciclo__paso activo"><button type="button" data-paso="0" aria-pressed="true" aria-controls="ciclo-ejemplo"><span class="ciclo__icono" data-icono="file"></span><span class="ciclo__num">Paso 1</span><strong>Se publica el borrador</strong><span class="ciclo__texto">Con resumen en lenguaje claro y análisis neutral.</span></button><span class="solo-lector ciclo__detalle">Ejemplo: antes de opinar sobre los parques de Surco puedes leer qué propone, a quién afecta, cuánto cuesta y cada artículo.</span></li>
+            <li class="ciclo__paso"><button type="button" data-paso="1" aria-pressed="false" aria-controls="ciclo-ejemplo"><span class="ciclo__icono" data-icono="message"></span><span class="ciclo__num">Paso 2</span><strong>La ciudadanía delibera</strong><span class="ciclo__texto">Respalda, observa o rechaza y comenta por artículo.</span></button><span class="solo-lector ciclo__detalle">Ejemplo: una vecina observa el plazo para guardar las grabaciones y otra persona le responde con un argumento.</span></li>
+            <li class="ciclo__paso"><button type="button" data-paso="2" aria-pressed="false" aria-controls="ciclo-ejemplo"><span class="ciclo__icono" data-icono="users"></span><span class="ciclo__num">Paso 3</span><strong>Se suman apoyos</strong><span class="ciclo__texto">Las propuestas vecinales que llegan a la meta pasan a revisión.</span></button><span class="solo-lector ciclo__detalle">Ejemplo: en el Muro, el alumbrado hacia un paradero de Surco reúne apoyos hasta llegar a su meta.</span></li>
+            <li class="ciclo__paso"><button type="button" data-paso="3" aria-pressed="false" aria-controls="ciclo-ejemplo"><span class="ciclo__icono" data-icono="check-circle"></span><span class="ciclo__num">Paso 4</span><strong>Llega la respuesta</strong><span class="ciclo__texto">La autoridad responde y quienes participaron son notificados.</span></button><span class="solo-lector ciclo__detalle">Ejemplo: la autoridad indica qué aportes acoge, cuáles no y por qué, y recibes un aviso en tu panel.</span></li>
           </ol>
+          <p class="ciclo__ejemplo" id="ciclo-ejemplo">Ejemplo: antes de opinar sobre los parques de Surco puedes leer qué propone, a quién afecta, cuánto cuesta y cada artículo.</p>
+          </div>
         </div>
       </div>
 
@@ -448,6 +452,9 @@
           </div>
           <div class="campo"><label for="reg-correo">Correo electrónico personal</label><input type="email" id="reg-correo" autocomplete="off" required><p class="error" id="reg-correo-error"></p></div>
           <div class="campo"><label for="reg-clave">Contraseña</label><input type="password" id="reg-clave" autocomplete="new-password" aria-describedby="reg-clave-ayuda reg-clave-error" required><p class="ayuda" id="reg-clave-ayuda">Mínimo 8 caracteres, con una mayúscula y un número.</p><p class="error" id="reg-clave-error"></p></div>
+          <label class="opcion"><input type="checkbox" id="reg-terminos"> Acepto los términos de uso para crear mi cuenta</label>
+          <p class="ayuda"><button type="button" class="enlace" id="btn-leer-terminos">Leer los términos</button></p>
+          <p class="error" id="reg-terminos-error"></p>
           <p class="mensaje-formulario" id="reg-mensaje" role="alert"></p>
           <button type="submit" class="btn btn--principal btn--bloque">Crear cuenta</button>
         </form>
@@ -578,6 +585,22 @@
     </div>
   </div>
 
+  <!-- ===================== TÉRMINOS (primer ingreso) ===================== -->
+  <div class="modal" id="modal-terminos" role="dialog" aria-modal="true" aria-labelledby="titulo-terminos" data-obligatorio hidden>
+    <div class="modal__caja terminos">
+      <h2 id="titulo-terminos">Antes de entrar</h2>
+      <p>Para usar Ciudadano Activo, lee y acepta los términos de uso y el tratamiento de datos.</p>
+      <div class="terminos__texto" id="terminos-texto" tabindex="0" role="region" aria-label="Texto de los términos"></div>
+      <form id="form-terminos" novalidate>
+        <label class="opcion"><input type="checkbox" id="acepto-terminos"> He leído y acepto los términos de uso</label>
+        <p class="error" id="acepto-terminos-error"></p>
+        <button type="submit" class="btn btn--principal btn--bloque">Aceptar y entrar</button>
+        <button type="button" class="btn btn--texto btn--bloque" id="btn-no-acepto">No acepto</button>
+        <p class="mensaje-formulario" id="terminos-aviso" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
   <div class="avisos-flotantes" id="avisos" role="status" aria-live="polite"></div>
 
   <noscript><p class="contenedor">Esta página necesita JavaScript para funcionar.</p></noscript>
@@ -593,6 +616,7 @@
   <script src="./js/data/directorio.js"></script>
   <script src="./js/data/distritos-info.js"></script>
   <script src="./js/data/foro.js"></script>
+  <script src="./js/data/debates.js"></script>
   <script src="./js/data/articulos.js"></script>
   <script src="./js/core/util.js"></script>
   <script src="./js/core/pdf.js"></script>
@@ -605,6 +629,7 @@
   <script src="./js/modules/contenido.js"></script>
   <script src="./js/modules/distritos.js"></script>
   <script src="./js/modules/asistente.js"></script>
+  <script src="./js/modules/terminos.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

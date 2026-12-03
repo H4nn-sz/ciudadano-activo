@@ -7,6 +7,7 @@ CA.muro = (function () {
   var META_ALCANZADA = "Meta alcanzada – Pendiente de respuesta";
   var filtro = "Todas";
   var imagenes = [], documento = "";
+  var respondiendo = null;
 
   /* HU-033: el umbral depende del tamaño poblacional del distrito */
   function umbral(distrito) {
@@ -68,7 +69,133 @@ CA.muro = (function () {
       "<h3><a href='#/muro/" + p.id + "'>" + U.esc(p.titulo) + "</a></h3><p class='propuesta__resumen'>" + U.esc(p.problema) + "</p>" +
       (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) + progreso(p) +
       "<div class='acciones'><a class='btn btn--principal' href='#/muro/" + p.id + "'>Ver propuesta<span class='solo-lector'>: " + U.esc(p.titulo) + "</span></a>" +
-      "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" + eliminar + "</div></div></article>";
+      "<button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" + eliminar +
+      "<span class='meta propuesta__debate'>" + CA.icono("message") + totalDebate(p) + " en el debate</span></div></div></article>";
+  }
+
+  function totalDebate(p) {
+    return (p.comentarios || []).reduce(function (n, c) { return n + 1 + (c.respuestas || []).length; }, 0);
+  }
+
+  function cabecera(x, u, etiqueta, borrar) {
+    return "<p class='comentario__cabecera'><strong>" + U.esc(x.alias) + "</strong>" + etiqueta +
+      "<span class='meta'>" + (x.para ? "Responde a " + U.esc(x.para) + " · " : "") + (x.distrito ? "Vecino de " + U.esc(x.distrito) + " · " : "") + U.formatoFecha(x.fecha) + "</span>" +
+      (u && x.autor === u.seudonimo ? "<button type='button' class='comentario__borrar' " + borrar + " aria-label='Eliminar lo que escribí' title='Eliminar lo que escribí'>" + CA.icono("trash") + "</button>" : "") + "</p>";
+  }
+
+  /* Debate de la propuesta: comentarios y respuestas entre vecinos */
+  function debate(p, u) {
+    var lista = (p.comentarios || []).slice().sort(function (a, b) { return (b.utiles || []).length - (a.utiles || []).length; });
+    var html = "<section class='debate-muro' aria-labelledby='titulo-debate-muro'><h3 id='titulo-debate-muro'>Debate vecinal · " + totalDebate(p) + "</h3>";
+    html += "<ul class='comentarios'>" + (lista.length ? lista.map(function (c) {
+      var perfil = U.perfilDe(c.autor), mio = u && c.autor === u.seudonimo, marcado = u && (c.utiles || []).indexOf(u.seudonimo) !== -1;
+      var respuestas = (c.respuestas || []).map(function (r) {
+        var pr = U.perfilDe(r.autor);
+        return "<li>" + U.avatar(pr && pr.foto, "avatar--chico") + "<div>" + cabecera(r, u, "", "data-borrar-muro='" + c.id + "|" + r.id + "'") + "<p>" + U.esc(r.texto) + "</p></div></li>";
+      }).join("");
+      return "<li>" + U.avatar(perfil && perfil.foto) + "<div>" + cabecera(c, u, c.externo ? "<span class='etiqueta etiqueta--externa'>Observación · otro distrito</span>" : "", "data-borrar-muro='" + c.id + "'") +
+        "<p>" + U.esc(c.texto) + "</p><div class='comentario__acciones'><button type='button' class='chip' data-util-muro='" + c.id + "' aria-pressed='" + !!marcado + "'" + (mio ? " disabled" : "") + ">" + CA.icono("thumb-up") + "Útil · " + (c.utiles || []).length + "</button>" +
+        "<button type='button' class='chip' data-responder-muro='" + c.id + "' aria-expanded='" + (respondiendo === c.id) + "'>" + CA.icono("message") + "Responder" + ((c.respuestas || []).length ? " · " + c.respuestas.length : "") + "</button></div>" +
+        (respuestas ? "<ul class='respuestas' aria-label='Respuestas a " + U.esc(c.alias) + "'>" + respuestas + "</ul>" : "") +
+        (respondiendo === c.id ? "<form class='respuesta__form' data-form-muro='" + c.id + "' novalidate><label class='solo-lector' for='muro-respuesta'>Tu respuesta a " + U.esc(c.alias) + "</label>" +
+          "<textarea id='muro-respuesta' rows='2' maxlength='300' placeholder='Responde con respeto y argumentos (10 a 300 caracteres)'></textarea><p class='error' id='muro-respuesta-error'></p>" +
+          "<button type='submit' class='btn btn--principal'>Publicar respuesta</button> <button type='button' class='btn btn--texto' data-cancelar-muro>Cancelar</button></form>" : "") + "</div></li>";
+    }).join("") : "<li class='nota'>Aún nadie comentó esta propuesta.</li>") + "</ul>";
+    var externo = !!u && !!p.distrito && u.distrito !== p.distrito;
+    html += p.respuesta ? "<p class='nota'>El debate se cerró con la respuesta oficial.</p>" :
+      "<form class='formulario formulario--compacto' data-form-comentar-muro='" + p.id + "' novalidate><div class='campo'><label for='muro-comentario'>" + (externo ? "Tu observación (desde otro distrito)" : "Tu aporte al debate") + "</label>" +
+      "<textarea id='muro-comentario' rows='2' maxlength='600' placeholder='Explica tu razón en pocas palabras (mínimo 20 caracteres)'></textarea><p class='error' id='muro-comentario-error'></p></div>" +
+      "<button type='submit' class='btn btn--secundario'>Publicar comentario</button></form>";
+    return html + "</section>";
+  }
+
+  function comentarioDe(p, id) { return (p.comentarios || []).filter(function (c) { return c.id === id; })[0]; }
+
+  var abiertaId = null;
+  function propuestaAbierta() { return CA.bd.propuesta(abiertaId); }
+
+  function problemaTexto(texto, minimo, maximo) {
+    if (texto.length < minimo) { return "Escribe al menos " + minimo + " caracteres."; }
+    if (texto.length > maximo) { return "El máximo es " + maximo + " caracteres."; }
+    if (CA.moderador.esOfensivo(texto)) { return "Revisa el texto: contiene expresiones ofensivas."; }
+    if (CA.moderador.esPublicidad(texto)) { return "No se permiten enlaces ni publicidad."; }
+    if (CA.moderador.sinSentido(texto)) { return "Revisa el texto: hay letras repetidas o palabras sin espacios."; }
+    return "";
+  }
+
+  function comentar(e) {
+    e.preventDefault();
+    var p = propuestaAbierta(), texto = $.trim($("#muro-comentario").val());
+    if (!p || p.respuesta || !U.marcarError("muro-comentario", problemaTexto(texto, 20, 600))) { return; }
+    if (!CA.sesion.exigirConsentimiento(function () { detalle(p.id); $("#muro-comentario").val(texto); })) { return; }
+    var u = CA.sesion.usuario();
+    var mios = (p.comentarios || []).filter(function (c) { return c.autor === u.seudonimo; }).map(function (c) { return c.texto; });
+    var problema = CA.moderador.revisar(texto, mios);
+    if (problema) { U.marcarError("muro-comentario", problema.mensaje); return; }
+    CA.moderador.registrarEnvio();
+    p.comentarios = p.comentarios || [];
+    p.comentarios.push({ id: U.identificador("cm"), autor: u.seudonimo, alias: u.alias, texto: texto, fecha: new Date().toISOString(), distrito: u.distrito || "",
+      externo: !!p.distrito && u.distrito !== p.distrito, utiles: [], respuestas: [] });
+    CA.bd.guardar();
+    pintar();
+    detalle(p.id);
+    U.aviso("Comentario publicado en el debate.");
+  }
+
+  function responderComentario(e) {
+    e.preventDefault();
+    var p = propuestaAbierta(), cid = $(this).data("form-muro"), texto = $.trim($("#muro-respuesta").val());
+    var c = p && comentarioDe(p, cid);
+    if (!c || !U.marcarError("muro-respuesta", problemaTexto(texto, 10, 300))) { return; }
+    if (!CA.sesion.exigirConsentimiento(function () { detalle(p.id); $("#muro-respuesta").val(texto); })) { return; }
+    var u = CA.sesion.usuario();
+    c.respuestas = c.respuestas || [];
+    c.respuestas.push({ id: U.identificador("r"), autor: u.seudonimo, alias: u.alias, para: c.alias.split(" ")[0], texto: texto, fecha: new Date().toISOString(), distrito: u.distrito || "" });
+    respondiendo = null;
+    CA.bd.guardar();
+    pintar();
+    detalle(p.id);
+    U.aviso("Respuesta publicada.");
+  }
+
+  function iniciarDebate() {
+    var $m = $("#modal-propuesta");
+    $m.on("submit", "[data-form-comentar-muro]", comentar);
+    $m.on("submit", "[data-form-muro]", responderComentario);
+    $m.on("click", "[data-responder-muro]", function () {
+      if (!CA.sesion.exigirCiudadano()) { return; }
+      var cid = $(this).data("responder-muro");
+      respondiendo = respondiendo === cid ? null : cid;
+      detalle(abiertaId);
+      $("#muro-respuesta").trigger("focus");
+    });
+    $m.on("click", "[data-cancelar-muro]", function () { respondiendo = null; detalle(abiertaId); });
+    $m.on("click", "[data-util-muro]", function () {
+      if (!CA.sesion.exigirCiudadano()) { return; }
+      var cid = $(this).data("util-muro"), u = CA.sesion.usuario(), c = comentarioDe(propuestaAbierta(), cid);
+      c.utiles = c.utiles || [];
+      var k = c.utiles.indexOf(u.seudonimo);
+      if (k === -1) { c.utiles.push(u.seudonimo); } else { c.utiles.splice(k, 1); }
+      CA.bd.guardar();
+      detalle(abiertaId);
+      $("[data-util-muro='" + cid + "']").trigger("focus");
+    });
+    $m.on("click", "[data-borrar-muro]", function () {
+      var clave = String($(this).data("borrar-muro"));
+      U.mensaje("¿Eliminar lo que escribiste?", "<p>Se borrará de forma permanente. Esta acción no se puede deshacer.</p><div class='grupo-botones'><button type='button' class='btn btn--principal' data-confirmar-borrado-muro='" + U.esc(clave) + "'>Sí, eliminar</button><button type='button' class='btn btn--secundario' data-cerrar>Cancelar</button></div>");
+    });
+    $("#cuerpo-mensaje").on("click", "[data-confirmar-borrado-muro]", function () {
+      var partes = String($(this).data("confirmar-borrado-muro")).split("|"), u = CA.sesion.usuario(), p = propuestaAbierta();
+      U.cerrarModal("modal-mensaje");
+      var c = p && comentarioDe(p, partes[0]);
+      if (!c || !u) { return; }
+      if (partes[1]) { c.respuestas = c.respuestas.filter(function (r) { return !(r.id === partes[1] && r.autor === u.seudonimo); }); }
+      else if (c.autor === u.seudonimo) { p.comentarios = p.comentarios.filter(function (x) { return x !== c; }); }
+      CA.bd.guardar();
+      pintar();
+      detalle(p.id);
+      U.aviso("Se eliminó lo que escribiste.", "info");
+    });
   }
 
   /* Detalle de una propuesta: se lee completa antes de poder apoyarla */
@@ -76,6 +203,8 @@ CA.muro = (function () {
     var p = CA.bd.propuesta(id);
     if (!p) { return false; }
     var e = estadoApoyo(p), u = CA.sesion.usuario();
+    if (abiertaId !== id) { respondiendo = null; }
+    abiertaId = id;
     var zona;
     if (e.apoyada) { zona = "<p class='nota nota--ok'>" + CA.icono("check-circle") + "<span>Ya apoyaste esta propuesta. Gracias por participar.</span></p>"; }
     else if (!e.abierta) { zona = "<p class='nota'>La recolección de apoyos de esta propuesta está cerrada.</p>"; }
@@ -93,7 +222,7 @@ CA.muro = (function () {
       (p.pdf ? "<p class='meta'>" + CA.icono("file") + " " + U.esc(p.pdf) + "</p>" : "") +
       (p.agenda ? "<p class='nota'>" + U.esc(p.agenda) + "</p>" : "") + respuesta(p) + progreso(p) + zona +
       "<div class='acciones'><button type='button' class='btn btn--texto' data-enlace='" + p.id + "'>" + CA.icono("link") + "Compartir</button>" +
-      (mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar='" + p.id + "'>" + CA.icono("trash") + "Eliminar publicación</button>" : "") + "</div></div>");
+      (mia ? "<button type='button' class='btn btn--texto btn--peligro' data-eliminar='" + p.id + "'>" + CA.icono("trash") + "Eliminar publicación</button>" : "") + "</div>" + debate(p, u) + "</div>");
     U.abrirModal("modal-propuesta");
     return true;
   }
@@ -274,6 +403,7 @@ CA.muro = (function () {
   }
 
   function iniciarModulo() {
+    iniciarDebate();
     U.opciones($("#prop-categoria"), CA.temas, "Selecciona");
     U.opciones($("#prop-distrito"), distritos(), "Selecciona");
     $("#prop-distrito").on("change", function () {

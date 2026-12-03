@@ -67,7 +67,7 @@ window.CA_PRUEBAS = (function () {
   /* ---------- Casos ---------- */
   caso("HU-001", "Registro válido con OTP y bloqueo de DNI duplicado", async function () {
     salir(); await espera();
-    CA.sesion.abrir("registro");
+    CA.sesion.abrir("registro"); $("#reg-terminos").prop("checked", true);
     var datos = { "reg-dni": "22222222", "reg-digito": "2", "reg-emision": "2021-05-10", "reg-nacimiento": "1998-07-25", "reg-correo": "nueva@example.com", "reg-clave": "Clave1234" };
     llenar(datos); await enviar("#form-registro"); await espera(300);
     exigir(!$("#form-reg-identidad").prop("hidden") && $("#form-otp").prop("hidden"), "no pidió verificar la identidad");
@@ -82,7 +82,7 @@ window.CA_PRUEBAS = (function () {
     llenar({ "otp-codigo": texto("#otp-valor") }); await enviar("#form-otp");
     exigir(CA.sesion.usuario(), "no activó la cuenta");
     var total = CA.bd.datos.usuarios.length;
-    salir(); await espera(); CA.sesion.abrir("registro");
+    salir(); await espera(); CA.sesion.abrir("registro"); $("#reg-terminos").prop("checked", true);
     llenar($.extend({}, datos, { "reg-correo": "otra@example.com" })); await enviar("#form-registro");
     exigir(/ya tiene una cuenta/.test(texto("#reg-mensaje")) && CA.bd.datos.usuarios.length === total, "permitió duplicar el DNI");
     llenar($.extend({}, datos, { "reg-dni": "33333333", "reg-digito": "9" })); await enviar("#form-registro");
@@ -577,6 +577,43 @@ window.CA_PRUEBAS = (function () {
     exigir(!CA.bd.datos.comentarios.some(function (c) { return c.id === "largo-1"; }), "no eliminó tras confirmar");
   });
 
+  caso("HU-007", "Términos obligatorios al primer ingreso y en el registro", async function () {
+    salir(); await espera();
+    window.localStorage.removeItem(CA.terminos.CLAVE); CA.terminos.abrir(); await espera();
+    $(document).trigger($.Event("keydown", { key: "Escape" })); await espera();
+    exigir(!$("#modal-terminos").prop("hidden") && $("#contenido")[0].inert, "se pudo saltar el aviso");
+    await enviar("#form-terminos");
+    exigir(!$("#modal-terminos").prop("hidden") && !CA.terminos.aceptados(), "entró sin marcar la casilla");
+    $("#acepto-terminos").prop("checked", true); await enviar("#form-terminos");
+    exigir($("#modal-terminos").prop("hidden") && !$("#contenido")[0].inert && CA.terminos.aceptados(), "no dio acceso al aceptar");
+    CA.sesion.abrir("registro"); $("#reg-terminos").prop("checked", false); await enviar("#form-registro");
+    exigir(/términos/.test(texto("#reg-terminos-error")), "registró sin aceptar los términos");
+  });
+
+  caso("HU-029", "Debates con varias personas en iniciativas y propuestas", async function () {
+    var pocos = CA.bd.datos.iniciativas.filter(function (i) { return i.id !== "ORD-0300" && CA.bd.datos.comentarios.filter(function (c) { return c.iniciativaId === i.id; }).length < 3; });
+    exigir(!pocos.length, "iniciativas con menos de 3 comentarios: " + pocos.slice(0, 5).map(function (i) { return i.id; }).join(", "));
+    var muro = CA.bd.datos.propuestas.filter(function (p) { return /^PV-00\d$/.test(p.id) && !p.autorSeudonimo && (p.comentarios || []).length < 4; });
+    exigir(!muro.length, "propuestas con menos de 4 comentarios");
+    await conConsentimiento(); CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
+    var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco";
+    CA.muro.detalle("PV-003"); await espera();
+    exigir(/Responde a José/.test(texto("#contenido-propuesta")), "no se ve la conversación");
+    var p = CA.bd.propuesta("PV-003"), n = p.comentarios.length;
+    $("#muro-comentario").val("Yo también uso esa ruta y de noche no se ve casi nada.");
+    $("[data-form-comentar-muro]").trigger("submit"); await espera();
+    exigir(p.comentarios.length === n + 1, "no publicó el comentario en la propuesta");
+    var mio = p.comentarios[p.comentarios.length - 1];
+    $("[data-responder-muro='" + mio.id + "']").trigger("click"); await espera();
+    $("#muro-respuesta").val("Añado que el último poste está apagado.");
+    $("[data-form-muro]").trigger("submit"); await espera();
+    exigir(mio.respuestas.length === 1, "no publicó la respuesta");
+    $("[data-borrar-muro='" + mio.id + "']").trigger("click"); await espera();
+    $("[data-confirmar-borrado-muro]").trigger("click"); await espera();
+    exigir(p.comentarios.length === n, "no eliminó el comentario propio");
+    CA.util.cerrarModal("modal-propuesta");
+  });
+
   caso("HU-029", "Útil, no útil y respuestas en el debate", async function () {
     await conConsentimiento(); var u = CA.sesion.usuario(); u.distrito = "Santiago de Surco"; CA.moderador.envios = []; CA.moderador.pausadoHasta = 0;
     await detalle("ORD-0142", "debate");
@@ -642,6 +679,7 @@ window.CA_PRUEBAS = (function () {
 
   async function ejecutar() {
     await CA.bd.restablecer();
+    CA.terminos.aceptar();
     salir();
     var resultados = [];
     for (var i = 0; i < casos.length; i++) {
@@ -653,6 +691,7 @@ window.CA_PRUEBAS = (function () {
     }
     await CA.bd.restablecer();
     salir();
+    CA.terminos.abrir();
     window.location.hash = "#/inicio";
     $("#avisos").empty();
     return resultados;

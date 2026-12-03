@@ -173,6 +173,7 @@ $(function () {
     $(window).on("hashchange", navegar);
     cabecera();
     navegar();
+    CA.terminos.iniciarModulo();
     $("body").addClass("listo");
   });
 });

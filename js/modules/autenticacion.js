@@ -205,7 +205,8 @@ CA.sesion = (function () {
       U.marcarError("reg-emision", d.emision ? "" : "Selecciona la fecha de emisión de tu DNI."),
       U.marcarError("reg-nacimiento", d.nacimiento ? "" : "Selecciona tu fecha de nacimiento."),
       U.marcarError("reg-correo", V.correo(d.correo)),
-      U.marcarError("reg-clave", V.clave(d.clave))
+      U.marcarError("reg-clave", V.clave(d.clave)),
+      U.marcarError("reg-terminos", $("#reg-terminos").prop("checked") ? "" : "Acepta los términos de uso para crear tu cuenta.")
     ].every(Boolean);
     if (!ok) { $f.find("[aria-invalid='true']").first().trigger("focus"); return; }
 

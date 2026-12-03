@@ -847,3 +847,50 @@ html.modo-oscuro .articulo-argumentos > div + div { background: #3a2f10; }
 .comentario__borrar { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 50%; background: transparent; color: var(--texto-suave); cursor: pointer; }
 .comentario__borrar:hover, .comentario__borrar:focus-visible { background: var(--error-fondo); color: var(--error); }
 .comentario__borrar .icono { width: 18px; height: 18px; }
+
+/* ---------- Debate en las propuestas del muro ---------- */
+.debate-muro { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(127, 127, 127, .25); }
+.debate-muro .comentarios { margin-bottom: 1rem; }
+.propuesta__debate { display: inline-flex; align-items: center; gap: .35rem; }
+.propuesta__debate .icono { width: 16px; height: 16px; }
+
+/* ---------- Términos al primer ingreso ---------- */
+#modal-terminos { z-index: 85; background: rgba(8, 28, 46, .78); }
+.terminos__texto { max-height: 38vh; overflow-y: auto; margin: 0 0 1rem; padding: .25rem 1rem; border: 1px solid var(--borde); border-radius: var(--radio-s); }
+.terminos__texto h3 { font-size: .9375rem; margin: .75rem 0 .25rem; }
+.terminos__texto p { font-size: .875rem; color: var(--texto-suave); }
+
+/* ---------- Cómo funciona: recorrido en movimiento ---------- */
+.ciclo { position: relative; --avance: 0; }
+.ciclo__linea { position: absolute; top: 34px; left: 12.5%; right: 12.5%; height: 4px; border-radius: 4px; background: var(--borde); }
+.ciclo__linea span { position: absolute; inset: 0 auto 0 0; width: calc(var(--avance) * 100%); border-radius: 4px; background: var(--dorado-texto); transition: width .8s ease; }
+.ciclo__linea i { position: absolute; top: 50%; left: calc(var(--avance) * 100%); width: 12px; height: 12px; border-radius: 50%; background: var(--dorado-texto); transform: translate(-50%, -50%); transition: left .8s ease; }
+.ciclo__pasos { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.ciclo__paso button { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: 100%; height: 100%; padding: .5rem; border: 0; border-radius: var(--radio); background: transparent; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.ciclo__icono { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--borde); background: var(--superficie); color: var(--dorado-texto); font-size: 1.4rem; transition: transform .35s, background .35s, color .35s, border-color .35s; }
+.ciclo__num { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dorado-texto); }
+.ciclo__texto { color: var(--texto-suave); font-size: .9375rem; }
+.ciclo__paso.hecho .ciclo__icono { border-color: var(--dorado-texto); }
+.ciclo__paso.activo .ciclo__icono { background: var(--azul); border-color: var(--azul); color: #fff; transform: scale(1.15); animation: ciclo-pulso 1.6s ease-out infinite; }
+.ciclo__paso.activo button { background: var(--superficie); box-shadow: var(--sombra); }
+.ciclo__paso.activo .ciclo__icono { z-index: 2; }
+.ciclo__ejemplo { max-width: 720px; margin: 1.5rem auto 0; padding: 1rem 1.25rem; border-left: 4px solid var(--dorado-texto); border-radius: var(--radio-s); background: var(--superficie); box-shadow: var(--sombra); }
+.ciclo__ejemplo.entra { animation: ciclo-entra .5s ease; }
+@keyframes ciclo-pulso { 0% { box-shadow: 0 0 0 0 rgba(44, 106, 159, .45); } 100% { box-shadow: 0 0 0 14px rgba(44, 106, 159, 0); } }
+@keyframes ciclo-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .ciclo__linea { top: 5%; bottom: 25%; left: 36px; right: auto; width: 4px; height: auto; }
+  .ciclo__linea span { inset: 0 0 auto 0; width: 100%; height: calc(var(--avance) * 100%); transition: height .8s ease; }
+  .ciclo__linea i { left: 50%; top: calc(var(--avance) * 100%); transition: top .8s ease; }
+  .ciclo__pasos { grid-template-columns: 1fr; }
+  .ciclo__paso button { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 1rem; text-align: left; justify-items: start; }
+  .ciclo__icono { grid-row: span 3; }
+}
+@media (prefers-reduced-motion: reduce) { .ciclo * { animation: none !important; transition: none !important; } }
+
+/* ---------- Contexto de las iniciativas ---------- */
+.iniciativa__foco { margin: 0; font-size: .875rem; font-weight: 600; color: var(--dorado-texto); }
+.contexto { display: grid; gap: .75rem; margin: 0 0 1.5rem; }
+.contexto div { padding: .75rem 1rem; border-left: 4px solid var(--dorado-texto); border-radius: var(--radio-s); background: var(--fondo-2); }
+.contexto dt { font-weight: 700; }
+.contexto dd { margin: .25rem 0 0; }
